@@ -1,0 +1,22 @@
+{
+  "[go]": {
+    "editor.defaultFormatter": "golang.go",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "always"
+    }
+  },
+  "go.useLanguageServer": true,
+  "go.env": {
+    "CGO_ENABLED": "0"
+  },
+  "go.buildFlags": [],
+  "go.buildTags": "",
+  "go.testFlags": ["-count=1"],
+  "go.testTimeout": "120s",
+  "go.vetOnSave": "workspace",
+  "go.lintOnSave": "workspace",
+  "go.formatTool": "gofmt",
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true
+}

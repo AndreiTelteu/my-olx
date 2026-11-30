@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch olx-native (dev data dir)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/olx-native",
+      "env": { "CGO_ENABLED": "0" },
+      "args": ["-data-dir", "${workspaceFolder}/workspace-dev"]
+    }
+  ]
+}

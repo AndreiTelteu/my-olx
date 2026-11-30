@@ -1,0 +1,31 @@
+{
+  "data": {
+    "clientCompatibleObservedAds": {
+      "data": [
+        {
+          "id": 100000001,
+          "title": "Anunț sintetic unu",
+          "url": "https://www.olx.ro/d/oferta/anunt-sintetic-unu-IDaaaa1.html",
+          "last_refresh_time": "2026-11-28T10:15:00+02:00",
+          "location": { "city": { "name": "Cluj-Napoca" }, "district": null },
+          "params": [
+            { "key": "state", "value": { "__typename": "GenericParam" } },
+            { "key": "price", "value": { "__typename": "PriceParam", "value": 1500, "negotiable": true, "label": "1 500 lei", "currency": "RON" } }
+          ],
+          "photos": [ { "link": "https://frankfurt.apollo.olxcdn.com/v1/files/x-RO/image;s={width}x{height}" } ],
+          "promotion": { "top_ad": false }
+        },
+        {
+          "id": 100000002,
+          "title": "Adresă străină",
+          "url": "https://example.com/oferta.html",
+          "location": {},
+          "params": [],
+          "photos": [],
+          "promotion": {}
+        }
+      ],
+      "metadata": { "total_elements": 2 }
+    }
+  }
+}

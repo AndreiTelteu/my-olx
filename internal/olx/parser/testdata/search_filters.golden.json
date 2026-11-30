@@ -1,0 +1,1443 @@
+{
+  "Groups": [
+    {
+      "Label": "Pret",
+      "Key": "filter_float_price:from",
+      "Kind": "range",
+      "Options": null
+    },
+    {
+      "Label": "Brand",
+      "Key": "brand",
+      "Kind": "select",
+      "Options": null
+    },
+    {
+      "Label": "Dimensiune roata",
+      "Key": "dimensiune_roata",
+      "Kind": "select",
+      "Options": [
+        {
+          "Value": "12_inch",
+          "Label": "12\"",
+          "Selected": false
+        },
+        {
+          "Value": "14_inch",
+          "Label": "14\"",
+          "Selected": false
+        },
+        {
+          "Value": "16_inch",
+          "Label": "16\"",
+          "Selected": false
+        },
+        {
+          "Value": "18_inch",
+          "Label": "18\"",
+          "Selected": false
+        },
+        {
+          "Value": "20_inch",
+          "Label": "20\"",
+          "Selected": false
+        },
+        {
+          "Value": "24_inch",
+          "Label": "24\"",
+          "Selected": false
+        },
+        {
+          "Value": "26_inch",
+          "Label": "26\"",
+          "Selected": false
+        },
+        {
+          "Value": "27_5_inch",
+          "Label": "27.5\"",
+          "Selected": false
+        },
+        {
+          "Value": "28_inch",
+          "Label": "28\"",
+          "Selected": false
+        },
+        {
+          "Value": "29_inch",
+          "Label": "29\"",
+          "Selected": false
+        }
+      ]
+    },
+    {
+      "Label": "Stare",
+      "Key": "state",
+      "Kind": "select",
+      "Options": [
+        {
+          "Value": "used",
+          "Label": "Utilizat",
+          "Selected": false
+        },
+        {
+          "Value": "new",
+          "Label": "Nou",
+          "Selected": false
+        }
+      ]
+    }
+  ],
+  "Categories": [
+    {
+      "ID": 3,
+      "Name": "Imobiliare",
+      "Slug": "imobiliare",
+      "ParentID": 0,
+      "ListingCount": 206856
+    },
+    {
+      "ID": 4,
+      "Name": "Locuri de munca",
+      "Slug": "locuri-de-munca",
+      "ParentID": 0,
+      "ListingCount": 8573
+    },
+    {
+      "ID": 5,
+      "Name": "Auto, moto si ambarcatiuni",
+      "Slug": "auto-masini-moto-ambarcatiuni",
+      "ParentID": 0,
+      "ListingCount": 148526
+    },
+    {
+      "ID": 52,
+      "Name": "Finante - contabilitate",
+      "Slug": "finante-contabilitate",
+      "ParentID": 4,
+      "ListingCount": 106
+    },
+    {
+      "ID": 56,
+      "Name": "Alte locuri de munca",
+      "Slug": "alte-locuri-de-munca",
+      "ParentID": 4,
+      "ListingCount": 436
+    },
+    {
+      "ID": 62,
+      "Name": "Agenti - consultanti vanzari",
+      "Slug": "vanzari",
+      "ParentID": 4,
+      "ListingCount": 526
+    },
+    {
+      "ID": 84,
+      "Name": "Autoturisme",
+      "Slug": "autoturisme",
+      "ParentID": 5,
+      "ListingCount": 119879
+    },
+    {
+      "ID": 85,
+      "Name": "Camioane - Rulote - Remorci",
+      "Slug": "camioane-utilaje-rulote-remorci",
+      "ParentID": 5,
+      "ListingCount": 5204
+    },
+    {
+      "ID": 87,
+      "Name": "Moda si frumusete",
+      "Slug": "moda-frumusete",
+      "ParentID": 0,
+      "ListingCount": 557797
+    },
+    {
+      "ID": 88,
+      "Name": "Mama si copilul",
+      "Slug": "mama-si-copilul",
+      "ParentID": 0,
+      "ListingCount": 213612
+    },
+    {
+      "ID": 97,
+      "Name": "Sport, timp liber, arta",
+      "Slug": "hobby-sport-turism",
+      "ParentID": 0,
+      "ListingCount": 222526
+    },
+    {
+      "ID": 99,
+      "Name": "Electronice si electrocasnice",
+      "Slug": "electronice-si-electrocasnice",
+      "ParentID": 0,
+      "ListingCount": 314989
+    },
+    {
+      "ID": 101,
+      "Name": "Telefoane",
+      "Slug": "telefoane-mobile",
+      "ParentID": 99,
+      "ListingCount": 28557
+    },
+    {
+      "ID": 103,
+      "Name": "Animale de companie",
+      "Slug": "animale-de-companie",
+      "ParentID": 0,
+      "ListingCount": 10456
+    },
+    {
+      "ID": 163,
+      "Name": "Gradina",
+      "Slug": "gradina",
+      "ParentID": 628,
+      "ListingCount": 31346
+    },
+    {
+      "ID": 179,
+      "Name": "Servicii specializate si servicii pentru afaceri",
+      "Slug": "publicitate-asigurari-it",
+      "ParentID": 619,
+      "ListingCount": 4663
+    },
+    {
+      "ID": 231,
+      "Name": "Jocuri - Jucarii",
+      "Slug": "jocuri-jucarii",
+      "ParentID": 88,
+      "ListingCount": 56708
+    },
+    {
+      "ID": 235,
+      "Name": "Alte produse copii",
+      "Slug": "diverse",
+      "ParentID": 88,
+      "ListingCount": 10250
+    },
+    {
+      "ID": 282,
+      "Name": "Electrocasnice",
+      "Slug": "electrocasnice",
+      "ParentID": 99,
+      "ListingCount": 52936
+    },
+    {
+      "ID": 300,
+      "Name": "Evenimente",
+      "Slug": "nunti-botezuri-evenimente",
+      "ParentID": 619,
+      "ListingCount": 4411
+    },
+    {
+      "ID": 431,
+      "Name": "Arta - Obiecte de colectie",
+      "Slug": "arta-antichitati",
+      "ParentID": 97,
+      "ListingCount": 49463
+    },
+    {
+      "ID": 460,
+      "Name": "Evenimente - Divertisment",
+      "Slug": "evenimente-diverse",
+      "ParentID": 97,
+      "ListingCount": 2350
+    },
+    {
+      "ID": 461,
+      "Name": "Biciclete – Fitness - Suplimente",
+      "Slug": "biciclete-fitness",
+      "ParentID": 97,
+      "ListingCount": 38566
+    },
+    {
+      "ID": 516,
+      "Name": "La plimbare",
+      "Slug": "carucioare-si-patuturi",
+      "ParentID": 88,
+      "ListingCount": 17759
+    },
+    {
+      "ID": 619,
+      "Name": "Servicii",
+      "Slug": "servicii-afaceri-colaborari",
+      "ParentID": 0,
+      "ListingCount": 43164
+    },
+    {
+      "ID": 626,
+      "Name": "Accesorii",
+      "Slug": "accesorii",
+      "ParentID": 87,
+      "ListingCount": 64541
+    },
+    {
+      "ID": 628,
+      "Name": "Casa si gradina",
+      "Slug": "casa-gradina",
+      "ParentID": 0,
+      "ListingCount": 269741
+    },
+    {
+      "ID": 649,
+      "Name": "Munca in strainatate",
+      "Slug": "munca-in-strainatate",
+      "ParentID": 4,
+      "ListingCount": 566
+    },
+    {
+      "ID": 709,
+      "Name": "Terenuri",
+      "Slug": "terenuri",
+      "ParentID": 3,
+      "ListingCount": 22173
+    },
+    {
+      "ID": 710,
+      "Name": "Birouri - Spatii comerciale",
+      "Slug": "birouri-spatii-comerciale",
+      "ParentID": 3,
+      "ListingCount": 13200
+    },
+    {
+      "ID": 711,
+      "Name": "Cursuri - Meditatii",
+      "Slug": "cursuri-meditatii",
+      "ParentID": 619,
+      "ListingCount": 7886
+    },
+    {
+      "ID": 745,
+      "Name": "Alte proprietati",
+      "Slug": "alte-proprietati",
+      "ParentID": 3,
+      "ListingCount": 378
+    },
+    {
+      "ID": 751,
+      "Name": "Alimentatie - Ingrijire",
+      "Slug": "mancare-accesorii",
+      "ParentID": 88,
+      "ListingCount": 13751
+    },
+    {
+      "ID": 763,
+      "Name": "Alte animale de companie",
+      "Slug": "alte-animale",
+      "ParentID": 103,
+      "ListingCount": 1163
+    },
+    {
+      "ID": 776,
+      "Name": "Servicii diverse",
+      "Slug": "firme-diverse",
+      "ParentID": 619,
+      "ListingCount": 859
+    },
+    {
+      "ID": 777,
+      "Name": "Servicii de infrumusetare",
+      "Slug": "servicii-infrumusetare",
+      "ParentID": 619,
+      "ListingCount": 3096
+    },
+    {
+      "ID": 785,
+      "Name": "Ambarcatiuni",
+      "Slug": "ambarcatiuni",
+      "ParentID": 5,
+      "ListingCount": 879
+    },
+    {
+      "ID": 799,
+      "Name": "Echipamente sportive si de turism",
+      "Slug": "echipamente-sportive-si-turism",
+      "ParentID": 97,
+      "ListingCount": 2603
+    },
+    {
+      "ID": 883,
+      "Name": "Haine - Incaltaminte copii si gravide",
+      "Slug": "haine-incaltaminte-copii-si-gravide",
+      "ParentID": 88,
+      "ListingCount": 96535
+    },
+    {
+      "ID": 885,
+      "Name": "Camera copilului",
+      "Slug": "patuturi-mobilier",
+      "ParentID": 88,
+      "ListingCount": 11640
+    },
+    {
+      "ID": 899,
+      "Name": "Meseriasi - Constructori",
+      "Slug": "meseriasi-constructori",
+      "ParentID": 619,
+      "ListingCount": 9323
+    },
+    {
+      "ID": 901,
+      "Name": "Reparatii electrocasnice, electronice si telefoane",
+      "Slug": "reparatii-it-electronice-electro",
+      "ParentID": 619,
+      "ListingCount": 3629
+    },
+    {
+      "ID": 903,
+      "Name": "Carti - Muzica - Filme",
+      "Slug": "carti-muzica-filme",
+      "ParentID": 97,
+      "ListingCount": 50300
+    },
+    {
+      "ID": 907,
+      "Name": "Apartamente - Garsoniere de vanzare",
+      "Slug": "apartamente-garsoniere-de-vanzare",
+      "ParentID": 3,
+      "ListingCount": 83841
+    },
+    {
+      "ID": 909,
+      "Name": "Apartamente - Garsoniere de inchiriat",
+      "Slug": "apartamente-garsoniere-de-inchiriat",
+      "ParentID": 3,
+      "ListingCount": 36805
+    },
+    {
+      "ID": 911,
+      "Name": "Case de vanzare",
+      "Slug": "case-de-vanzare",
+      "ParentID": 3,
+      "ListingCount": 41968
+    },
+    {
+      "ID": 913,
+      "Name": "Case de inchiriat",
+      "Slug": "case-de-inchiriat",
+      "ParentID": 3,
+      "ListingCount": 4121
+    },
+    {
+      "ID": 915,
+      "Name": "Schimburi Imobiliare",
+      "Slug": "schimburi-imobiliare",
+      "ParentID": 3,
+      "ListingCount": 104
+    },
+    {
+      "ID": 916,
+      "Name": "Tablete - eReadere",
+      "Slug": "tablete",
+      "ParentID": 99,
+      "ListingCount": 2881
+    },
+    {
+      "ID": 1081,
+      "Name": "Haine dama",
+      "Slug": "haine-dama",
+      "ParentID": 87,
+      "ListingCount": 140626
+    },
+    {
+      "ID": 1083,
+      "Name": "Haine barbati",
+      "Slug": "haine-barbati",
+      "ParentID": 87,
+      "ListingCount": 133707
+    },
+    {
+      "ID": 1085,
+      "Name": "Incaltaminte dama",
+      "Slug": "incaltaminte-dama",
+      "ParentID": 87,
+      "ListingCount": 87444
+    },
+    {
+      "ID": 1087,
+      "Name": "Incaltaminte barbati",
+      "Slug": "incaltaminte-barbati",
+      "ParentID": 87,
+      "ListingCount": 59631
+    },
+    {
+      "ID": 1183,
+      "Name": "Agro si industrie",
+      "Slug": "anunturi-agricole",
+      "ParentID": 0,
+      "ListingCount": 52981
+    },
+    {
+      "ID": 1185,
+      "Name": "Utilaje agricole si industriale",
+      "Slug": "utilaje-agricole",
+      "ParentID": 1183,
+      "ListingCount": 11274
+    },
+    {
+      "ID": 1187,
+      "Name": "Animale domestice si pasari",
+      "Slug": "animale-domestice-pasari",
+      "ParentID": 1183,
+      "ListingCount": 20320
+    },
+    {
+      "ID": 1189,
+      "Name": "Cereale - plante - pomi",
+      "Slug": "seminte-plante-pomi",
+      "ParentID": 1183,
+      "ListingCount": 9257
+    },
+    {
+      "ID": 1191,
+      "Name": "Produse piata - alimentatie",
+      "Slug": "alimentatie-produse-bio",
+      "ParentID": 1183,
+      "ListingCount": 11547
+    },
+    {
+      "ID": 1237,
+      "Name": "Articole menaj",
+      "Slug": "articole-menaj",
+      "ParentID": 628,
+      "ListingCount": 9775
+    },
+    {
+      "ID": 1265,
+      "Name": "Meseriasi - Constructori",
+      "Slug": "ingineri-meseriasi-constructori",
+      "ParentID": 4,
+      "ListingCount": 1225
+    },
+    {
+      "ID": 1267,
+      "Name": "Soferi - Servicii auto - Curierat",
+      "Slug": "soferi-servicii-auto-curierat",
+      "ParentID": 4,
+      "ListingCount": 2209
+    },
+    {
+      "ID": 1269,
+      "Name": "Personal hotelier - restaurant",
+      "Slug": "personal-hotelier-restaurant",
+      "ParentID": 4,
+      "ListingCount": 675
+    },
+    {
+      "ID": 1271,
+      "Name": "Personal medical",
+      "Slug": "personal-sanatate-infirmiere",
+      "ParentID": 4,
+      "ListingCount": 174
+    },
+    {
+      "ID": 1287,
+      "Name": "Articole scolare - papetarie",
+      "Slug": "articole-scolare-papetarie",
+      "ParentID": 88,
+      "ListingCount": 6969
+    },
+    {
+      "ID": 1295,
+      "Name": "Autoutilitare",
+      "Slug": "autoutilitare",
+      "ParentID": 5,
+      "ListingCount": 6145
+    },
+    {
+      "ID": 1309,
+      "Name": "Personal administrativ - secretariat",
+      "Slug": "personal-administrativ-secretariat",
+      "ParentID": 4,
+      "ListingCount": 79
+    },
+    {
+      "ID": 1311,
+      "Name": "Bone - Menajere",
+      "Slug": "bone-menajere",
+      "ParentID": 4,
+      "ListingCount": 95
+    },
+    {
+      "ID": 1313,
+      "Name": "Marketing - PR - Media",
+      "Slug": "marketing-pr-media",
+      "ParentID": 4,
+      "ListingCount": 30
+    },
+    {
+      "ID": 1315,
+      "Name": "Resurse Umane",
+      "Slug": "resurse-umane",
+      "ParentID": 4,
+      "ListingCount": 26
+    },
+    {
+      "ID": 1319,
+      "Name": "IT - Telecomunicatii",
+      "Slug": "it-telecomunicatii",
+      "ParentID": 4,
+      "ListingCount": 24
+    },
+    {
+      "ID": 1321,
+      "Name": "Cosmeticieni - Frizeri - Saloane",
+      "Slug": "cosmeticieni-frizeri-saloane",
+      "ParentID": 4,
+      "ListingCount": 65
+    },
+    {
+      "ID": 1323,
+      "Name": "Relatii clienti",
+      "Slug": "call-center-suport-clienti",
+      "ParentID": 4,
+      "ListingCount": 35
+    },
+    {
+      "ID": 1325,
+      "Name": "Educatie - Training",
+      "Slug": "educatie-training",
+      "ParentID": 4,
+      "ListingCount": 32
+    },
+    {
+      "ID": 1327,
+      "Name": "Evenimente si divertisment",
+      "Slug": "evenimente-si-divertisment",
+      "ParentID": 4,
+      "ListingCount": 23
+    },
+    {
+      "ID": 1329,
+      "Name": "Lucratori productie - depozit - logistica",
+      "Slug": "lucratori-productie-depozit-logistica",
+      "ParentID": 4,
+      "ListingCount": 1072
+    },
+    {
+      "ID": 1331,
+      "Name": "Paza si protectie",
+      "Slug": "paza-si-protectie",
+      "ParentID": 4,
+      "ListingCount": 176
+    },
+    {
+      "ID": 1335,
+      "Name": "Agricultura - Zootehnie",
+      "Slug": "agricultura-zootehnie",
+      "ParentID": 4,
+      "ListingCount": 49
+    },
+    {
+      "ID": 1337,
+      "Name": "Confectii - Croitori",
+      "Slug": "confectii-croitori",
+      "ParentID": 4,
+      "ListingCount": 22
+    },
+    {
+      "ID": 1339,
+      "Name": "Casieri - Lucratori comerciali",
+      "Slug": "lucratori-comerciali",
+      "ParentID": 4,
+      "ListingCount": 669
+    },
+    {
+      "ID": 1557,
+      "Name": "Servicii de curatenie",
+      "Slug": "servicii-curatenie",
+      "ParentID": 619,
+      "ListingCount": 2756
+    },
+    {
+      "ID": 1558,
+      "Name": "Airsoft",
+      "Slug": "airsoft",
+      "ParentID": 97,
+      "ListingCount": 2740
+    },
+    {
+      "ID": 1559,
+      "Name": "Alergare",
+      "Slug": "alergare",
+      "ParentID": 97,
+      "ListingCount": 1207
+    },
+    {
+      "ID": 1560,
+      "Name": "Alpinism, escalada",
+      "Slug": "alpinism-escalada",
+      "ParentID": 97,
+      "ListingCount": 608
+    },
+    {
+      "ID": 1561,
+      "Name": "Baschet",
+      "Slug": "baschet",
+      "ParentID": 97,
+      "ListingCount": 565
+    },
+    {
+      "ID": 1562,
+      "Name": "Baseball",
+      "Slug": "baseball",
+      "ParentID": 97,
+      "ListingCount": 169
+    },
+    {
+      "ID": 1563,
+      "Name": "Biliard",
+      "Slug": "biliard",
+      "ParentID": 97,
+      "ListingCount": 1059
+    },
+    {
+      "ID": 1564,
+      "Name": "Box",
+      "Slug": "box",
+      "ParentID": 97,
+      "ListingCount": 1304
+    },
+    {
+      "ID": 1565,
+      "Name": "Camping",
+      "Slug": "camping",
+      "ParentID": 97,
+      "ListingCount": 3848
+    },
+    {
+      "ID": 1566,
+      "Name": "Dans, gimnastica",
+      "Slug": "dans-gimnastica",
+      "ParentID": 97,
+      "ListingCount": 532
+    },
+    {
+      "ID": 1567,
+      "Name": "Drumetie",
+      "Slug": "drumetie",
+      "ParentID": 97,
+      "ListingCount": 4850
+    },
+    {
+      "ID": 1568,
+      "Name": "Echitatie",
+      "Slug": "echitatie",
+      "ParentID": 97,
+      "ListingCount": 384
+    },
+    {
+      "ID": 1569,
+      "Name": "Fotbal",
+      "Slug": "fotbal",
+      "ParentID": 97,
+      "ListingCount": 7696
+    },
+    {
+      "ID": 1570,
+      "Name": "Genti, trolere",
+      "Slug": "genti-trolere",
+      "ParentID": 97,
+      "ListingCount": 1821
+    },
+    {
+      "ID": 1571,
+      "Name": "Golf",
+      "Slug": "golf",
+      "ParentID": 97,
+      "ListingCount": 240
+    },
+    {
+      "ID": 1572,
+      "Name": "Karate - Judo",
+      "Slug": "karate-judo",
+      "ParentID": 97,
+      "ListingCount": 292
+    },
+    {
+      "ID": 1573,
+      "Name": "Moto, enduro, atv",
+      "Slug": "moto-enduro-atv",
+      "ParentID": 97,
+      "ListingCount": 5096
+    },
+    {
+      "ID": 1574,
+      "Name": "Parapanta",
+      "Slug": "parapanta",
+      "ParentID": 97,
+      "ListingCount": 94
+    },
+    {
+      "ID": 1575,
+      "Name": "Pescuit",
+      "Slug": "pescuit",
+      "ParentID": 97,
+      "ListingCount": 8037
+    },
+    {
+      "ID": 1576,
+      "Name": "Sporturi de apa",
+      "Slug": "sporturi-de-apa",
+      "ParentID": 97,
+      "ListingCount": 1602
+    },
+    {
+      "ID": 1577,
+      "Name": "Sporturi de iarna",
+      "Slug": "sporturi-de-iarna",
+      "ParentID": 97,
+      "ListingCount": 19193
+    },
+    {
+      "ID": 1578,
+      "Name": "Tenis",
+      "Slug": "tenis",
+      "ParentID": 97,
+      "ListingCount": 2188
+    },
+    {
+      "ID": 1579,
+      "Name": "Tir cu arcul",
+      "Slug": "tir-cu-arcul",
+      "ParentID": 97,
+      "ListingCount": 139
+    },
+    {
+      "ID": 1580,
+      "Name": "Trambuline",
+      "Slug": "trambuline",
+      "ParentID": 97,
+      "ListingCount": 549
+    },
+    {
+      "ID": 1581,
+      "Name": "Trotinete, role, skateboard",
+      "Slug": "trotinete-role-skateboard",
+      "ParentID": 97,
+      "ListingCount": 13969
+    },
+    {
+      "ID": 1582,
+      "Name": "Vanatoare",
+      "Slug": "vanatoare",
+      "ParentID": 97,
+      "ListingCount": 997
+    },
+    {
+      "ID": 1583,
+      "Name": "Volei",
+      "Slug": "volei",
+      "ParentID": 97,
+      "ListingCount": 65
+    },
+    {
+      "ID": 1635,
+      "Name": "Adoptii",
+      "Slug": "adoptii",
+      "ParentID": 103,
+      "ListingCount": 1091
+    },
+    {
+      "ID": 1639,
+      "Name": "Piese și accesorii",
+      "Slug": "piese-auto",
+      "ParentID": 0,
+      "ListingCount": 1847692
+    },
+    {
+      "ID": 1646,
+      "Name": "Vehicule pentru dezmembrare",
+      "Slug": "vehicule-pentru-dezmembrare",
+      "ParentID": 1639,
+      "ListingCount": 18601
+    },
+    {
+      "ID": 1667,
+      "Name": "Ceasuri",
+      "Slug": "ceasuri",
+      "ParentID": 87,
+      "ListingCount": 22605
+    },
+    {
+      "ID": 1668,
+      "Name": "TV",
+      "Slug": "tv",
+      "ParentID": 99,
+      "ListingCount": 6646
+    },
+    {
+      "ID": 1671,
+      "Name": "Videoproiectoare \u0026 Accesorii",
+      "Slug": "videoproiectoare-si-accesorii",
+      "ParentID": 99,
+      "ListingCount": 931
+    },
+    {
+      "ID": 1768,
+      "Name": "Retelistica \u0026 Servere",
+      "Slug": "retelistica-si-servere",
+      "ParentID": 99,
+      "ListingCount": 7324
+    },
+    {
+      "ID": 1783,
+      "Name": "Lenjerie si costume de baie dama",
+      "Slug": "lenjerie_costume_baie_dama",
+      "ParentID": 87,
+      "ListingCount": 2764
+    },
+    {
+      "ID": 1784,
+      "Name": "Haine pentru gravide",
+      "Slug": "haine_gravide",
+      "ParentID": 87,
+      "ListingCount": 1110
+    },
+    {
+      "ID": 1811,
+      "Name": "Piese telefoane \u0026 tablete",
+      "Slug": "piese-telefoane-si-tablete",
+      "ParentID": 99,
+      "ListingCount": 6723
+    },
+    {
+      "ID": 1821,
+      "Name": "Lenjerie si costume de inot barbati",
+      "Slug": "lenjerie-costume-inot-barbati",
+      "ParentID": 87,
+      "ListingCount": 1064
+    },
+    {
+      "ID": 1853,
+      "Name": "Periferice \u0026 Accesorii Laptop-PC-Gaming",
+      "Slug": "periferice-si-accesorii-laptop-pc-gaming",
+      "ParentID": 99,
+      "ListingCount": 20312
+    },
+    {
+      "ID": 1870,
+      "Name": "Laptop-Calculator-Gaming",
+      "Slug": "laptop-calculator-gaming",
+      "ParentID": 99,
+      "ListingCount": 31181
+    },
+    {
+      "ID": 1871,
+      "Name": "Ingrijire Personala",
+      "Slug": "ingrijire-personala",
+      "ParentID": 99,
+      "ListingCount": 10312
+    },
+    {
+      "ID": 1894,
+      "Name": "Palarii, sepci si bandane",
+      "Slug": "palarii-sepci-bandane",
+      "ParentID": 87,
+      "ListingCount": 6902
+    },
+    {
+      "ID": 1895,
+      "Name": "Haine pentru nunta",
+      "Slug": "haine-nunta",
+      "ParentID": 87,
+      "ListingCount": 17151
+    },
+    {
+      "ID": 1921,
+      "Name": "Imprimante, scannere",
+      "Slug": "imprimante-scannere",
+      "ParentID": 99,
+      "ListingCount": 6125
+    },
+    {
+      "ID": 1922,
+      "Name": "Home Cinema \u0026 Audio",
+      "Slug": "home-cinema-si-audio",
+      "ParentID": 99,
+      "ListingCount": 7522
+    },
+    {
+      "ID": 1923,
+      "Name": "Gadgets, Wearables \u0026 Camere foto-video",
+      "Slug": "gadgets-wearables-si-camere-foto-video",
+      "ParentID": 99,
+      "ListingCount": 25851
+    },
+    {
+      "ID": 1949,
+      "Name": "Sanatate si frumusete",
+      "Slug": "sanatate-frumusete",
+      "ParentID": 87,
+      "ListingCount": 15013
+    },
+    {
+      "ID": 1950,
+      "Name": "Alte accesorii de moda si frumusete",
+      "Slug": "alte-accesorii-moda-frumusete",
+      "ParentID": 87,
+      "ListingCount": 3201
+    },
+    {
+      "ID": 2099,
+      "Name": "Drone \u0026 accesorii",
+      "Slug": "drone-si-accesorii",
+      "ParentID": 99,
+      "ListingCount": 2055
+    },
+    {
+      "ID": 2100,
+      "Name": "Componente Laptop-PC",
+      "Slug": "componente-laptop-pc",
+      "ParentID": 99,
+      "ListingCount": 31184
+    },
+    {
+      "ID": 2101,
+      "Name": "Casti Audio",
+      "Slug": "casti-audio",
+      "ParentID": 99,
+      "ListingCount": 7934
+    },
+    {
+      "ID": 2102,
+      "Name": "Casa inteligenta - Smarthome",
+      "Slug": "casa-inteligenta-smarthome",
+      "ParentID": 99,
+      "ListingCount": 7972
+    },
+    {
+      "ID": 2207,
+      "Name": "Audio Hi Fi \u0026 Profesionale",
+      "Slug": "audio-hi-fi-si-profesionale",
+      "ParentID": 99,
+      "ListingCount": 17042
+    },
+    {
+      "ID": 2208,
+      "Name": "Aparate medicale \u0026 Wellness",
+      "Slug": "aparate-medicale-si-wellness",
+      "ParentID": 99,
+      "ListingCount": 11441
+    },
+    {
+      "ID": 2209,
+      "Name": "Accesorii telefoane \u0026 tablete",
+      "Slug": "accesorii-telefoane-si-tablete",
+      "ParentID": 99,
+      "ListingCount": 30060
+    },
+    {
+      "ID": 2461,
+      "Name": "Echipamente si articole zootehnie",
+      "Slug": "echipamente-articole-zootehnie",
+      "ParentID": 1183,
+      "ListingCount": 583
+    },
+    {
+      "ID": 2537,
+      "Name": "Cadouri",
+      "Slug": "cadouri",
+      "ParentID": 87,
+      "ListingCount": 2038
+    },
+    {
+      "ID": 2571,
+      "Name": "Hale metalice, structuri metalice si containere",
+      "Slug": "hale-metalice-structuri-metalice-si-containere",
+      "ParentID": 628,
+      "ListingCount": 8718
+    },
+    {
+      "ID": 2633,
+      "Name": "Servicii Auto - Transport",
+      "Slug": "servicii-auto-tractari",
+      "ParentID": 619,
+      "ListingCount": 5269
+    },
+    {
+      "ID": 2660,
+      "Name": "Parcari si Garaje",
+      "Slug": "paracari-si-garaje",
+      "ParentID": 3,
+      "ListingCount": 628
+    },
+    {
+      "ID": 2663,
+      "Name": "Depozite si Hale",
+      "Slug": "industrial",
+      "ParentID": 3,
+      "ListingCount": 3701
+    },
+    {
+      "ID": 2666,
+      "Name": "Cazare - Turism",
+      "Slug": "cazare-turism",
+      "ParentID": 0,
+      "ListingCount": 4631
+    },
+    {
+      "ID": 2667,
+      "Name": "Inchiriere bunuri si vehicule",
+      "Slug": "inchiriere-vehicule-echipamente-articole",
+      "ParentID": 0,
+      "ListingCount": 5788
+    },
+    {
+      "ID": 2668,
+      "Name": "Închiriere Vehicule",
+      "Slug": "inchiriere-vehicule",
+      "ParentID": 2667,
+      "ListingCount": 1932
+    },
+    {
+      "ID": 2674,
+      "Name": "Închiriere Echipament de Construcții",
+      "Slug": "inchiriere-echipament-de-constructii",
+      "ParentID": 2667,
+      "ListingCount": 2382
+    },
+    {
+      "ID": 2679,
+      "Name": "Caut coleg - Camere de inchiriat",
+      "Slug": "caut-coleg",
+      "ParentID": 3,
+      "ListingCount": 24
+    },
+    {
+      "ID": 2682,
+      "Name": "Închiriere Materiale pentru Evenimente",
+      "Slug": "inchiriere-materiale-pentru-evenimente",
+      "ParentID": 2667,
+      "ListingCount": 290
+    },
+    {
+      "ID": 2683,
+      "Name": "Închiriere Electronice \u0026 Jocuri",
+      "Slug": "inchiriere-electronice-jocuri",
+      "ParentID": 2667,
+      "ListingCount": 159
+    },
+    {
+      "ID": 2684,
+      "Name": "Închiriere Articole Sport",
+      "Slug": "inchiriere-articole-sport",
+      "ParentID": 2667,
+      "ListingCount": 106
+    },
+    {
+      "ID": 2685,
+      "Name": "Închiriere Articole Modă \u0026 Copii",
+      "Slug": "inchiriere-articole-moda-copii",
+      "ParentID": 2667,
+      "ListingCount": 260
+    },
+    {
+      "ID": 2686,
+      "Name": "Închiriere Alte Articole",
+      "Slug": "inchiriere-alte-articole",
+      "ParentID": 2667,
+      "ListingCount": 659
+    },
+    {
+      "ID": 2687,
+      "Name": "Echipamente profesionale si vanzare companii",
+      "Slug": "firme-echipamente-profesionale",
+      "ParentID": 0,
+      "ListingCount": 4682
+    },
+    {
+      "ID": 2688,
+      "Name": "Echipamente pentru magazine si birouri",
+      "Slug": "echipamente-pentru-magazine-si-birouri",
+      "ParentID": 2687,
+      "ListingCount": 679
+    },
+    {
+      "ID": 2689,
+      "Name": "Echipamente profesionale de curățenie",
+      "Slug": "echipamente-profesionale-de-curatenie",
+      "ParentID": 2687,
+      "ListingCount": 77
+    },
+    {
+      "ID": 2690,
+      "Name": "Firme și licențe de vanzare",
+      "Slug": "firme-si-licente-de-vanzare",
+      "ParentID": 2687,
+      "ListingCount": 418
+    },
+    {
+      "ID": 2691,
+      "Name": "Horeca",
+      "Slug": "horeca",
+      "ParentID": 2687,
+      "ListingCount": 1449
+    },
+    {
+      "ID": 2692,
+      "Name": "Echipamente pentru reparații auto și spălătorii auto",
+      "Slug": "echipamente-pentru-reparatii-auto-si-spalatorii-auto",
+      "ParentID": 2687,
+      "ListingCount": 202
+    },
+    {
+      "ID": 2693,
+      "Name": "Echipamente pentru evenimente",
+      "Slug": "echipamente-pentru-evenimente",
+      "ParentID": 2687,
+      "ListingCount": 105
+    },
+    {
+      "ID": 2694,
+      "Name": "Echipamente pentru industria textilă",
+      "Slug": "echipamente-pentru-industria-textila",
+      "ParentID": 2687,
+      "ListingCount": 47
+    },
+    {
+      "ID": 2695,
+      "Name": "Echipamente de lucru și protecție",
+      "Slug": "echipamente-de-lucru-si-protectie",
+      "ParentID": 2687,
+      "ListingCount": 60
+    },
+    {
+      "ID": 2696,
+      "Name": "Echipamente profesionale de construcții",
+      "Slug": "echipamente-profesionale-de-constructii",
+      "ParentID": 2687,
+      "ListingCount": 765
+    },
+    {
+      "ID": 2697,
+      "Name": "Alte echipamente profesionale",
+      "Slug": "alte-echipamente-profesionale",
+      "ParentID": 2687,
+      "ListingCount": 880
+    },
+    {
+      "ID": 2727,
+      "Name": "Servicii medicale - Servicii de ingrijire - Croitorie",
+      "Slug": "servicii-medicale-servicii-ingrijire-croitorie",
+      "ParentID": 619,
+      "ListingCount": 1272
+    },
+    {
+      "ID": 2770,
+      "Name": "Proprietati Internationale",
+      "Slug": "proprietatinternationale",
+      "ParentID": 3,
+      "ListingCount": 17
+    },
+    {
+      "ID": 2799,
+      "Name": "Motociclete",
+      "Slug": "motociclete",
+      "ParentID": 5,
+      "ListingCount": 9545
+    },
+    {
+      "ID": 2800,
+      "Name": "Scutere - ATV - UTV",
+      "Slug": "scutere-atv-utv",
+      "ParentID": 5,
+      "ListingCount": 6874
+    },
+    {
+      "ID": 2880,
+      "Name": "Accesorii pentru animale de companie",
+      "Slug": "accesorii-pentru-animale-de-companie",
+      "ParentID": 103,
+      "ListingCount": 6218
+    },
+    {
+      "ID": 2881,
+      "Name": "Servicii pentru animale de companie",
+      "Slug": "servicii-pentru-animale-de-companie",
+      "ParentID": 103,
+      "ListingCount": 574
+    },
+    {
+      "ID": 2882,
+      "Name": "Mâncare și gustări pentru animale de companie",
+      "Slug": "mancare-si-gustari-pentru-animale-de-companie",
+      "ParentID": 103,
+      "ListingCount": 240
+    },
+    {
+      "ID": 2883,
+      "Name": "Câini",
+      "Slug": "caini",
+      "ParentID": 103,
+      "ListingCount": 748
+    },
+    {
+      "ID": 2884,
+      "Name": "Pisici",
+      "Slug": "pisici",
+      "ParentID": 103,
+      "ListingCount": 422
+    },
+    {
+      "ID": 2887,
+      "Name": "Constructii",
+      "Slug": "constructii",
+      "ParentID": 628,
+      "ListingCount": 36332
+    },
+    {
+      "ID": 2919,
+      "Name": "Finisaj interior",
+      "Slug": "finisaj-interior",
+      "ParentID": 628,
+      "ListingCount": 9342
+    },
+    {
+      "ID": 2964,
+      "Name": "Cazare - Turism",
+      "Slug": "cazare-turism",
+      "ParentID": 2666,
+      "ListingCount": 4294
+    },
+    {
+      "ID": 2965,
+      "Name": "Cazare muncitori",
+      "Slug": "cazare-muncitori",
+      "ParentID": 2666,
+      "ListingCount": 320
+    },
+    {
+      "ID": 2966,
+      "Name": "Sejururi si oferte de vacanta",
+      "Slug": "sejururi-vacante",
+      "ParentID": 2666,
+      "ListingCount": 17
+    },
+    {
+      "ID": 3051,
+      "Name": "Mobila",
+      "Slug": "mobila",
+      "ParentID": 628,
+      "ListingCount": 50213
+    },
+    {
+      "ID": 3103,
+      "Name": "Decoratiuni pentru interior",
+      "Slug": "decoratiuni-pentru-interior",
+      "ParentID": 628,
+      "ListingCount": 35578
+    },
+    {
+      "ID": 3214,
+      "Name": "Scule, unelte, feronerie",
+      "Slug": "scule-unelte-feronerie",
+      "ParentID": 628,
+      "ListingCount": 53231
+    },
+    {
+      "ID": 3221,
+      "Name": "Iluminat",
+      "Slug": "iluminat",
+      "ParentID": 628,
+      "ListingCount": 11390
+    },
+    {
+      "ID": 3231,
+      "Name": "Instalatii termice",
+      "Slug": "instalatii-termice",
+      "ParentID": 628,
+      "ListingCount": 14031
+    },
+    {
+      "ID": 3258,
+      "Name": "Instalatii electrice",
+      "Slug": "instalatii-electrice",
+      "ParentID": 628,
+      "ListingCount": 4929
+    },
+    {
+      "ID": 3274,
+      "Name": "Instalatii sanitare",
+      "Slug": "instalatii-sanitare",
+      "ParentID": 628,
+      "ListingCount": 4856
+    },
+    {
+      "ID": 3286,
+      "Name": "Administrarea Afacerii",
+      "Slug": "administrarea-afacerii",
+      "ParentID": 4,
+      "ListingCount": 99
+    },
+    {
+      "ID": 3325,
+      "Name": "Juridic",
+      "Slug": "juridic",
+      "ParentID": 4,
+      "ListingCount": 6
+    },
+    {
+      "ID": 3326,
+      "Name": "Planificare constructii si arhitectura",
+      "Slug": "planificare_constructii_arhitectura",
+      "ParentID": 4,
+      "ListingCount": 154
+    },
+    {
+      "ID": 3378,
+      "Name": "Piese auto",
+      "Slug": "componente-auto",
+      "ParentID": 1639,
+      "ListingCount": 1126407
+    },
+    {
+      "ID": 3379,
+      "Name": "Piese pentru motociclete și ATV-uri",
+      "Slug": "piese-pentru-motociclete-si-atv-uri",
+      "ParentID": 1639,
+      "ListingCount": 23517
+    },
+    {
+      "ID": 3380,
+      "Name": "Anvelope și jante",
+      "Slug": "anvelope-si-jante",
+      "ParentID": 1639,
+      "ListingCount": 177197
+    },
+    {
+      "ID": 3381,
+      "Name": "Accesorii auto",
+      "Slug": "accesorii-auto",
+      "ParentID": 1639,
+      "ListingCount": 53139
+    },
+    {
+      "ID": 3382,
+      "Name": "Chimicale auto",
+      "Slug": "chimicale-auto",
+      "ParentID": 1639,
+      "ListingCount": 2873
+    },
+    {
+      "ID": 3383,
+      "Name": "Piese pentru utilaje agricole",
+      "Slug": "piese-pentru-utilaje-agricole",
+      "ParentID": 1639,
+      "ListingCount": 172236
+    },
+    {
+      "ID": 3384,
+      "Name": "Piese pentru utilaje de construcții și alte vehicule",
+      "Slug": "piese-pentru-utilaje-de-constructii-si-alte-vehicule",
+      "ParentID": 1639,
+      "ListingCount": 169573
+    },
+    {
+      "ID": 3385,
+      "Name": "Piese pentru vehicule comerciale",
+      "Slug": "piese-pentru-vehicule-comerciale",
+      "ParentID": 1639,
+      "ListingCount": 104138
+    }
+  ]
+}

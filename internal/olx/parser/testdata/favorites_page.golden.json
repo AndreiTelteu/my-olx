@@ -1,0 +1,64 @@
+{
+  "Listings": [
+    {
+      "ID": "IDl8aDK",
+      "NumericID": 312250584,
+      "Title": "Vând MTB GT Sensor Elite 27.5” – Full Suspension – Fox / RockShox",
+      "Price": 6450,
+      "PriceDisplay": "6 450 lei",
+      "Currency": "RON",
+      "PriceNegotiable": false,
+      "Location": "Sibiu",
+      "PublishedAt": "Reactualizat la 28 noiembrie 2026",
+      "ImageURL": "https://frankfurt.apollo.olxcdn.com:443/v1/files/7tjhpbj38ipx1-RO/image;s=216x152;q=50",
+      "URL": "https://www.olx.ro/d/oferta/vand-mtb-gt-sensor-elite-27-5-full-suspension-fox-rockshox-IDl8aDK.html",
+      "Promoted": true
+    },
+    {
+      "ID": "IDl12Fk",
+      "NumericID": 310551634,
+      "Title": "Specialized Epic FSR",
+      "Price": 4500,
+      "PriceDisplay": "4 500 lei",
+      "Currency": "RON",
+      "PriceNegotiable": false,
+      "Location": "Bucuresti, Sectorul 6",
+      "PublishedAt": "Reactualizat la 28 noiembrie 2026",
+      "ImageURL": "https://frankfurt.apollo.olxcdn.com:443/v1/files/zpjtiw5y7jhj2-RO/image;s=216x152;q=50",
+      "URL": "https://www.olx.ro/d/oferta/specialized-epic-fsr-IDl12Fk.html",
+      "Promoted": true
+    },
+    {
+      "ID": "IDl6Z2n",
+      "NumericID": 311967655,
+      "Title": "Bicicleta canyon spectral al6 2024 xl",
+      "Price": 7500,
+      "PriceDisplay": "7 500 lei",
+      "Currency": "RON",
+      "PriceNegotiable": true,
+      "Location": "Breaza",
+      "PublishedAt": "Reactualizat la 28 noiembrie 2026",
+      "ImageURL": "https://frankfurt.apollo.olxcdn.com:443/v1/files/h53d3jir4ht73-RO/image;s=216x152;q=50",
+      "URL": "https://www.olx.ro/d/oferta/bicicleta-canyon-spectral-al6-2024-xl-IDl6Z2n.html",
+      "Promoted": false
+    },
+    {
+      "ID": "IDl6Yw6",
+      "NumericID": 311965592,
+      "Title": "Roti bicicleta mavic",
+      "Price": 700,
+      "PriceDisplay": "700 lei",
+      "Currency": "RON",
+      "PriceNegotiable": false,
+      "Location": "Brad",
+      "PublishedAt": "Reactualizat la 28 noiembrie 2026",
+      "ImageURL": "https://frankfurt.apollo.olxcdn.com:443/v1/files/lx1pecai5yj72-RO/image;s=216x152;q=50",
+      "URL": "https://www.olx.ro/d/oferta/roti-bicicleta-mavic-IDl6Yw6.html",
+      "Promoted": false
+    }
+  ],
+  "TotalEstimate": 4,
+  "HasNext": true,
+  "PageURL": "https://www.olx.ro/anunturi-salvate/search/",
+  "LoginRequired": false
+}
