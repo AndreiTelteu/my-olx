@@ -1,27 +1,22 @@
 module olxnative
 
-go 1.25.0
+go 1.26.0
 
 // Dev-only build tool, pinned through the `tools` build tag in
 // tools/tools.go; never linked into the application binary.
 require github.com/akavel/rsrc v0.10.0
 
 require (
-	github.com/gogpu/gg v0.52.6
-	github.com/gogpu/gogpu v0.54.1
-	github.com/gogpu/ui v0.1.55
+	github.com/wailsapp/wails/v3 v3.1.0
 	golang.org/x/image v0.45.0
-	golang.org/x/net v0.57.0
-	golang.org/x/sys v0.47.0
+	golang.org/x/net v0.60.0
+	golang.org/x/sys v0.48.0
 )
 
 require (
-	github.com/coregx/signals v0.1.1 // indirect
-	github.com/go-webgpu/goffi v0.6.8 // indirect
-	github.com/go-webgpu/webgpu v0.5.5 // indirect
-	github.com/gogpu/gpucontext v0.31.3 // indirect
-	github.com/gogpu/gputypes v0.8.2 // indirect
-	github.com/gogpu/naga v0.21.4 // indirect
-	github.com/gogpu/wgpu v0.34.9 // indirect
-	golang.org/x/text v0.41.0 // indirect
+	github.com/coder/websocket v1.8.14 // indirect
+	github.com/ebitengine/purego v0.11.1 // indirect
+	github.com/go-ole/go-ole v1.3.0 // indirect
+	github.com/godbus/dbus/v5 v5.2.2 // indirect
+	golang.org/x/term v0.46.0 // indirect
 )

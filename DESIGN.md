@@ -244,7 +244,7 @@ schimbare în OLX Native.
 
 ## Layout
 
-Chrome pe o coloană: rail-ul de tab-uri (232px, vezi „Glass") în stânga;
+Chrome pe o coloană: rail-ul de tab-uri (208px, vezi „Glass") în stânga;
 Favorite și Cont fixate jos de tot în rail. Titlul aplicației stă în
 bara de titlu a sistemului; versiunea stă pe ecranul „Cont". Pagina
 din dreapta rail-ului: toolbar (←/→, câmp, „Caută", control 36) → bara
@@ -293,15 +293,28 @@ glyph-uri textuale (nu icon system); nu emoji.
 - **Focus:** ring Accent 55% offset 2.
 
 ### Tab rail (sidebar stânga)
-- Coloană 232px („Glass"): buton „+” (32px) în header, rânduri de tab-uri
+- Lățime redimensionabilă 160–420px (implicit 208), trasă de linia
+  dintre rail și panou; dublu click revine la implicit, săgețile merg în
+  pași de 8px; se păstrează la repornire (`workspace.json`, schema v3),
+  iar o fereastră îngustă doar o limitează la afișare.
+- Coloană („Glass"): buton „+” (32px) în header, rânduri de tab-uri
   36px sub el, „Favorite" și „Cont” fixate la baza rail-ului, cu iconiță.
 - Rândurile au mereu lățimea întreagă a rail-ului minus padding (212) —
   **nu se micșorează niciodată**; când nu încap, rail-ul face scroll
   (roată, thumb onest 4px `border-strong` la marginea dreaptă) și tab-ul
   activ e adus mereu în vizual.
-- Rând activ: `accent-soft` + bară Accent 2.5px pe marginea stângă + alb
-  bold. Hover pe sticlă: `glass-hover` (lumină 8%, funcționează peste
-  orice desktop). Spinner Accent cât timp pagina se încarcă.
+- Rând activ: formă „liquid glass” rotunjită la stânga (12px), deschisă
+  la dreapta, legată de panou prin colțuri inversate (concave) de 12px
+  sus și jos. Sticla merge până la panou și trece brusc în culoarea lui
+  (`--content-bg`), fără gradient. O bordură albă de 1px (`--tab-seam`)
+  ține toată înălțimea rail-ului și ocolește tabul activ; strălucire o
+  singură dată la schimbarea tabului; text alb.
+  Hover: `raised`, desprins 8px de panou, ca doar tabul activ să pară
+  lipit. Spinner Accent cât timp pagina se încarcă.
+- Reordonare prin tragere: tabul însuși urmează cursorul pe verticală,
+  cu aspectul de repaus (cel activ cu toată forma de sticlă), iar vecinii
+  alunecă să-i facă loc; la eliberare intră în slot. Esc anulează. Lista
+  derulează singură la margini.
 - Meniu context: „Închide fila”, „Închide celelalte file” (doar pe
   tab-uri de navigare; Favorite/Cont nu se închid). Fără bară accent.
 

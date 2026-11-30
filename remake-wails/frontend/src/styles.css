@@ -1,0 +1,1202 @@
+/* ---------------------------------------------------------------------------
+ * OLX Native — Remake UI Lab (mock)
+ * HYBRID glass theme for a frameless wails window.
+ *
+ * Base layer (OS): the window is created ONCE in main.go with
+ * BackgroundTypeTranslucent + Windows.BackdropType: Acrylic, so the DWM blurs
+ * the REAL desktop behind the window. html/body stay transparent so that
+ * layer shows through wherever the web layer is not painted.
+ * Web layer (on top): aurora scene + all liquid-glass recipes below
+ * (backdrop-filter, SVG displacement, masked gradient borders) refract
+ * IN-PAGE content only — they are the second layer of the hybrid, not the
+ * base blur.
+ * ------------------------------------------------------------------------- */
+
+:root {
+  --ink: rgba(236, 241, 252, 0.94);
+  --ink-muted: rgba(196, 206, 228, 0.66);
+  --ink-faint: rgba(178, 190, 216, 0.45);
+
+  --glass-fill: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.075),
+    rgba(255, 255, 255, 0.04)
+  );
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 18px 40px -16px rgba(2, 6, 16, 0.6);
+
+  --accent: #38d9b4;
+  --accent-soft: rgba(56, 217, 180, 0.16);
+  --accent-ink: #d9fff2;
+
+  --danger: #e81123;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+
+  --titlebar-height: 42px;
+
+  font-size: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  /* transparent: let the window background/backdrop show through */
+  background: transparent;
+  color: var(--ink);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
+    "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+code {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.85em;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mono {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.9em;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Decorative scene                                                          */
+/* ------------------------------------------------------------------------- */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+  /* Deliberately lighter than before: the OS acrylic below must stay
+     visible — this gradient is the page's tonal base OVER the blurred
+     desktop, not an opaque cover. */
+  background: linear-gradient(
+    165deg,
+    rgba(15, 20, 40, 0.34) 0%,
+    rgba(9, 12, 24, 0.5) 50%,
+    rgba(4, 6, 12, 0.62) 100%
+  );
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  will-change: transform;
+}
+
+.blob-teal {
+  width: 520px;
+  height: 520px;
+  top: -12%;
+  left: -6%;
+  background: radial-gradient(circle, rgba(56, 217, 180, 0.30), transparent 65%);
+  animation: drift-a 46s ease-in-out infinite alternate;
+}
+
+.blob-violet {
+  width: 560px;
+  height: 560px;
+  top: 18%;
+  right: -10%;
+  background: radial-gradient(circle, rgba(126, 108, 255, 0.26), transparent 65%);
+  animation: drift-b 58s ease-in-out infinite alternate;
+}
+
+.blob-blue {
+  width: 480px;
+  height: 480px;
+  bottom: -16%;
+  left: 28%;
+  background: radial-gradient(circle, rgba(72, 140, 255, 0.24), transparent 65%);
+  animation: drift-c 52s ease-in-out infinite alternate;
+}
+
+@keyframes drift-a {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(90px, 60px) scale(1.15); }
+}
+@keyframes drift-b {
+  from { transform: translate(0, 0) scale(1.05); }
+  to { transform: translate(-70px, -50px) scale(0.92); }
+}
+@keyframes drift-c {
+  from { transform: translate(0, 0) scale(0.95); }
+  to { transform: translate(60px, -70px) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .lg-bars,
+  .lg-shine.run-a::before,
+  .lg-shine.run-b::before,
+  .tab-pill-shine.run-a::before,
+  .tab-pill-shine.run-b::before {
+    animation: none;
+  }
+
+  /* Reduced motion: the glass pill swaps INSTANTLY (no slide, no sweep). */
+  .tab-pill {
+    transition: none;
+  }
+  .tab-pill-shine {
+    display: none;
+  }
+  .tab-panel {
+    animation: none;
+  }
+
+  .panel,
+  .panel > .panel-shine::before,
+  .lg-pane,
+  .lg-chip,
+  .switch,
+  .switch-knob,
+  .btn,
+  .wbtn,
+  .gbtn {
+    transition: none;
+  }
+}
+
+.grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.033) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.033) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black 30%, transparent 100%);
+  pointer-events: none;
+}
+
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.05;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------------- */
+/* Shell layout: titlebar → tab bar → panels → footer                        */
+/* ------------------------------------------------------------------------- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.tab-panels {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 24px 16px;
+  scrollbar-gutter: stable;
+}
+
+.tab-panels::-webkit-scrollbar {
+  width: 10px;
+}
+.tab-panels::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+.content-footer {
+  margin-top: auto;
+  padding: 10px 24px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.content-footer-meta {
+  color: rgba(178, 190, 216, 0.32);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Glass tab bar + the moving liquid-glass pill                              */
+/* ------------------------------------------------------------------------- */
+
+.tabbar {
+  /* Window drag surface (same mechanism as the titlebar); the tabs and the
+     pill opt out with .no-drag / --wails-draggable: no-drag. */
+  --wails-draggable: drag;
+
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px 12px 8px;
+  user-select: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.045),
+    rgba(255, 255, 255, 0.015)
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+}
+
+/* Inactive tabs: quiet translucent chips (the pill covers the active one). */
+.tab {
+  position: relative;
+  z-index: 2;
+  appearance: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.tab:hover:not(.is-active) {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tab.is-active {
+  color: #f4f8ff;
+  text-shadow: 0 1px 6px rgba(2, 6, 16, 0.45);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* THE shared glass pill: ONE element, absolutely positioned over the strip,
+   moved between tabs by animating translateX + width (set from JS-measured
+   tab positions via --pill-x/--pill-w). It carries the full liquid recipe:
+   blur+saturate backdrop, specular top highlight, masked gradient border and
+   chromatic fringing. .tab-pill-still disables the transition for the first
+   placement (no slide-in from 0 on mount). */
+.tab-pill {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--pill-w, 120px);
+  transform: translateX(var(--pill-x, 0px));
+  transition: transform 0.42s cubic-bezier(0.32, 1.15, 0.35, 1), width 0.42s
+    cubic-bezier(0.32, 1.15, 0.35, 1);
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.09)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 1px 1px 0 rgba(120, 220, 255, 0.18),
+    inset -1px -1px 0 rgba(255, 130, 220, 0.11),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 10px 26px -10px rgba(2, 6, 16, 0.65);
+  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.18);
+  backdrop-filter: blur(14px) saturate(1.9) brightness(1.18);
+  pointer-events: none;
+}
+
+.tab-pill-still {
+  transition: none;
+}
+
+/* Specular highlight pooled at the top of the pill. */
+.tab-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 65% at 50% -12%,
+    rgba(255, 255, 255, 0.26),
+    rgba(255, 255, 255, 0.05) 48%,
+    transparent 72%
+  );
+}
+
+/* Rim refraction: a 1px masked gradient border, brighter towards the light. */
+.tab-pill-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.12) 30%,
+    rgba(255, 255, 255, 0.05) 55%,
+    rgba(255, 255, 255, 0.2) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* One-shot shine sweep on arrival at the new tab (run-a / run-b alternate so
+   the CSS animation restarts every time; hidden under reduced motion). */
+.tab-pill-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.tab-pill-shine::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -60%;
+  width: 60%;
+  transform: skewX(-20deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+}
+
+.tab-pill-shine.run-a::before {
+  animation: tab-pill-sweep-a 0.7s ease-out forwards;
+}
+
+.tab-pill-shine.run-b::before {
+  animation: tab-pill-sweep-b 0.7s ease-out forwards;
+}
+
+@keyframes tab-pill-sweep-a {
+  from { left: -60%; }
+  to { left: 120%; }
+}
+
+@keyframes tab-pill-sweep-b {
+  from { left: -60%; }
+  to { left: 120%; }
+}
+
+.tab-panel {
+  display: block;
+  animation: tab-panel-in 0.25s ease;
+}
+
+@keyframes tab-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Glass button hierarchy: primary / secondary / danger / disabled            */
+/* ------------------------------------------------------------------------- */
+
+.gbtn-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gbtn-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gbtn {
+  appearance: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.gbtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Primary: filled glass — brighter fill, glowing top edge. */
+.gbtn-primary {
+  color: #0b2b25;
+  background: linear-gradient(
+    180deg,
+    rgba(120, 235, 200, 0.92),
+    rgba(56, 217, 180, 0.78)
+  );
+  border: 1px solid rgba(160, 255, 224, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 8px 22px -8px rgba(56, 217, 180, 0.45);
+}
+
+.gbtn-primary:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    rgba(150, 244, 214, 0.96),
+    rgba(72, 228, 190, 0.85)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 10px 26px -8px rgba(56, 217, 180, 0.6);
+}
+
+/* Secondary: outline glass — quiet fill, light border. */
+.gbtn-secondary {
+  color: #eef3ff;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.gbtn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* Danger: fringed red — red rim light + tinted glass. */
+.gbtn-danger {
+  color: #ffd7db;
+  background: linear-gradient(
+    180deg,
+    rgba(232, 17, 35, 0.24),
+    rgba(232, 17, 35, 0.12)
+  );
+  border: 1px solid rgba(255, 120, 132, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 160, 170, 0.25),
+    inset -1px -1px 0 rgba(255, 40, 60, 0.18),
+    0 8px 22px -10px rgba(232, 17, 35, 0.5);
+}
+
+.gbtn-danger:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    rgba(232, 17, 35, 0.34),
+    rgba(232, 17, 35, 0.18)
+  );
+  border-color: rgba(255, 140, 150, 0.6);
+}
+
+.gbtn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.gbtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Glass panels                                                              */
+/* ------------------------------------------------------------------------- */
+
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  background: var(--glass-fill);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    /* faint chromatic fringing: cool light from the top-left, warm from
+       the bottom-right — reads as dispersion at the rim */
+    inset 1px 1px 0 rgba(120, 220, 255, 0.10),
+    inset -1px -1px 0 rgba(255, 130, 220, 0.06),
+    var(--glass-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7) brightness(1.08);
+  backdrop-filter: blur(18px) saturate(1.7) brightness(1.08);
+  padding: 15px 18px 16px;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+/* Masked gradient border: brighter top-left (light source), dim bottom-right. */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.10) 28%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Edge refraction: a thin rim that re-brightens the backdrop right at the
+   edge, faking light bending into the glass. */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 2px;
+  -webkit-backdrop-filter: blur(0px) brightness(1.08);
+  backdrop-filter: blur(0px) brightness(1.08);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Shine sweep layer on hover (animation disabled under reduced motion). */
+.panel > .panel-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.panel > .panel-shine::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -45%;
+  width: 45%;
+  transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.09),
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.09),
+    transparent
+  );
+  transition: transform 0.9s ease;
+}
+
+.panel:hover > .panel-shine::before {
+  transform: translateX(360%) skewX(-18deg);
+}
+
+.panel:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 1px 1px 0 rgba(120, 220, 255, 0.13),
+    inset -1px -1px 0 rgba(255, 130, 220, 0.08),
+    0 24px 48px -16px rgba(2, 6, 16, 0.72);
+}
+
+.panel-title {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(210, 222, 244, 0.78);
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel-hint {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+.panel-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.panel-note.is-pending {
+  color: var(--accent-ink);
+}
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.error-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #ff9aa5;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Controls                                                                  */
+/* ------------------------------------------------------------------------- */
+
+/* Switch */
+.switch-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: background 0.18s ease, border-color 0.18s ease;
+  flex: none;
+}
+
+.switch.is-on {
+  background: linear-gradient(90deg, #24b393, #38d9b4);
+  border-color: rgba(56, 217, 180, 0.5);
+}
+
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #f4f8ff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 0.18s cubic-bezier(0.3, 0.9, 0.4, 1.2);
+}
+
+.switch.is-on .switch-knob {
+  transform: translateX(18px);
+}
+
+.switch-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #eef3ff;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: var(--radius-sm);
+  padding: 8px 15px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.backend-reply {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--accent-ink);
+}
+
+.backend-reply-tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(56, 217, 180, 0.85);
+  border: 1px solid rgba(56, 217, 180, 0.3);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Data rows (status panel)                                                  */
+/* ------------------------------------------------------------------------- */
+
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+}
+
+.data-row:last-child {
+  border-bottom: none;
+}
+
+.data-label {
+  color: var(--ink-faint);
+  flex: none;
+}
+
+.data-value {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Titlebar                                                                  */
+/* ------------------------------------------------------------------------- */
+
+.titlebar {
+  /* Drag region for the frameless window (checked by @wailsio/runtime). */
+  --wails-draggable: drag;
+
+  /* anchor for .titlebar-toast */
+  position: relative;
+
+  height: var(--titlebar-height);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 13px;
+  user-select: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.02)
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+
+.titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.titlebar-mark {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2bbf9d 0%, #3f7fe8 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 2px 8px rgba(43, 191, 157, 0.35);
+}
+
+.titlebar-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(238, 243, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titlebar-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #ffd58a;
+  background: rgba(255, 190, 90, 0.09);
+  border: 1px solid rgba(255, 190, 90, 0.3);
+  border-radius: 999px;
+  padding: 2px 8px 1px;
+  flex: none;
+}
+
+.titlebar-controls {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+}
+
+/* Interactive children must opt out of the drag region. */
+.no-drag {
+  --wails-draggable: no-drag;
+}
+
+.wbtn {
+  appearance: none;
+  width: 46px;
+  border: none;
+  background: transparent;
+  color: rgba(215, 224, 243, 0.85);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.wbtn svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wbtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.wbtn:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.wbtn-close:hover {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+/* Transient error toast for window-control failures (titlebar.tsx). */
+.titlebar-toast {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 10px;
+  z-index: 50;
+  max-width: min(420px, calc(100vw - 20px));
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(9, 13, 24, 0.88);
+  border: 1px solid rgba(232, 17, 35, 0.45);
+  box-shadow: var(--glass-shadow);
+  color: #ff9aa5;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Liquid Glass demos                                                        */
+/* ------------------------------------------------------------------------- */
+
+/* Hidden inline SVG holding the #liquid filter definition (App.tsx). */
+.lg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Demo stage: local colourful content for the panes to refract. The desktop
+   behind the window is deliberately NOT a blur target — see the footer. */
+.lg-stage {
+  position: relative;
+  height: 168px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(5, 8, 16, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.lg-target {
+  position: absolute;
+  inset: -35%;
+}
+
+.lg-bars {
+  display: flex;
+  gap: 10px;
+  height: 100%;
+  transform: rotate(-16deg);
+  animation: lg-bars-drift 9s ease-in-out infinite alternate;
+}
+
+.lg-bars span {
+  flex: 1;
+  border-radius: 12px;
+}
+
+.lg-bars span:nth-child(1) { background: linear-gradient(180deg, #23b8a0, #1d6f9e); }
+.lg-bars span:nth-child(2) { background: linear-gradient(180deg, #7e6cff, #3f2f9e); }
+.lg-bars span:nth-child(3) { background: linear-gradient(180deg, #ffd166, #ef7d43); }
+.lg-bars span:nth-child(4) { background: linear-gradient(180deg, #38d9b4, #2a7de8); }
+.lg-bars span:nth-child(5) { background: linear-gradient(180deg, #ff7ab8, #a24bd8); }
+.lg-bars span:nth-child(6) { background: linear-gradient(180deg, #4f8dff, #23308a); }
+
+.lg-bars-alt span:nth-child(1) { background: linear-gradient(180deg, #ef476f, #8f1d3c); }
+.lg-bars-alt span:nth-child(2) { background: linear-gradient(180deg, #ffd166, #c98a1e); }
+.lg-bars-alt span:nth-child(3) { background: linear-gradient(180deg, #06d6a0, #0a7d5c); }
+.lg-bars-alt span:nth-child(4) { background: linear-gradient(180deg, #118ab2, #0b4f66); }
+.lg-bars-alt span:nth-child(5) { background: linear-gradient(180deg, #e9c46a, #a97f1c); }
+.lg-bars-alt span:nth-child(6) { background: linear-gradient(180deg, #f78c6b, #a04326); }
+
+@keyframes lg-bars-drift {
+  from { transform: rotate(-16deg) translateX(-4%); }
+  to { transform: rotate(-16deg) translateX(6%); }
+}
+
+/* The glass pane itself: recipe variables come from the active preset. */
+.lg-pane {
+  position: absolute;
+  top: 16%;
+  bottom: 16%;
+  left: 22%;
+  right: 22%;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, var(--lg-fill, 0.06));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 1px 0 rgba(120, 220, 255, 0.14),
+    inset -1px -1px 0 rgba(255, 130, 220, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 14px 34px -12px rgba(2, 6, 16, 0.65);
+  -webkit-backdrop-filter: blur(var(--lg-blur, 18px)) saturate(var(--lg-sat, 1.7))
+    brightness(var(--lg-bri, 1.08));
+  backdrop-filter: blur(var(--lg-blur, 18px)) saturate(var(--lg-sat, 1.7))
+    brightness(var(--lg-bri, 1.08));
+  transition: backdrop-filter 0.35s ease, background 0.35s ease;
+}
+
+/* Soft specular highlight pooled at the top of the pane. */
+.lg-pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 55% at 50% -8%,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.05) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Frost preset adds a stronger bent-light rim. */
+.lg-pane.lg-frost-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px;
+  -webkit-backdrop-filter: blur(0px) brightness(1.12);
+  backdrop-filter: blur(0px) brightness(1.12);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.lg-pane-label {
+  position: relative;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 6px rgba(2, 6, 16, 0.6);
+}
+
+/* SVG refraction variant: the browser displaces the actual backdrop pixels. */
+.lg-pane-refract {
+  --lg-blur: 1px;
+  --lg-sat: 1.15;
+  --lg-bri: 1.03;
+  --lg-fill: 0.04;
+}
+
+.lg-pane-refract.is-refracted {
+  -webkit-backdrop-filter: blur(1px) saturate(1.15) brightness(1.03) url(#liquid);
+  backdrop-filter: blur(1px) saturate(1.15) brightness(1.03) url(#liquid);
+}
+
+.lg-pane-refract.is-fallback {
+  /* labeled fallback: honest blur, no fake refraction */
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+}
+
+.lg-pane-refract.is-fallback .lg-pane-label::after {
+  content: " (blur only)";
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+.lg-presets {
+  display: flex;
+  gap: 8px;
+}
+
+.lg-chip {
+  appearance: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 5px 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.lg-chip:hover:not(:disabled):not(.is-active) {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+}
+
+.lg-chip.is-active {
+  background: linear-gradient(180deg, rgba(56, 217, 180, 0.24), rgba(56, 217, 180, 0.1));
+  border-color: rgba(56, 217, 180, 0.4);
+  color: var(--accent-ink);
+}
+
+.lg-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Scene state hooks (classes on <html>, set by App.tsx from state.ts)       */
+/* ------------------------------------------------------------------------- */
+
+.lg-motion-paused .blob,
+.lg-motion-paused .lg-bars {
+  animation-play-state: paused;
+}
+
+.lg-scene-dimmed .scene {
+  opacity: 0.3;
+}
+
+.scene {
+  transition: opacity 0.4s ease;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Responsive                                                                */
+/* ------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .tab-panels {
+    padding: 14px 14px 10px;
+  }
+  .tabbar {
+    padding: 6px 8px 8px;
+  }
+  .tab {
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+  .titlebar-title {
+    font-size: 12px;
+  }
+  .panel-grid {
+    grid-template-columns: 1fr;
+  }
+}

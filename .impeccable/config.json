@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-30T23:20:41.614Z",
+        "reason": "agent triage: DESIGN.md Typography declares Inter as the display, body and label font; pre-existing choice, not introduced by the tab restyle"
+      }
+    ]
+  }
+}

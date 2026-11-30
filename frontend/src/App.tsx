@@ -1,6 +1,9 @@
 import { For, Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 import { Events } from "@wailsio/runtime";
 import Titlebar from "./components/Titlebar";
+import TabShape, { type TabShapeSize } from "./components/TabShape";
+import { createTabReorder } from "./tabReorder";
+import SidebarResizer, { SIDEBAR_DEFAULT, SIDEBAR_MIN, sidebarLimit } from "./components/SidebarResizer";
 import * as TabService from "../bindings/olxnative/cmd/olx-native/tabservice";
 import { tabs, setTabs, activeTabId, setActiveTabId, pages, setPages, upsertPage } from "./state";
 import type { TabSnapshot, PageState } from "../bindings/olxnative/internal/appcore/models";
@@ -38,25 +41,72 @@ const LiquidFilter = () => (
 );
 
 export default function App() {
-  // Shared liquid-glass pill, measured from the active tab inside the sidebar.
+  // Shared liquid-glass tab shape, measured from the active tab inside the sidebar.
   let tabBarRef: HTMLDivElement | undefined;
   let tabPillRef: HTMLDivElement | undefined;
+  let tabListRef: HTMLDivElement | undefined;
   const tabButtonRefs = new Map<string, HTMLButtonElement>();
+  const [shapeSize, setShapeSize] = createSignal<TabShapeSize | null>(null);
   const [sweep, setSweep] = createSignal(0);
+
+  // The chosen width is kept as is; a small window only narrows what is shown.
+  const [chosenWidth, setChosenWidth] = createSignal(0); // 0 = default
+  const [windowWidth, setWindowWidth] = createSignal(window.innerWidth);
+  const sidebarWidth = () =>
+    Math.min(
+      Math.max(chosenWidth() || SIDEBAR_DEFAULT, SIDEBAR_MIN),
+      sidebarLimit(windowWidth()),
+    );
+  const commitSidebarWidth = (width: number) => {
+    setChosenWidth(width);
+    void TabService.SetSidebarWidth(width);
+  };
 
   const placePill = (id: string) => {
     const btn = tabButtonRefs.get(id);
     if (!btn || !tabPillRef || !tabBarRef) return;
     const br = tabBarRef.getBoundingClientRect();
-    const tr = btn.getBoundingClientRect();
+    const now = btn.getBoundingClientRect();
+    const sliding = new DOMMatrixReadOnly(getComputedStyle(btn).transform).m42;
+    const tr = new DOMRect(now.x, now.y - sliding + reorder.shiftOf(id), now.width, now.height);
     tabPillRef.style.setProperty("--pill-x", `${tr.left - br.left}px`);
     tabPillRef.style.setProperty("--pill-y", `${tr.top - br.top}px`);
     tabPillRef.style.setProperty("--pill-w", `${tr.width}px`);
     tabPillRef.style.setProperty("--pill-h", `${tr.height}px`);
+    const radius = parseFloat(getComputedStyle(tabPillRef).getPropertyValue("--tab-radius")) || 0;
+    setShapeSize({ width: tr.width, height: tr.height, radius });
+    // The shape lives outside the scrolling list, so clip it to the list's
+    // visible area when its tab is (partly) scrolled out of view. No clip
+    // otherwise: a clipped ancestor narrows what backdrop-filter can see.
+    const lr = tabListRef?.contains(btn) ? tabListRef.getBoundingClientRect() : undefined;
+    const cutTop = lr ? lr.top - (tr.top - radius) : 0;
+    const cutBottom = lr ? tr.bottom + radius - lr.bottom : 0;
+    tabPillRef.style.clipPath =
+      cutTop > 0.5 || cutBottom > 0.5 ? `inset(${cutTop}px 0 ${cutBottom}px 0)` : "none";
+    // Interrupt the sidebar seam exactly where the visible shape takes over.
+    const gapTop = Math.max(tr.top - radius, lr?.top ?? -Infinity) - br.top;
+    const gapBottom = Math.min(tr.bottom + radius, lr?.bottom ?? Infinity) - br.top;
+    tabBarRef.style.setProperty("--seam-gap-top", `${gapTop}px`);
+    tabBarRef.style.setProperty("--seam-gap-bottom", `${Math.max(gapTop, gapBottom)}px`);
+  };
+
+  // The shape and the gap in the seam always move (or jump) together.
+  const setStill = (still: boolean) => {
+    tabPillRef?.classList.toggle("tab-pill-still", still);
+    tabBarRef?.classList.toggle("tab-pill-still", still);
+  };
+
+  // While scrolling, the shape must stick to its tab without easing behind it.
+  const followScroll = () => {
+    setStill(true);
+    placePill(activeTabId());
+    void tabPillRef?.offsetWidth;
+    setStill(reorder.isHeld(activeTabId()));
   };
 
   onMount(async () => {
     try {
+      setChosenWidth(await TabService.SidebarWidth());
       const setup = await TabService.Setup();
       setTabs(setup.tabs ?? []);
       setActiveTabId(setup.activeId ?? "");
@@ -100,16 +150,21 @@ export default function App() {
   const pinnedTabs = (): TabSnapshot[] => tabs().filter(isPinnedTab);
   const orderedTabs = (): TabSnapshot[] => [...regularTabs(), ...pinnedTabs()];
 
-  const [draggingTabId, setDraggingTabId] = createSignal<string | null>(null);
-  const [dropTargetTabId, setDropTargetTabId] = createSignal<string | null>(null);
-
-  const clearTabDrag = () => {
-    setDraggingTabId(null);
-    setDropTargetTabId(null);
-  };
-
-  const draggedTabId = (e: DragEvent): string | null =>
-    e.dataTransfer?.getData("text/plain") || draggingTabId();
+  const reorder = createTabReorder({
+    list: () => tabListRef,
+    button: (id) => tabButtonRefs.get(id),
+    ids: () => regularTabs().map((t) => t.id),
+    onMove: () => {
+      setStill(reorder.isHeld(activeTabId()));
+      placePill(activeTabId());
+    },
+    onCommit: (id, beforeId, order) => {
+      // Show the new order right away; the service confirms and persists it.
+      const byId = new Map(tabs().map((t) => [t.id, t]));
+      setTabs([...order.map((i) => byId.get(i)!), ...pinnedTabs()]);
+      void TabService.ReorderTab(id, beforeId);
+    },
+  });
 
   const selectTab = (id: string) => {
     setActiveTabId(id);
@@ -464,26 +519,32 @@ export default function App() {
     </div>
   );
 
-  // Slide the shared glass pill whenever the active tab changes.
+  // Slide the shared glass shape whenever the active tab changes.
   createEffect(on(activeTabId, (id) => {
     if (!id) return;
-    requestAnimationFrame(() => placePill(id));
+    requestAnimationFrame(() => {
+      tabButtonRefs.get(id)?.scrollIntoView({ block: "nearest" });
+      placePill(id);
+    });
     setSweep((s) => s + 1);
   }));
 
-  // Keep the pill aligned when tabs are inserted/removed or the list scrolls.
-  createEffect(on(() => orderedTabs().length, () => {
+  // Keep the shape aligned when tabs are inserted, removed or reordered.
+  createEffect(on(() => orderedTabs().map((t) => t.id).join(), () => {
     const id = activeTabId();
     if (id) requestAnimationFrame(() => placePill(id));
   }));
 
   onMount(() => {
-    tabPillRef?.classList.add("tab-pill-still");
+    setStill(true);
     if (activeTabId()) placePill(activeTabId());
-    requestAnimationFrame(() => requestAnimationFrame(() => tabPillRef?.classList.remove("tab-pill-still")));
+    requestAnimationFrame(() => requestAnimationFrame(() => setStill(false)));
     const ro = new ResizeObserver(() => placePill(activeTabId()));
     if (tabBarRef) ro.observe(tabBarRef);
-    const onResize = () => placePill(activeTabId());
+    const onResize = () => {
+      setWindowWidth(window.innerWidth);
+      placePill(activeTabId());
+    };
     window.addEventListener("resize", onResize);
     onCleanup(() => {
       ro.disconnect();
@@ -525,7 +586,6 @@ export default function App() {
   const renderTab = (t: TabSnapshot) => (
     <button
       type="button"
-      draggable={t.closeable}
       ref={(el) => { tabButtonRefs.set(t.id, el); }}
       id={`tab-${t.id}`}
       role="tab"
@@ -535,42 +595,20 @@ export default function App() {
       class="tab no-drag"
       classList={{
         "is-active": activeTabId() === t.id,
-        "is-dragging": draggingTabId() === t.id,
-        "is-drag-over": dropTargetTabId() === t.id,
+        "is-movable": t.closeable,
+        "is-lifted": reorder.isLifted(t.id),
+        "is-held": reorder.isHeld(t.id),
+      }}
+      style={{
+        transform: reorder.shiftOf(t.id) ? `translateY(${reorder.shiftOf(t.id)}px)` : "none",
+      }}
+      onPointerDown={(e) => {
+        if (t.closeable && !(e.target as Element).closest(".tab-close")) reorder.start(e, t.id);
       }}
       onClick={() => selectTab(t.id)}
       onContextMenu={(e) => showTabMenu(e, t.id)}
       onAuxClick={(e) => {
         if (e.button === 1 && t.closeable) closeTab(t.id);
-      }}
-      onDragStart={(e) => {
-        if (!t.closeable) {
-          e.preventDefault();
-          return;
-        }
-        e.dataTransfer?.setData("text/plain", t.id);
-        if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
-        e.stopPropagation();
-        setDraggingTabId(t.id);
-        setDropTargetTabId(null);
-      }}
-      onDragEnd={clearTabDrag}
-      onDragOver={(e) => {
-        if (isPinnedTab(t) || draggingTabId() === t.id) return;
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-        setDropTargetTabId(t.id);
-      }}
-      onDragLeave={() => {
-        if (dropTargetTabId() === t.id) setDropTargetTabId(null);
-      }}
-      onDrop={(e) => {
-        if (isPinnedTab(t)) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const dragged = draggedTabId(e);
-        if (dragged && dragged !== t.id) void TabService.ReorderTab(dragged, t.id);
-        clearTabDrag();
       }}
     >
       <span class="tab-title">{t.title}</span>
@@ -606,23 +644,20 @@ export default function App() {
           <div
             ref={(el) => (tabBarRef = el)}
             class="tabbar tabs-sidebar"
+            style={{ width: `${sidebarWidth()}px` }}
+            classList={{
+              "is-reordering": reorder.active(),
+              "is-holding-active": reorder.isLifted(activeTabId()),
+            }}
             role="tablist"
             aria-label="File deschise"
             aria-orientation="vertical"
             onKeyDown={onTabKeyDown}
           >
             <div
+              ref={(el) => (tabListRef = el)}
               class="tab-list"
-              onScroll={() => placePill(activeTabId())}
-              onDragOver={(e) => {
-                if (draggingTabId()) e.preventDefault();
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                const dragged = draggedTabId(e);
-                if (dragged && e.target === e.currentTarget) void TabService.ReorderTab(dragged, "");
-                clearTabDrag();
-              }}
+              onScroll={followScroll}
             >
               <For each={regularTabs()}>
                 {(t) => renderTab(t)}
@@ -639,18 +674,16 @@ export default function App() {
               aria-hidden="true"
               style={{ "--wails-draggable": "no-drag" } as any}
             >
-              <span class="tab-pill-rim" aria-hidden="true" />
-              <Show when={sweep() > 0}>
-                <span
-                  class="tab-pill-shine"
-                  classList={{
-                    "run-a": sweep() % 2 === 1,
-                    "run-b": sweep() % 2 === 0,
-                  }}
-                />
-              </Show>
+              <TabShape size={shapeSize()} sweep={sweep()} />
             </div>
           </div>
+
+          <SidebarResizer
+            width={sidebarWidth()}
+            max={sidebarLimit(windowWidth())}
+            onResize={setChosenWidth}
+            onCommit={commitSidebarWidth}
+          />
 
           <div
             class="content"

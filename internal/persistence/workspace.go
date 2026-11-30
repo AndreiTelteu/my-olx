@@ -6,6 +6,7 @@
 //
 //   - the OS window geometry (position, size, maximized state, DPI scale)
 //   - the open tabs, their navigation history and per-tab scroll position
+//   - the width the user gave the tab sidebar
 //
 // Tab state is persisted in the same document as window state by design
 // (ADR-004): one atomic write restores the exact workspace the user left,
@@ -24,7 +25,8 @@ package persistence
 // v2: adds TabState.Query, the originating search of a browsable tab
 // (stage 4a). Restoring a tab honestly needs the exact query: reversing
 // the q-<slug> URL back to text would lose diacritics and punctuation.
-const CurrentVersion = 2
+// v3: adds Workspace.SidebarWidth, the user-resized tab sidebar.
+const CurrentVersion = 3
 
 // Workspace is the root document persisted to workspace.json.
 type Workspace struct {
@@ -36,6 +38,9 @@ type Workspace struct {
 	Tabs []TabState `json:"tabs"`
 	// ActiveTab identifies the selected tab by its ID; empty when no tabs.
 	ActiveTab string `json:"active_tab,omitempty"`
+	// SidebarWidth is the tab sidebar width in DIP; 0 means the user kept
+	// the default. Added in schema v3.
+	SidebarWidth int `json:"sidebar_width,omitempty"`
 	// SavedAt is the wall-clock time of the last successful save.
 	SavedAt string `json:"saved_at,omitempty"`
 }

@@ -189,6 +189,10 @@ func migrate(ws Workspace) Workspace {
 		// v1 -> v2 adds the optional TabState.Query field. A v1 document
 		// carries no queries (tabs restore from History URLs alone), so
 		// no field rewrite is needed: only the version tag moves.
+		fallthrough
+	case 2:
+		// v2 -> v3 adds the optional Workspace.SidebarWidth. Its zero
+		// value already means "default width".
 		ws.Version = CurrentVersion
 	}
 	return ws

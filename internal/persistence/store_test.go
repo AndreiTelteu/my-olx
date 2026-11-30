@@ -128,8 +128,8 @@ func TestLoadV1FixtureMigratesToCurrent(t *testing.T) {
 }
 
 // TestLoadV2Fixture pins the v2 golden fixture: browsable tabs with an
-// exact query, scroll offsets and the fixed singleton tabs restore
-// byte-identically through Save/Load.
+// exact query, scroll offsets and the fixed singleton tabs migrate to
+// CurrentVersion and restore identically through Save/Load.
 func TestLoadV2Fixture(t *testing.T) {
 	fixture, err := os.ReadFile(filepath.Join("testdata", "workspace-v2.json"))
 	if err != nil {
@@ -148,8 +148,11 @@ func TestLoadV2Fixture(t *testing.T) {
 		t.Fatalf("v2 fixture must load without recovery, reason: %s", res.Reason)
 	}
 	ws := res.Workspace
-	if ws.Version != 2 {
-		t.Errorf("Version = %d, want 2", ws.Version)
+	if ws.Version != persistence.CurrentVersion {
+		t.Errorf("Version = %d, want migrated %d", ws.Version, persistence.CurrentVersion)
+	}
+	if ws.SidebarWidth != 0 {
+		t.Errorf("v2 document must keep the default sidebar width, got %d", ws.SidebarWidth)
 	}
 	if len(ws.Tabs) != 4 {
 		t.Fatalf("tabs = %d, want 4", len(ws.Tabs))
@@ -289,5 +292,40 @@ func TestPruneKeepsOnlyNewestBackups(t *testing.T) {
 	kept, _ := filepath.Glob(filepath.Join(dir, persistence.FileName+".corrupt-*.json"))
 	if len(kept) > 3 {
 		t.Errorf("expected at most 3 backups, found %d", len(kept))
+	}
+}
+
+// TestLoadV3Fixture pins the v3 golden fixture: the resized sidebar
+// width survives Load and a Save/Load round-trip.
+func TestLoadV3Fixture(t *testing.T) {
+	fixture, err := os.ReadFile(filepath.Join("testdata", "workspace-v3.json"))
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, persistence.FileName), fixture, 0o644); err != nil {
+		t.Fatalf("seed fixture: %v", err)
+	}
+	store := persistence.NewStore(dir)
+
+	res, err := store.Load()
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if res.Recovered {
+		t.Fatalf("v3 fixture must load without recovery, reason: %s", res.Reason)
+	}
+	if res.Workspace.SidebarWidth != 264 {
+		t.Errorf("SidebarWidth = %d, want 264", res.Workspace.SidebarWidth)
+	}
+	if err := store.Save(res.Workspace); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	again, err := store.Load()
+	if err != nil {
+		t.Fatalf("reload: %v", err)
+	}
+	if again.Workspace.SidebarWidth != 264 {
+		t.Errorf("SidebarWidth after round-trip = %d, want 264", again.Workspace.SidebarWidth)
 	}
 }

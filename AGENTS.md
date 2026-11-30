@@ -13,41 +13,29 @@ Read this file before your first change; the manager relies on it.
   application packages.
 - `CGO_ENABLED=0` always. The gogpu ecosystem is pure Go; do not enable
   CGO, do not add CGO-dependent dependencies.
-- The UI framework is `github.com/gogpu/ui` (pinned in `go.mod`, currently
-  v0.1.55 with its matched `gogpu`/`gg` versions). Before touching gogpu
-  APIs, read the actual docs/examples of the pinned version — do not
-  trust snippets from older releases or from memory.
-- `cmd/olx-native` carries a blank import of `github.com/gogpu/gg/gpu`
-  that registers the GPU accelerator. Never remove it: without it the
-  whole UI renders on the CPU and the desktop render loop logs
-  `gg: falling back to CPU rendering` on every frame (stage-6 finding,
-  `docs/research/stage6-performance-packaging.md`).
+- The UI framework is **Wails v3.1.0** with a **SolidJS** frontend (see
+  ADR-012). The Go side exposes services/bindings; the frontend is built
+  with Vite and embedded via `go:embed`. Before touching Wails APIs, read
+  the pinned module sources/examples.
 
 ## Architecture boundaries
 
-- `internal/olx` may not import `internal/ui` or `internal/app`.
-- `internal/ui` may not import `internal/olx/client` or `internal/olx/parser`
-  directly; it consumes data through `internal/olx/models` types delivered
-  by `internal/app`-owned wiring.
-- `internal/persistence` is a leaf package: no gogpu, no HTTP, no OS APIs.
-- `internal/winbounds` is the only package allowed to touch the OS window
-  APIs (Win32 on Windows; stubs elsewhere).
+- `internal/olx` may not import `cmd/olx-native` or frontend packages.
 - HTTP lives only in `internal/olx/client` and `internal/session`
   (including `session/browser`, the local DevTools connection).
-  The UI never performs HTTP requests.
+  The frontend never performs HTTP requests; all data comes through Go
+  service bindings.
+- `internal/persistence` is a leaf package: no Wails, no HTTP, no OS APIs.
+- Window geometry is owned by `cmd/olx-native` (Wails window APIs).
 
 ## Threading model
 
-- `app.Run` blocks the OS main thread for the window lifetime. Code that
-  mutates widgets must run via gogpu UI-thread mechanisms (signals,
-  callbacks registered with the app), never from worker goroutines.
-- Worker goroutines (scraping, session refresh, file IO) must accept a
-  `context.Context` that is cancelled when the app exits or when the
-  originating tab/navigation state is discarded. No unbounded background
-  work.
-- Reading the OS window geometry via `internal/winbounds` is safe from
-  worker goroutines (Win32 posting semantics); everything else about the
-  window goes through gogpu's public API.
+- Wails v3 has no Go UI thread: service methods run on binding goroutines
+  and DOM updates happen in the frontend. Worker goroutines (scraping,
+  session refresh, file IO) must accept a `context.Context` cancelled on
+  exit or tab discard. No unbounded background work.
+- Window geometry is observed through Wails window events/APIs in
+  `cmd/olx-native`; do not call OS window APIs elsewhere.
 
 ## Behavior honesty
 
@@ -61,24 +49,13 @@ Read this file before your first change; the manager relies on it.
   ever persisted, and they must be stored protected (DPAPI on Windows),
   never in plaintext, never in logs. Access tokens stay in memory.
 
-## Widget lifecycle & event dispatch (ADR-008)
+## UI lifecycle (ADR-012)
 
-- gogpu/ui v0.1.55 calls `Mount` only on widgets implementing the FULL
-  `widget.Lifecycle` interface (`Mount` AND `Unmount`); `WidgetBase`
-  provides no default `Unmount`. A custom widget that defines `Mount`
-  without `Unmount` silently never gets its bindings installed — this
-  was the root cause of the stage-6 middle-click crash. Every custom
-  widget with `Mount` must define `Unmount`; the tree-walk test
-  (`TestHotfixCustomWidgetsImplementFullLifecycle`) enforces it.
-- Never force layout/draw synchronously inside an event dispatch.
-  Structural tab/widget changes from handlers go through the `tabHub`
-  operations that bump the `rev`/`sel` signals; relayout happens on the
-  next frame, after dispatch. Tabs adopted after startup are mounted on
-  their first layout by `contentHost`; closing a tab unmounts its
-  widget subtree.
-- Panics must leave a crash report (`internal/crash`, written to the
-  app data dir before exiting with the panic exit code) — never
-  recover-and-continue of UI panics.
+- The gogpu widget lifecycle rules are retired. State changes go through
+  the Go service methods and are published to the frontend as Wails events.
+- Panics must leave a crash report (`internal/crash`, written to the app
+  data dir before exiting with the panic exit code), including frontend
+  exceptions routed via `TraceNote`; never recover-and-continue.
 
 ## Tests
 
@@ -90,8 +67,11 @@ Read this file before your first change; the manager relies on it.
 - Persistence changes must extend `internal/persistence` tests and, when
   the schema changes, bump `persistence.CurrentVersion`, add a migration
   and a `testdata` fixture for the previous version.
+- Frontend changes must pass `npm run build` / `tsc --noEmit` and the
+  Wails binding generation.
 - Run before declaring done: `gofmt -l .` (empty output), `go vet ./...`,
-  `go test ./...`, `go build ./...` — all with `CGO_ENABLED=0`.
+  `go test ./...`, `go build ./...`, `wails3 task build` — all with
+  `CGO_ENABLED=0`.
 
 ## Persistence invariants (ADR-004)
 

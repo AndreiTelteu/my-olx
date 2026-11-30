@@ -28,6 +28,7 @@ type TabService struct {
 	images  *appcore.ImageService
 	account *appcore.AccountService
 	hub     *appcore.Hub
+	layout  *appcore.Layout
 
 	loadedTabs   []persistence.TabState
 	loadedActive string
@@ -42,6 +43,7 @@ func NewTabService(dataDir string, ws persistence.Workspace, reporter *crash.Rep
 		reporter:     reporter,
 		loadedTabs:   ws.Tabs,
 		loadedActive: ws.ActiveTab,
+		layout:       appcore.NewLayout(ws.SidebarWidth),
 	}
 	// session store
 	sess := session.New(dataDir)
@@ -102,6 +104,10 @@ func (ts *TabService) Setup() appcore.SetupPayload {
 }
 
 func (ts *TabService) ActivateInitial() { ts.hub.ActivateInitial() }
+
+// Layout bindings; the value is written to the workspace at exit.
+func (ts *TabService) SidebarWidth() int         { return ts.layout.SidebarWidth() }
+func (ts *TabService) SetSidebarWidth(width int) { ts.layout.SetSidebarWidth(width) }
 
 func (ts *TabService) OpenSearchTab()                        { ts.hub.OpenSearchTab() }
 func (ts *TabService) CloseTab(id string)                    { ts.hub.CloseTab(id) }

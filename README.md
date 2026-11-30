@@ -1,11 +1,10 @@
 # OLX Native
 
 **OLX Native** este o aplicație desktop nativă pentru Windows — un strat de
-navigare peste [olx.ro](https://www.olx.ro), construit în Go pe toolkit-ul
-UI nativ [gogpu/ui](https://github.com/gogpu/ui). Nu este un wrapper peste
-un webview: interfața este randată nativ (WebGPU — Vulkan/DX12) din
-widget-uri gogpu/ui, cu un design vizual propriu — „The Night Desk":
-doar temă neagră, business, curat și utility (tokeni și contracte
+navigare peste [olx.ro](https://www.olx.ro), construit în Go cu
+[Wails v3](https://wails.io) și un frontend [SolidJS](https://www.solidjs.com).
+Interfața folosește blur acrylic la nivel de OS plus efecte glass în pagină;
+temă neagră, business, curată și utilitară (tokeni și contracte de
 componente în `DESIGN.md`).
 
 ## Caracteristici vizate (MVP)
@@ -380,6 +379,52 @@ exe, fără servicii, fără registry); un instalator (MSIX/Inno) rămâne
 opțional pentru o distribuție mai largă și e documentat ca viitor
 decizie de manager.
 
+## Binarul Wails în paralel (migrarea ADR-012, faza M1)
+
+Pe lângă binarul nativ gogpu (`cmd/olx-native`), în repo se construiește
+acum și **binarul Wails** (`cmd/olx-native-wails`) — fundația migrării
+către Wails v3 + SolidJS (decizia ADR-012). În faza M1 oferă fereastra
+nouă (frameless, cu titlbar din sticlă și fundal acrylic real — estompare
+DWM a desktopului din spate) și shell-ul de tab-uri, **fără încă datele
+reale de la olx.ro** (paginile revin onest în faza M2). Tot ce nu e
+implementat încă spune asta în interfață — nimic simulat.
+
+```powershell
+# build (generare bindings → build vite → go build cu -tags production)
+wails3 task build
+
+# rulare
+bin\olx-native-wails.exe
+
+# dezvoltare cu frontend live (vite dev server + rebuild Go)
+wails3 task dev
+
+# director de date izolat
+bin\olx-native-wails.exe -data-dir D:\cale
+```
+
+Cerințe suplimentare față de binarul nativ:
+
+- **WebView2 Evergreen Runtime** (prezent pe Windows 10/11 actualizate;
+  aplicația pornește doar cu el instalat) — cerință nouă, dezvăluită
+  onest aici până la implementarea verificării la pornire;
+- **Node.js/npm** doar pentru build (dist-ul frontend-ului e embedded în
+  exe, nu e nevoie de Node la rulare);
+- `CGO_ENABLED=0` rămâne obligatoriu (ecosistemul Wails v3 pe Windows e
+  purego, fără CGO).
+
+**Important — același director de date.** Ambele binare citesc și scriu
+același `workspace.json` (schema v2, neschimbată) în
+`%APPDATA%\OLX Native\`. În timpul migrării ele pot fi folosite
+alternativ fără pierdere de date (tab-uri, geometria ferestrei și
+sesiunea se reportesc între ele), dar **nu trebuie rulate simultan**:
+documentul de workspace e single-writer, iar ultimul binar închis
+„câștigă" (last-writer-wins), ca astăzi pentru o singură instanță.
+
+Faza M1 e validată cu un test de dus-întors al geometriei:
+fereastră salvată de binarul vechi se restaurează identic în binarul
+nou și invers (offsetul ramei ferestrei legacy e compensat în mapare).
+
 ## Arhitectură (rezumat)
 
 ```
@@ -387,8 +432,8 @@ cmd/olx-native          punct de intrare (flags, logging)
 cmd/livesmoke           smoke manual live (nu rulează în teste)
 internal/app            bootstrap + wiring: client+parser+cache → UI pe UI-thread,
                         sloturi de anulare per filă + oglinda tab-urilor
-internal/ui             token-uri de design + workspace de tab-uri native
-                        (bară, gazdă de conținut, pagini per filă, gesturi)
+frontend/               interfață SolidJS (tab-uri, pagini, filtre, cont)
+cmd/olx-native          binarul Wails: fereastră, geometrie, servicii Go
 internal/olx/models     contractele de date OLX (anunț, căutare, filtre, categorii)
 internal/olx/client     client HTTP politicos, erori tipizate, politică domenii,
                         client de imagini cu allowlist explicit CDN
@@ -398,7 +443,7 @@ internal/imgcache       cache imagini asincron: LRU memorie + disc (cap,
 internal/cache          cache TTL/LRU în memorie, etichetat onest în UI
 internal/session        cookie-jar persistent protejat DPAPI, fără parole
 internal/persistence    schema workspace.json + salvare atomică + recuperare
-internal/winbounds      singurul loc cu API-uri Win32 (geometrie + monitoare)
+
 testdata                fixture-uri pentru teste (fără live)
 ```
 

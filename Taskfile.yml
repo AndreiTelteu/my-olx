@@ -1,0 +1,97 @@
+version: '3'
+
+# Root build pipeline for the parallel Wails binary (ADR-012 phase M1).
+#
+# Usage (the wails3 CLI's integrated task runner reads this file):
+#   wails3 task build   -> bindings -> vite build (production) -> go build
+#   wails3 task dev     -> wails3 dev (live frontend + rebuilt Go binary)
+#   wails3 task run     -> run the last built binary
+#
+# The legacy gogpu binary (cmd/olx-native, build.bat) is untouched and
+# keeps building with plain `go build ./...` — this pipeline only builds
+# cmd/olx-native-wails.
+
+vars:
+  APP_NAME: olx-native
+  BIN_DIR: bin
+  PACKAGE_MANAGER: '{{.PACKAGE_MANAGER | default "npm"}}'
+  VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'
+  # DEV=true (set by `wails3 dev` via `wails3 build DEV=true`) builds the
+  # frontend in development mode and the Go binary WITHOUT the production
+  # tag, so the asset server proxies to the vite dev server.
+  DEV: '{{.DEV | default "false"}}'
+
+env:
+  CGO_ENABLED: "0"
+
+tasks:
+  install:frontend:deps:
+    summary: Install frontend dependencies
+    dir: frontend
+    sources:
+      - package.json
+      - package-lock.json
+    generates:
+      - node_modules
+    cmds:
+      - npm install
+
+  generate:bindings:
+    summary: Generate typed TS bindings for the bound Go services
+    sources:
+      - cmd/olx-native-wails/**/*.go
+      - go.mod
+      - go.sum
+    generates:
+      - frontend/bindings/**/*
+    cmds:
+      - wails3 generate bindings -f '{{.BINDING_TAGS}}' -clean=true -ts -i ./cmd/olx-native
+    vars:
+      # The binding call IDs must match the binary being built: production
+      # binds with the production tag, dev without it.
+      BINDING_TAGS: '{{if eq .DEV "true"}}{{else}}-tags production{{end}}'
+
+  build:frontend:
+    summary: Build the frontend (dist is embedded via go:embed)
+    deps:
+      - task: install:frontend:deps
+      - task: generate:bindings
+    dir: frontend
+    sources:
+      - "**/*"
+      - exclude: node_modules/**/*
+      - exclude: dist/**/*
+    generates:
+      - dist/**/*
+    cmds:
+      - npm run {{if eq .DEV "true"}}build:dev{{else}}build{{end}}
+      - pwsh -NoProfile -Command "if (Test-Path ../cmd/olx-native/frontend/dist) { Get-ChildItem -Force ../cmd/olx-native/frontend/dist | Where-Object Name -ne '.gitkeep' | Remove-Item -Recurse -Force } else { New-Item -ItemType Directory -Force -Path ../cmd/olx-native/frontend/dist | Out-Null }; Copy-Item -Recurse -Force dist/* ../cmd/olx-native/frontend/dist/"
+
+  build:
+    summary: Build the Wails binary (bindings -> vite -> go build)
+    deps:
+      - task: build:frontend
+    cmds:
+      - go build {{.GO_BUILD_FLAGS}} -o "{{.BIN_DIR}}/{{.APP_NAME}}.exe" ./cmd/olx-native
+    vars:
+      GO_BUILD_FLAGS: '{{if eq .DEV "true"}}-buildvcs=false{{else}}-tags production -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui"{{end}}'
+    generates:
+      - "{{.BIN_DIR}}/{{.APP_NAME}}.exe"
+
+  run:
+    summary: Run the built Wails binary
+    cmds:
+      - '"{{.BIN_DIR}}/{{.APP_NAME}}.exe" {{.CLI_ARGS}}'
+
+  dev:frontend:
+    summary: Run the vite dev server (used by `wails3 dev`)
+    deps:
+      - task: install:frontend:deps
+    dir: frontend
+    cmds:
+      - npm run dev -- --port {{.VITE_PORT}} --strictPort
+
+  dev:
+    summary: Run the application in development mode (live frontend)
+    cmds:
+      - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
