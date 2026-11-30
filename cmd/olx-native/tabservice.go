@@ -1,0 +1,169 @@
+package main
+
+import (
+	"sync"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"olxnative/internal/appcore"
+	"olxnative/internal/cache"
+	"olxnative/internal/crash"
+	"olxnative/internal/olx/client"
+	"olxnative/internal/olx/models"
+	"olxnative/internal/persistence"
+	"olxnative/internal/session"
+)
+
+type TabService struct {
+	app *application.App
+
+	dataDir string
+	store   *persistence.Store
+
+	reporter *crash.Reporter
+
+	session *session.Store
+
+	search  *appcore.SearchService
+	images  *appcore.ImageService
+	account *appcore.AccountService
+	hub     *appcore.Hub
+
+	loadedTabs   []persistence.TabState
+	loadedActive string
+
+	setupOnce sync.Once
+	setupVal  appcore.SetupPayload
+}
+
+func NewTabService(dataDir string, ws persistence.Workspace, reporter *crash.Reporter) *TabService {
+	ts := &TabService{
+		dataDir:      dataDir,
+		reporter:     reporter,
+		loadedTabs:   ws.Tabs,
+		loadedActive: ws.ActiveTab,
+	}
+	// session store
+	sess := session.New(dataDir)
+	if _, err := sess.Load(); err != nil {
+		// non-fatal
+	}
+	ts.session = sess
+
+	hc := client.New(client.Options{Jar: sess})
+	cc := cache.New()
+	svc := appcore.NewSearchService(hc, cc)
+	svc.SetCrash(reporter)
+	pm := appcore.NewPageMemory(dataDir)
+	svc.SetPageMemory(pm)
+
+	ic := client.NewImageClient(client.ImageOptions{})
+	images := appcore.NewImageService(ic, dataDir, reporter)
+	svc.SetOnCloseTab(images.CancelTab)
+
+	account := appcore.NewAccountService(hc, sess, dataDir)
+	account.SetCrash(reporter)
+
+	ts.search = svc
+	ts.images = images
+	ts.account = account
+	ts.hub = appcore.NewHub(svc, svc, ts)
+	return ts
+}
+
+func (ts *TabService) SetApp(app *application.App) { ts.app = app }
+
+// EventSink
+func (ts *TabService) StripChanged(snap appcore.TabsSnapshot) {
+	if ts.app != nil {
+		ts.app.Event.Emit("tabs:changed", snap)
+	}
+}
+func (ts *TabService) PageChanged(p appcore.PageState) {
+	if ts.app != nil {
+		ts.app.Event.Emit("page:changed", p)
+	}
+}
+
+// crashTrace
+func (ts *TabService) Note(action string) {
+	if ts.reporter != nil {
+		ts.reporter.Note(action)
+	}
+}
+func (ts *TabService) TraceNote(note string) {}
+
+func (ts *TabService) Setup() appcore.SetupPayload {
+	ts.setupOnce.Do(func() {
+		restore, active := appcore.RestoreTabs(ts.loadedTabs, ts.loadedActive)
+		ts.setupVal = ts.hub.Setup(restore, active)
+	})
+	return ts.setupVal
+}
+
+func (ts *TabService) ActivateInitial() { ts.hub.ActivateInitial() }
+
+func (ts *TabService) OpenSearchTab()                        { ts.hub.OpenSearchTab() }
+func (ts *TabService) CloseTab(id string)                    { ts.hub.CloseTab(id) }
+func (ts *TabService) CloseSelected()                        { ts.hub.CloseSelected() }
+func (ts *TabService) CloseOthers(id string)                 { ts.hub.CloseOthers(id) }
+func (ts *TabService) SelectTab(id string)                   { ts.hub.SelectTab(id) }
+func (ts *TabService) ReorderTab(id string, beforeID string) { ts.hub.ReorderTab(id, beforeID) }
+func (ts *TabService) CycleTab(delta int)                    { ts.hub.CycleTab(delta) }
+func (ts *TabService) Back(tabID string)                     { ts.hub.Back(tabID) }
+func (ts *TabService) Forward(tabID string)                  { ts.hub.Forward(tabID) }
+func (ts *TabService) Retry(tabID string)                    { ts.hub.Retry(tabID) }
+func (ts *TabService) Refresh(tabID string)                  { ts.hub.Refresh(tabID) }
+func (ts *TabService) StartSearch(tabID string, text string) { ts.hub.StartSearch(tabID, text) }
+func (ts *TabService) GotoPage(tabID string, page int)       { ts.hub.GotoPage(tabID, page) }
+func (ts *TabService) OpenListing(tabID string, l models.ListingSummary) {
+	ts.hub.OpenListing(tabID, l)
+}
+func (ts *TabService) OpenListingTab(l models.ListingSummary, focus bool) {
+	ts.hub.OpenListingTab(l, focus)
+}
+func (ts *TabService) SetCategory(tabID string, categoryID string) {
+	ts.hub.SetCategory(tabID, categoryID)
+}
+func (ts *TabService) ApplyFilter(tabID string, from, to string) { ts.hub.ApplyFilter(tabID, from, to) }
+func (ts *TabService) SetScroll(tabID string, scroll float64) {
+	ts.hub.SetScroll(tabID, float32(scroll))
+}
+
+func (ts *TabService) RequestImage(tabID, url string, w, h int, cover bool) (string, error) {
+	return ts.images.RequestImage(tabID, url, w, h, cover)
+}
+
+// Account bindings
+func (ts *TabService) AttemptLogin(user, pass string) appcore.LoginDelivery {
+	return ts.account.AttemptLogin(user, pass)
+}
+func (ts *TabService) Logout() appcore.LoginDelivery {
+	return ts.account.Logout()
+}
+func (ts *TabService) ImportSession(raw string) appcore.LoginDelivery {
+	return ts.account.ImportSession(raw)
+}
+func (ts *TabService) SignIn() appcore.LoginDelivery {
+	return ts.account.SignIn()
+}
+func (ts *TabService) SessionAuthenticated() bool { return ts.account.SessionAuthenticated() }
+func (ts *TabService) ImportedSession() bool      { return ts.account.ImportedSession() }
+func (ts *TabService) SavedSignIn() bool          { return ts.account.SavedSignIn() }
+func (ts *TabService) FetchFavorites() appcore.FavoritesDelivery {
+	return ts.account.FetchFavorites()
+}
+func (ts *TabService) ToggleFavorite(id string, favorited bool) appcore.ToggleDelivery {
+	return ts.account.ToggleFavorite(id, favorited)
+}
+func (ts *TabService) FavoriteState(id string) (bool, bool) {
+	return ts.account.FavoriteState(id)
+}
+
+func (ts *TabService) Mirror() (appcore.TabsSnapshot, bool) { return ts.hub.Mirror() }
+
+func (ts *TabService) Stop() {
+	ts.search.Stop()
+	ts.images.Stop()
+	ts.account.Stop()
+}
