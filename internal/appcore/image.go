@@ -21,6 +21,14 @@ const (
 	galleryVariantH = 450
 )
 
+// thumbVariantW/H is the CDN sizing parameter for favorites-row
+// thumbnails: OLX's own search-card variant (216×152), a fraction of
+// even the 2× 240×180 box the rows request, so the fetch stays tiny.
+const (
+	thumbVariantW = 216
+	thumbVariantH = 152
+)
+
 // ImageService wraps imgcache.Store with a per-tab open-slot guard and
 // delivers base64 PNG data URLs instead of decoded images (the Wails
 // frontend cannot draw Go image.Image values directly).
@@ -50,6 +58,21 @@ func (s *ImageService) RequestImage(tabID, url string, w, h int, cover bool) (st
 	if !cover {
 		url = client.GalleryVariantURL(url, galleryVariantW, galleryVariantH)
 	}
+	return s.request(tabID, url, w, h, cover)
+}
+
+// RequestThumbnail loads one favorites-row thumbnail: the apollo URL is
+// first rewritten to OLX's own small card variant (cheap bytes for the
+// 120×90 row box), then loaded cover-cropped through the store. The
+// store's disk cache (<data>/images) keeps the bytes locally, so a
+// favorites list the user reopens is served from disk — no CDN refetch.
+func (s *ImageService) RequestThumbnail(tabID, url string, w, h int) (string, error) {
+	url = client.GalleryVariantURL(url, thumbVariantW, thumbVariantH)
+	return s.request(tabID, url, w, h, true)
+}
+
+// request is the shared load-and-encode path behind the public methods.
+func (s *ImageService) request(tabID, url string, w, h int, cover bool) (string, error) {
 	s.mu.Lock()
 	s.open[tabID] = true
 	s.mu.Unlock()

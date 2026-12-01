@@ -234,11 +234,14 @@ func GalleryVariantURL(raw string, w, h int) string {
 }
 
 // replaceImageVariant rebuilds the URL string with a new s=WxH sizing
-// parameter, preserving any q= quality parameter.
+// parameter, preserving any q= quality parameter. A path without any
+// matrix suffix ("/image", the JSON-LD image shape observed on detail
+// pages) gets the sizing appended: the bare path serves the original
+// multi-megapixel file, never wanted for a display box.
 func replaceImageVariant(u *url.URL, w, h int) string {
 	s := u.Path
 	if !strings.Contains(s, ";") {
-		return u.String()
+		return u.String() + ";s=" + strconv.Itoa(w) + "x" + strconv.Itoa(h)
 	}
 	base := s[:strings.Index(s, ";")]
 	rest := s[strings.Index(s, ";"):]

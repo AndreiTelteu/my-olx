@@ -383,6 +383,13 @@ func TestGalleryVariantURL(t *testing.T) {
 		"https://frankfurt.apollo.olxcdn.com/v1/files/x-RO/image;q=50;s=10x10" {
 		t.Errorf("variant with quality = %q", got)
 	}
+	// bare "/image" paths (JSON-LD image shape, no sizing) get the
+	// variant appended instead of serving the original size
+	if got := client.GalleryVariantURL(
+		"https://frankfurt.apollo.olxcdn.com:443/v1/files/h53d3jir4ht73-RO/image", 216, 152); got !=
+		"https://frankfurt.apollo.olxcdn.com:443/v1/files/h53d3jir4ht73-RO/image;s=216x152" {
+		t.Errorf("bare image path variant = %q", got)
+	}
 	// non-apollo URLs pass through unchanged
 	if got := client.GalleryVariantURL(
 		"https://img-resizer.prd.01.eu-west-1.eu.olx.org/img-eu-olxro-production/302810716_1_100x100_rev002.jpg", 720, 450); got !=

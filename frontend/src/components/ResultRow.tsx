@@ -11,6 +11,10 @@ interface ResultRowProps {
   rowProps?: JSX.HTMLAttributes<HTMLDivElement>;
   /** Extra badge next to the row's own (e.g. the favorites source). */
   badge?: JSX.Element;
+  /** Thumbnail override: when present it replaces the plain <img> that
+   * would load the CDN URL directly (favorites rows use it to load
+   * through the app's disk-cached image service instead). */
+  thumb?: JSX.Element;
   /** Recorded price history; with two or more points the row gets a
    * chart column on the right of the current values, otherwise the
    * row renders exactly as before (zero-width history column). */
@@ -38,15 +42,19 @@ export default function ResultRow(props: ResultRowProps) {
       {...props.rowProps}
     >
       <div class="result-thumb">
-        <SafeImg
-          src={l().ImageURL}
-          lazy
-          fallback={
-            <div class="result-thumb-placeholder">
-              <Icon name="image" size={20} />
-            </div>
-          }
-        />
+        <Show when={props.thumb !== undefined} fallback={
+          <SafeImg
+            src={l().ImageURL}
+            lazy
+            fallback={
+              <div class="result-thumb-placeholder">
+                <Icon name="image" size={20} />
+              </div>
+            }
+          />
+        }>
+          {props.thumb}
+        </Show>
       </div>
       <div class="result-body">
         <div class="result-title">

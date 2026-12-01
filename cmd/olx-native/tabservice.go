@@ -29,6 +29,7 @@ type TabService struct {
 	search  *appcore.SearchService
 	images  *appcore.ImageService
 	account *appcore.AccountService
+	ratings *appcore.RatingService
 	hub     *appcore.Hub
 	layout  *appcore.Layout
 
@@ -72,6 +73,7 @@ func NewTabService(dataDir string, ws persistence.Workspace, reporter *crash.Rep
 	ts.search = svc
 	ts.images = images
 	ts.account = account
+	ts.ratings = appcore.NewRatingService(client.NewRatingClient(client.RatingOptions{}))
 	ts.hub = appcore.NewHub(svc, svc, ts)
 	// Every delivered detail page feeds the history of favorited ads.
 	ts.hub.SetDetailSink(account.SnapshotDetail)
@@ -145,6 +147,13 @@ func (ts *TabService) RequestImage(tabID, url string, w, h int, cover bool) (str
 	return ts.images.RequestImage(tabID, url, w, h, cover)
 }
 
+// RequestThumbnail loads one favorites-row thumbnail through the image
+// store's disk cache: after the first fetch the bytes are served from
+// the app data dir, so reopening favorites never refetches the CDN.
+func (ts *TabService) RequestThumbnail(tabID, url string, w, h int) (string, error) {
+	return ts.images.RequestThumbnail(tabID, url, w, h)
+}
+
 // Categories returns the OLX category tree for the always-visible
 // category picker, fetching (and caching) the homepage once per TTL
 // window. Synchronous: called at most a few times per session.
@@ -181,6 +190,35 @@ func (ts *TabService) FavoriteState(id string) (bool, bool) {
 }
 func (ts *TabService) PriceHistory(id string) []appcore.PricePoint {
 	return ts.account.PriceHistory(id)
+}
+
+// ChangeHistory returns the recorded field changes (price, title,
+// description) of one ad, grouped by observation moment — the data
+// behind the detail page's change-history popup. Local document read:
+// nothing is fetched, so the groups exist only for ads the history
+// already observed (favorited ads, while the app runs).
+func (ts *TabService) ChangeHistory(id string) appcore.ListingChangesDelivery {
+	return ts.account.ChangeHistory(id)
+}
+
+// SellerRating returns the verified star rating summary of one seller
+// (identified by the user UUID carried by the listing detail). The
+// ratings CDN is public account data: no session material leaves the
+// app, and an empty uuid is an honest "cannot verify" delivery.
+func (ts *TabService) SellerRating(uuid string) appcore.SellerRatingDelivery {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	return ts.ratings.SellerRating(ctx, uuid)
+}
+
+// SellerReviews returns one page of the seller's received reviews,
+// filtered by the rating cluster the summary belongs to ("Vânzător")
+// when known. offset selects the window (20 per page, as the live site
+// requests).
+func (ts *TabService) SellerReviews(uuid, cluster string, offset int) appcore.SellerReviewsDelivery {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	return ts.ratings.SellerReviews(ctx, uuid, cluster, offset, 0)
 }
 
 func (ts *TabService) Mirror() (appcore.TabsSnapshot, bool) { return ts.hub.Mirror() }

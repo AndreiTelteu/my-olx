@@ -10,6 +10,7 @@ package models
 import (
 	"fmt"
 	"strings"
+	"time"
 )
 
 // ListingSummary is a single OLX ad as shown in a result list.
@@ -74,12 +75,90 @@ type ListingDetail struct {
 	// Favorited is the user's remote OLX favorite state for this ad.
 	// Stage 2 always leaves it false; favorites arrive in stage 3.
 	Favorited bool
+	// SellerUUID is the seller's OLX user UUID from the ad's embedded
+	// state (ad.user.uuid), used to query the public ratings service.
+	// Empty when the page carries none (older markup, removed ads).
+	SellerUUID string
 }
 
 // Parameter is one key/value attribute pair on a listing detail page.
 type Parameter struct {
 	Key   string
 	Value string
+}
+
+// SellerRating is the verified rating summary of one seller (the
+// "Vânzător" cluster of OLX's public ratings service). It exists only
+// for sellers who received at least one verified rating; a zero Score
+// with ZeroRating true means "no ratings yet" — never a fabricated 0.0.
+type SellerRating struct {
+	// ClusterUUID is the rating cluster the summary belongs to (the
+	// seller's "Vânzător" cluster); the review list endpoint filters
+	// by it.
+	ClusterUUID string
+	// Score is the average star value OLX shows (e.g. 4.8, on a 1..5
+	// scale). Zero when the seller has no ratings yet (see ZeroRating).
+	Score float64
+	// ZeroRating is true when the seller exists but has no ratings;
+	// the UI says so honestly instead of showing 0 stars.
+	ZeroRating bool
+	// TotalCount is the number of ratings ever received (including
+	// deleted ones); ValidCount is the visible ones.
+	TotalCount   int64
+	ValidCount   int64
+	DeletedCount int64
+	// Stars maps 1..5 to how many ratings carry that star value.
+	Stars map[int]int64
+	// Tags are the highlighted aspects buyers checked (e.g. "Preț
+	// corect"), with how many ratings mention them.
+	Tags []SellerRatingTag
+}
+
+// SellerRatingTag is one highlighted aspect of a rating.
+type SellerRatingTag struct {
+	Name     string
+	Positive bool
+	Quantity int64
+}
+
+// SellerReview is one received rating entry from the seller's profile:
+// stars, the buyer, the ad it concerns, the checked tags and the
+// optional free-text comment.
+type SellerReview struct {
+	// RatingUUID identifies the rating (stable remote id).
+	RatingUUID string
+	// Stars is the 1..5 star value of this rating.
+	Stars int
+	// BuyerName is the public display name of the buyer who rated.
+	BuyerName string
+	// AdTitle/AdImageURL describe the ad the rating was placed on.
+	AdTitle    string
+	AdImageURL string
+	// PlacedAt is when the rating was placed (zero when unknown).
+	PlacedAt time.Time
+	// Verified is OLX's "rating verified" flag (placed through a real
+	// delivery). Deleted is OLX's moderation flag; the UI must show
+	// deleted ratings as deleted, never silently drop the count.
+	Verified bool
+	Deleted  bool
+	// Tags are the checked aspects of this single rating.
+	Tags []SellerRatingTag
+	// Comment is the buyer's free text, when OLX exposes one.
+	Comment string
+	// CommentEdited marks the "(Edited)" badge OLX shows.
+	CommentEdited bool
+}
+
+// SellerReviewPage is one page of a seller's received reviews.
+type SellerReviewPage struct {
+	// Entries are the reviews of this page, in OLX display order
+	// (newest first, verified last-removed excluded by OLX itself).
+	Entries []SellerReview
+	// TotalCount is the total number of received ratings; the UI
+	// derives "load more" from it, never from an invented page count.
+	TotalCount int64
+	// Offset is this page's start index in the full list.
+	Offset int64
 }
 
 // Validate returns an error when a listing cannot be rendered usefully.

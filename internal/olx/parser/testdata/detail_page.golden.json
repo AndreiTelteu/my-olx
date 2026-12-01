@@ -8,7 +8,7 @@
   "PriceNegotiable": true,
   "Location": "Breaza",
   "PublishedAt": "Reactualizat la 28 noiembrie 2026",
-  "ImageURL": "",
+  "ImageURL": "https://frankfurt.apollo.olxcdn.com:443/v1/files/h53d3jir4ht73-RO/image",
   "URL": "https://www.olx.ro/d/oferta/bicicleta-canyon-spectral-al6-2024-xl-IDl6Z2n.html",
   "Promoted": false,
   "Description": "Vand Bicicleta canyon spectral al6 2024 intr-o stare perfecta fara zgarieturi , fara fisuri intretinuta perfect . Aceasta bicicleta se prezinta perfect , fura si shock  servisate acum 2 saptamani . Sa mers cu ea linistit fara sarituri mari , Doar caters borduri mici. Sa mere cu ea doar in parc  . Dropperul  nu este montat din cauza ca nu am stiut cum .Se vinde urgent deoarece am nevoie de bani",
@@ -46,5 +46,6 @@
     "https://www.olx.ro/hobby-sport-turism/biciclete-fitness/biciclete/prahova-judet/",
     "https://www.olx.ro/hobby-sport-turism/biciclete-fitness/biciclete/breaza_66189/"
   ],
-  "Favorited": false
+  "Favorited": false,
+  "SellerUUID": ""
 }

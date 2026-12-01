@@ -103,6 +103,15 @@ const paths = {
       <path d="m12.2 6.6 3.4 3.4-3.4 3.4M15.4 10H8" />
     </>
   ),
+  star: () => (
+    <path d="M10 2.8l2.3 4.6 5.1.6-3.8 3.4 1 5-4.6-2.6-4.6 2.6 1-5L2.6 8l5.1-.6Z" />
+  ),
+  trend: () => (
+    <>
+      <path d="M4.6 15.4 15.4 4.6" />
+      <path d="M9.9 4.6h5.5v5.5" />
+    </>
+  ),
 } satisfies Record<string, () => JSX.Element>;
 
 export type IconName = keyof typeof paths;

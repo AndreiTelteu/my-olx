@@ -87,6 +87,37 @@ func TestFavoritesUnsupportedMarkup(t *testing.T) {
 	}
 }
 
+// TestDetailSellerUUID pins the seller uuid extraction from the real
+// embedded state shape (window.__PRERENDERED_STATE__ → ad.ad.user):
+// the ratings service addresses sellers by it, so a captured uuid
+// must survive parsing exactly.
+func TestDetailSellerUUID(t *testing.T) {
+	body := readFixture(t, "detail_state.synthetic.html")
+	got, err := parser.ParseDetail(body,
+		"https://www.olx.ro/d/oferta/persoana-fizica-vand-apartement-1-camera-floresti-str-florilor-3-min-de-jysk-IDl6Ten.html")
+	if err != nil {
+		t.Fatalf("ParseDetail: %v", err)
+	}
+	if got.SellerUUID != "c3fef2b0-d417-468a-afe1-06eb72339453" {
+		t.Fatalf("SellerUUID = %q, want the captured uuid", got.SellerUUID)
+	}
+}
+
+// TestDetailSellerUUIDAbsent checks the honest absence path: the older
+// capture (detail_page.html) ships no embedded state at all, so the
+// uuid stays empty and the UI must not invent a profile link.
+func TestDetailSellerUUIDAbsent(t *testing.T) {
+	body := readFixture(t, "detail_page.html")
+	got, err := parser.ParseDetail(body,
+		"https://www.olx.ro/d/oferta/bicicleta-canyon-spectral-al6-2024-xl-IDl6Z2n.html")
+	if err != nil {
+		t.Fatalf("ParseDetail: %v", err)
+	}
+	if got.SellerUUID != "" {
+		t.Fatalf("SellerUUID = %q, want empty without embedded state", got.SellerUUID)
+	}
+}
+
 // TestDetailFavoriteStateLoggedOut pins the observed logged-out heart:
 // aria-label "Salvează ca favorit" and no aria-pressed → not favorited.
 func TestDetailFavoriteStateLoggedOut(t *testing.T) {

@@ -12,6 +12,9 @@ componente în `DESIGN.md`).
 - Căutare pe olx.ro cu filtrele publice OLX, inclusiv filtrele dependente
   de categorie
 - Răsfoirea listelor de anunțuri și pagina de detaliu a anunțului
+- Rating de stele și numărul de reviewuri ale vânzătorului în pagina de
+  detaliu; click pe ele deschide popup cu lista reviewurilor de pe
+  profil (doar datele reale ale serviciului public de ratinguri OLX)
 - Tab-uri native interne; deschidere în tab nou/fundal din meniu context
   (click dreapta), click mijloc și Ctrl+click
 - Login OLX cu sesiune autentificată persistentă (parola nu se salvează)

@@ -152,10 +152,25 @@ func ParseDetail(body []byte, pageURL string) (models.ListingDetail, error) {
 	d.CategoryPath = parseBreadcrumbCategory(root, pageURL)
 	d.Favorited = parseFavoriteState(root)
 
+	// The embedded state (secondary source) carries the seller's user
+	// UUID (ad.user.uuid), which the DOM never shows; the public
+	// ratings service addresses sellers by it.
+	if st := extractPrerenderedState(root); st != nil {
+		d.SellerUUID = stateSellerUUID(st)
+	}
+
 	// Structured data (secondary source): fill only what the DOM left
 	// empty, e.g. location and numeric id from schema.org JSON-LD.
 	if ld := extractJSONLD(root); ld != nil {
 		fillDetailFromJSONLD(&d, ld)
+	}
+	// The summary's thumbnail is the first gallery photo, from whichever
+	// source filled the gallery: a favorite saved from the detail page
+	// must carry an image for the favorites row (the favorites list
+	// renders ListingSummary.ImageURL, which ParseDetail never filled
+	// before — saved rows showed the placeholder only).
+	if len(d.Images) > 0 {
+		d.ImageURL = d.Images[0]
 	}
 	if d.Title == "" {
 		return d, &ErrUnsupportedMarkup{Detail: "no title on detail page"}
@@ -209,6 +224,29 @@ func ParseFavorites(body []byte, pageURL string) (models.FavoritesPage, error) {
 		res.HasNext = true
 	}
 	return res, nil
+}
+
+// stateSellerUUID extracts the seller's user UUID from the detail
+// page's embedded state (window.__PRERENDERED_STATE__ → ad.ad.user).
+// It returns "" when the page carries no state or no user object —
+// the detail page of a removed ad ships an SPA shell without state.
+func stateSellerUUID(st map[string]any) string {
+	if st == nil {
+		return ""
+	}
+	ad, ok := st["ad"].(map[string]any)
+	if !ok {
+		return ""
+	}
+	inner, ok := ad["ad"].(map[string]any)
+	if !ok {
+		return ""
+	}
+	user, ok := inner["user"].(map[string]any)
+	if !ok {
+		return ""
+	}
+	return jsonStr(user["uuid"])
 }
 
 // parseFavoriteState reads the remote favorite state of an ad from
