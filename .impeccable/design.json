@@ -1,105 +1,370 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T00:00:00Z",
-  "title": "Design System: OLX Native — The Night Standard",
+  "generatedAt": "2026-12-01T12:00:00Z",
+  "title": "Design System: OLX Native",
   "extensions": {
     "colorMeta": {
-      "root": { "role": "neutral", "displayName": "Root Black", "canonical": "#0A0C0E", "tonalRamp": ["#000000", "#050607", "#0A0C0E", "#101418", "#141A20", "#1A212A", "#222B33", "#3A4654"] },
-      "surface": { "role": "neutral", "displayName": "Surface", "canonical": "#101418", "tonalRamp": ["#050607", "#0A0C0E", "#101418", "#141A20", "#1A212A", "#222B33", "#2E3842", "#3A4654"] },
-      "accent": { "role": "primary", "displayName": "Industrial Blue", "canonical": "#2563EB", "tonalRamp": ["#0B1E4D", "#12307E", "#1C47B3", "#2563EB", "#3D6FE0", "#6B8FF0", "#A3BBF7", "#DBE4FD"] },
-      "text-primary": { "role": "neutral", "displayName": "Paper White", "canonical": "#E8EDF2", "tonalRamp": ["#0A0C0E", "#222B33", "#566573", "#74808C", "#9AA8B4", "#C5CED6", "#E8EDF2", "#FFFFFF"] },
-      "danger": { "role": "status", "displayName": "Signal Red", "canonical": "#F85149", "tonalRamp": ["#3D0D0A", "#7A1B17", "#B22B25", "#F85149", "#F98A85", "#FBC3C0", "#FDE4E3", "#FFFFFF"] }
+      "accent": {
+        "role": "primary",
+        "displayName": "Albastru de acțiune",
+        "canonical": "#2563EB",
+        "tonalRamp": [
+          "#0B1E4D",
+          "#12307E",
+          "#1C47B3",
+          "#2563EB",
+          "#3D6FE0",
+          "#6E9BFF",
+          "#A8C2FF",
+          "#DBE4FD"
+        ]
+      },
+      "accent-text": {
+        "role": "primary",
+        "displayName": "Albastru de text",
+        "canonical": "#6E9BFF",
+        "tonalRamp": [
+          "#12307E",
+          "#1C47B3",
+          "#2563EB",
+          "#4F82F5",
+          "#6E9BFF",
+          "#97B7FF",
+          "#C2D5FF",
+          "#E6EEFF"
+        ]
+      },
+      "glass-cool": {
+        "role": "secondary",
+        "displayName": "Franj rece",
+        "canonical": "#78DCFF",
+        "tonalRamp": [
+          "#06313F",
+          "#0C5A73",
+          "#1A89AB",
+          "#4DB8DB",
+          "#78DCFF",
+          "#A3E7FF",
+          "#CDF3FF",
+          "#EBFAFF"
+        ]
+      },
+      "glass-warm": {
+        "role": "secondary",
+        "displayName": "Franj cald",
+        "canonical": "#FF82DC",
+        "tonalRamp": [
+          "#4A0B3A",
+          "#7E1566",
+          "#B52A93",
+          "#E656BE",
+          "#FF82DC",
+          "#FFA6E7",
+          "#FFC8F0",
+          "#FFE6F8"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Foaie de cerneală",
+        "canonical": "#101418",
+        "tonalRamp": [
+          "#050607",
+          "#0A0C0E",
+          "#101418",
+          "#141A20",
+          "#1A212A",
+          "#222B33",
+          "#2E3842",
+          "#3A4654"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Hârtie rece",
+        "canonical": "#E8EDF2",
+        "tonalRamp": [
+          "#0A0C0E",
+          "#222B33",
+          "#566573",
+          "#74808C",
+          "#9AA8B4",
+          "#C5CED6",
+          "#E8EDF2",
+          "#FFFFFF"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Semnal roșu",
+        "canonical": "#F85149",
+        "tonalRamp": [
+          "#3D0D0A",
+          "#7A1B17",
+          "#B22B25",
+          "#F85149",
+          "#F98A85",
+          "#FBC3C0",
+          "#FDE4E3",
+          "#FFFFFF"
+        ]
+      }
     },
     "typographyMeta": {
-      "title": { "displayName": "Title", "purpose": "Listing title, detail head." },
-      "heading": { "displayName": "Heading", "purpose": "Price, panel titles." },
-      "body": { "displayName": "Body", "purpose": "Row copy, buttons." },
-      "label": { "displayName": "Label", "purpose": "Controls, tabs, status." },
-      "meta": { "displayName": "Meta", "purpose": "Provenance, location, spec labels." },
-      "caption": { "displayName": "Caption", "purpose": "Badges, version." }
+      "page-title": {
+        "displayName": "Titlu de pagină",
+        "purpose": "Titlul paginilor Favorite și Cont."
+      },
+      "detail-price": {
+        "displayName": "Preț detaliu",
+        "purpose": "Prețul din panoul de decizie, cel mai tare datum."
+      },
+      "row-price": {
+        "displayName": "Preț rând",
+        "purpose": "Prețul alb (#FFF) aliniat dreapta în rândul de rezultat."
+      },
+      "rail-tab": {
+        "displayName": "Tab rail",
+        "purpose": "Inter fixat pe rail-ul înghețat; Inter nu e înglobat, pe mașini fără el cade pe system-ui."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Doar textarea de antete copiate din Cont."
+      },
+      "row-title": {
+        "displayName": "Titlu rând",
+        "purpose": "15px/400 #D3DBE3; 500 ar fi randat ca Semibold."
+      }
     },
     "shadows": [
-      { "name": "menu-shadow", "value": "0 5px 12px rgba(0,0,0,0.45)", "purpose": "Floating menus only; everything else uses border, not shadow." }
+      {
+        "name": "glass-drop",
+        "value": "0 12px 32px -12px rgb(2 6 16 / 0.65)",
+        "purpose": "Umbra lungă de contact a sticlei standard."
+      },
+      {
+        "name": "glass-quiet-drop",
+        "value": "0 10px 28px -14px rgb(2 6 16 / 0.7)",
+        "purpose": "Chrome mare plutitor (bara de comandă, panouri Cont)."
+      },
+      {
+        "name": "detail-panel-drop",
+        "value": "0 18px 44px -18px rgb(2 6 16 / 0.8)",
+        "purpose": "Panoul de decizie din detaliu."
+      },
+      {
+        "name": "glass-inset",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.32), inset 1px 1px 0 rgb(120 220 255 / 0.14), inset -1px -1px 0 rgb(255 130 220 / 0.1)",
+        "purpose": "Sclipire sus și franjuri cyan/roz pe colțuri opuse."
+      },
+      {
+        "name": "primary-glow",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.24), 0 6px 16px -8px rgb(37 99 235 / 0.7)",
+        "purpose": "Butonul accent primar."
+      },
+      {
+        "name": "glass-filter",
+        "value": "blur(14px) saturate(1.9) brightness(1.18)",
+        "purpose": "backdrop-filter partajat de rail și .glass."
+      }
     ],
-    "motion": [],
-    "breakpoints": []
+    "motion": [
+      {
+        "name": "tab-slide",
+        "value": "0.42s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Alunecarea tabului activ și a vecinilor la reordonare."
+      },
+      {
+        "name": "overlay-in",
+        "value": "0.16s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Intrarea meniurilor (toast 0.24s)."
+      },
+      {
+        "name": "glass-sweep",
+        "value": "0.7s ease-out, skewX(-20deg)",
+        "purpose": "Sclipire o singură dată: tab nou, favorit activat, meniu deschis."
+      },
+      {
+        "name": "state-ease",
+        "value": "0.15s ease",
+        "purpose": "Hover, focus și apăsare pe controale."
+      },
+      {
+        "name": "scene-drift",
+        "value": "46s / 52s / 58s ease-in-out infinite alternate",
+        "purpose": "Derivă lentă a petelor din scena ambientală."
+      },
+      {
+        "name": "shimmer",
+        "value": "1.6s ease-in-out infinite",
+        "purpose": "Skeleton de rânduri."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow-window",
+        "value": "760px"
+      },
+      {
+        "name": "detail-one-column",
+        "value": "820px (container)"
+      },
+      {
+        "name": "account-one-column",
+        "value": "760px (container)"
+      }
+    ]
   },
   "components": [
+    {
+      "name": "Glass Panel",
+      "kind": "card",
+      "refersTo": "detail-panel",
+      "description": "Rețeta de sticlă partajată cu rail-ul, pentru chrome și overlay.",
+      "html": "<div class=\"ds-glass\">Panou de sticlă</div>",
+      "css": ".ds-glass{position:relative;isolation:isolate;padding:20px;color:#E8EDF2;font-size:14px;border:1px solid rgb(255 255 255/.16);border-radius:14px;background:linear-gradient(180deg,rgb(255 255 255/.1),rgb(255 255 255/.04));box-shadow:inset 0 1px 0 rgb(255 255 255/.32),inset 1px 1px 0 rgb(120 220 255/.14),inset -1px -1px 0 rgb(255 130 220/.1),0 12px 32px -12px rgb(2 6 16/.65);backdrop-filter:blur(14px) saturate(1.9) brightness(1.18)}"
+    },
     {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Accent-filled primary action; preserves shape when disabled.",
+      "description": "Singurul buton accent plin pe ecran (Caută).",
       "html": "<button class=\"ds-btn-primary\">Caută</button>",
-      "css": ".ds-btn-primary{background:#2563EB;color:#fff;font-size:13px;font-weight:600;padding:4px 10px;height:32px;border:none;border-radius:6px;cursor:pointer}.ds-btn-primary:hover{background:#3D6FE0}.ds-btn-primary:focus-visible{outline:1.5px solid rgba(37,99,235,0.55);outline-offset:2px}.ds-btn-primary:disabled{background:#1A212A;color:#74808C;cursor:default}"
+      "css": ".ds-btn-primary{height:36px;padding:0 14px;font:600 13px/1 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:#fff;background:#2563EB;border:1px solid rgb(255 255 255/.2);border-radius:10px;box-shadow:inset 0 1px 0 rgb(255 255 255/.24),0 6px 16px -8px rgb(37 99 235/.7);cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}.ds-btn-primary:hover{background:#3D6FE0;border-color:rgb(255 255 255/.3)}.ds-btn-primary:active{transform:translateY(1px);background:#1f56d0}.ds-btn-primary:focus-visible{outline:2px solid #2563EB;outline-offset:2px}"
     },
     {
-      "name": "Secondary Button",
+      "name": "Button",
       "kind": "button",
-      "refersTo": "button-secondary",
-      "description": "Hairline outlined quiet action.",
-      "html": "<button class=\"ds-btn-secondary\">Aplică</button>",
-      "css": ".ds-btn-secondary{background:#0A0C0E;color:#E8EDF2;font-size:13px;padding:4px 10px;height:32px;border:1px solid #2E3842;border-radius:6px;cursor:pointer}.ds-btn-secondary:hover{background:#1A212A}.ds-btn-secondary:focus-visible{outline:1.5px solid rgba(37,99,235,0.55);outline-offset:2px}.ds-btn-secondary:disabled{color:#74808C;border-color:#222B33;cursor:default}"
+      "refersTo": "button",
+      "description": "Buton implicit translucid, pentru acțiuni secundare.",
+      "html": "<button class=\"ds-btn\">Ieși din cont</button>",
+      "css": ".ds-btn{height:36px;padding:0 14px;font:600 13px/1 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:#E8EDF2;background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.11);border-radius:10px;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}.ds-btn:hover{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.2)}.ds-btn:active{transform:translateY(1px);background:rgb(255 255 255/.05)}.ds-btn:focus-visible{outline:2px solid #2563EB;outline-offset:2px}.ds-btn:disabled{opacity:.45;cursor:default}"
     },
     {
-      "name": "Text Field",
+      "name": "Command Bar",
       "kind": "input",
-      "refersTo": "text-field",
-      "description": "Dark field with hairline; accent border on focus; persistent label.",
-      "html": "<label class=\"ds-field\"><span>Căutare OLX</span><input type=\"text\" placeholder=\"Caută pe olx.ro (ex: bicicleta)\"></label>",
-      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#9AA8B4}.ds-field input{background:#0C1014;color:#E8EDF2;border:1px solid #2E3842;border-radius:6px;height:44px;padding:0 11px;font-size:14px}.ds-field input::placeholder{color:#74808C}.ds-field input:hover{border-color:#9AA8B4}.ds-field input:focus{outline:none;border-color:#2563EB}"
+      "refersTo": "search-field",
+      "description": "Bară de comandă pe sticlă quiet: câmp de căutare de 40px cu lupă.",
+      "html": "<div class=\"ds-cmd\"><label class=\"ds-search\"><svg viewBox=\"0 0 20 20\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8.8\" cy=\"8.8\" r=\"5.3\"/><path d=\"m12.8 12.8 4 4\"/></svg><input placeholder=\"Caută pe olx.ro\"></label></div>",
+      "css": ".ds-cmd{padding:8px;border:1px solid rgb(255 255 255/.16);border-radius:14px;background:linear-gradient(180deg,rgb(255 255 255/.085),rgb(255 255 255/.035));box-shadow:inset 0 1px 0 rgb(255 255 255/.32),0 10px 28px -14px rgb(2 6 16/.7);backdrop-filter:blur(14px) saturate(1.9) brightness(1.18)}.ds-search{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;color:#9AA8B4;background:rgb(255 255 255/.06);border-radius:10px;transition:background .15s ease,box-shadow .15s ease,color .15s ease}.ds-search:hover{background:rgb(255 255 255/.09)}.ds-search:focus-within{color:#6E9BFF;background:rgb(255 255 255/.09);box-shadow:0 0 0 2px rgb(37 99 235/.7)}.ds-search input{flex:1;min-width:0;height:100%;padding:0;color:#E8EDF2;background:transparent;border:0;outline:none;font:400 14.5px/1 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}.ds-search input::placeholder{color:#9AA8B4}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Chip de filtru pe sticlă discretă (rim 0.12, bordură 0.07; hover rim 0.4; focus bordură accent); Aplică e varianta tentată în accent.",
+      "html": "<label class=\"ds-chip\"><span>De la</span><input placeholder=\"0\"></label>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;font-size:13px;color:#9AA8B4;border:1px solid rgb(255 255 255/.07);border-radius:10px;background:linear-gradient(180deg,rgb(255 255 255/.06),rgb(255 255 255/.03));box-shadow:inset 0 1px 0 rgb(255 255 255/.32),0 6px 14px -8px rgb(2 6 16/.7);backdrop-filter:blur(14px) saturate(1.9) brightness(1.18);transition:box-shadow .15s ease}.ds-chip:hover{border-color:rgb(255 255 255/.18);background:linear-gradient(180deg,rgb(255 255 255/.09),rgb(255 255 255/.045))}.ds-chip:focus-within{border-color:rgb(110 155 255/.5);box-shadow:inset 0 1px 0 rgb(255 255 255/.32),0 0 0 3px rgb(37 99 235/.32)}.ds-chip input{width:76px;height:100%;padding:0;color:#E8EDF2;background:transparent;border:0;outline:none;font:500 13.5px/1 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-chip input::placeholder{color:#9AA8B4}"
     },
     {
       "name": "Result Row",
       "kind": "card",
       "refersTo": "result-row",
-      "description": "72px scannable listing row; price strongest; honest meta; Promovat capsule.",
-      "html": "<div class=\"ds-row\"><span class=\"ds-thumb\"></span><div><div class=\"ds-title\">Bicicletă munte Specialized</div><div class=\"ds-sub\"><span class=\"ds-price\">1.850 lei</span><span class=\"ds-loc\">Cluj-Napoca · azi</span></div></div><span class=\"ds-promo\">Promovat</span></div>",
-      "css": ".ds-row{display:flex;align-items:center;gap:12px;height:72px;padding:8px;border-bottom:1px solid #222B33;background:#101418;color:#E8EDF2}.ds-row:hover{background:#1A212A}.ds-thumb{width:96px;height:56px;border-radius:6px;background:#141A20;border:1px solid #222B33}.ds-title{font-size:14px;max-height:36px;overflow:hidden}.ds-sub{display:flex;gap:10px;margin-top:4px}.ds-price{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;width:96px}.ds-loc{color:#9AA8B4;font-size:12px}.ds-promo{font-size:11px;border:1px solid #222B33;border-radius:999px;padding:1px 8px;color:#9AA8B4;height:18px;margin-left:auto}"
+      "description": "Rând de rezultat pe foaia calmă: thumb 120×90, titlu 15/400 pe 2 linii, preț alb 18/700 tabular dreapta; sclipire de sticlă la hover.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-thumb\"></span><div><div class=\"ds-title\">Bicicletă munte Specialized, ca nouă</div><div class=\"ds-meta\">Cluj-Napoca · azi <span class=\"ds-badge\">Promovat</span></div></div><div class=\"ds-price\">1.850 lei</div></div>",
+      "css": ".ds-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:16px;align-items:center;min-height:114px;padding:12px;border-radius:14px;color:#E8EDF2;cursor:pointer;transition:background .15s ease,box-shadow .15s ease}.ds-row:hover{background:linear-gradient(180deg,rgb(255 255 255/.075),rgb(255 255 255/.025));box-shadow:inset 0 1px 0 rgb(255 255 255/.12),inset 1px 1px 0 rgb(120 220 255/.06),inset -1px -1px 0 rgb(255 130 220/.05),0 0 0 1px rgb(255 255 255/.05)}.ds-row:focus-visible{outline:2px solid #2563EB;outline-offset:-2px}.ds-thumb{width:120px;height:90px;border-radius:10px;background:#141A20;box-shadow:inset 0 0 0 1px rgb(255 255 255/.06)}.ds-title{color:#d3dbe3;font:400 15px/1.35 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ds-meta{margin-top:6px;font-size:12.5px;color:#9AA8B4}.ds-badge{display:inline-block;margin-left:8px;padding:1px 8px;font:600 11px/1.5 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:#6E9BFF;background:rgb(37 99 235/.16);border:1px solid rgb(110 155 255/.3);border-radius:999px}.ds-price{font:700 18px/1.2 'Segoe UI Variable Display','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}"
     },
     {
-      "name": "Tab",
+      "name": "Pager",
+      "kind": "nav",
+      "refersTo": "icon-button",
+      "description": "Paginare pe sticlă; fade-ul și lumina de sub ea (240×56, 10%) apar doar cât mai e conținut dedesubt (.has-more).",
+      "html": "<nav class=\"ds-pager\"><button class=\"ds-pbtn\" aria-label=\"Înapoi\"><svg viewBox=\"0 0 20 20\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12.3 4.6 6.9 10l5.4 5.4\"/></svg></button><span class=\"ds-plabel\">pagina <b>2</b> din 14</span><button class=\"ds-pbtn\" aria-label=\"Înainte\"><svg viewBox=\"0 0 20 20\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7.7 4.6 13.1 10l-5.4 5.4\"/></svg></button></nav>",
+      "css": ".ds-pager{width:fit-content;display:flex;align-items:center;gap:4px;padding:6px;border:1px solid rgb(255 255 255/.16);border-radius:14px;background:linear-gradient(180deg,rgb(255 255 255/.17),rgb(255 255 255/.09));box-shadow:inset 0 1px 0 rgb(255 255 255/.32),0 10px 28px -14px rgb(2 6 16/.7);backdrop-filter:blur(22px) saturate(2) brightness(1.15)}.ds-pbtn{display:grid;place-items:center;width:32px;height:32px;padding:0;color:#E8EDF2;background:transparent;border:1px solid transparent;border-radius:10px;cursor:pointer;transition:background .15s ease,transform .15s ease}.ds-pbtn:hover{background:rgb(255 255 255/.1)}.ds-pbtn:active{transform:translateY(1px);background:rgb(255 255 255/.05)}.ds-pbtn:focus-visible{outline:2px solid #2563EB;outline-offset:2px}.ds-plabel{min-width:132px;padding:0 12px;text-align:center;font-size:13px;color:#9AA8B4;font-variant-numeric:tabular-nums}.ds-plabel b{font-weight:600;color:#E8EDF2}"
+    },
+    {
+      "name": "Context Menu",
+      "kind": "custom",
+      "refersTo": "context-menu-item",
+      "description": "Meniu pe sticlă, elemente de 34px; sweep de sclipire la deschidere.",
+      "html": "<div class=\"ds-menu\"><button>Deschide într-o filă nouă</button><button>Copiază linkul</button></div>",
+      "css": ".ds-menu{display:flex;flex-direction:column;gap:2px;min-width:232px;padding:6px;border:1px solid rgb(255 255 255/.16);border-radius:14px;background:linear-gradient(180deg,rgb(255 255 255/.18),rgb(255 255 255/.07));box-shadow:inset 0 1px 0 rgb(255 255 255/.32),0 12px 32px -12px rgb(2 6 16/.65);backdrop-filter:blur(14px) saturate(1.9) brightness(1.18)}.ds-menu button{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;color:#E8EDF2;background:transparent;border:0;border-radius:8px;font:500 13px/1 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;text-align:left;cursor:pointer;transition:background .12s ease}.ds-menu button:hover,.ds-menu button:focus-visible{background:rgb(255 255 255/.12)}.ds-menu button:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px rgb(110 155 255/.8)}.ds-menu button:active{background:rgb(255 255 255/.07)}"
+    },
+    {
+      "name": "Tab rail (canonic, înghețat)",
       "kind": "nav",
       "refersTo": "tab",
-      "description": "Native tab; active = surface + hairline; no accent bar.",
-      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-tab-active\">Căutare ×</button><button class=\"ds-tab\">Favorite</button><button class=\"ds-tab\">+</button></div>",
-      "css": ".ds-tabs{display:flex;gap:4px;align-items:flex-end;height:38px;padding:0 12px;background:#0A0C0E;border-bottom:1px solid #222B33}.ds-tab{height:28px;padding:0 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:#9AA8B4;font-size:13px;cursor:pointer}.ds-tab:hover{background:#1A212A}.ds-tab-active{background:#101418;border-color:#222B33;color:#E8EDF2;font-weight:600}"
-    },
-    {
-      "name": "Card",
-      "kind": "card",
-      "refersTo": "card",
-      "description": "Layered near-black panel; hairline; no shadow.",
-      "html": "<div class=\"ds-card\">…</div>",
-      "css": ".ds-card{background:#141A20;border:1px solid #222B33;border-radius:12px;padding:16px;color:#E8EDF2}"
+      "description": "Tabul activ ca sticlă lichidă, lipit de foaie; referință, nu loc de redesign. Aproximare statică a formei (colțurile inversate sunt SVG în aplicație).",
+      "html": "<div class=\"ds-rail\"><button class=\"ds-rtab ds-rtab-active\">Căutare</button><button class=\"ds-rtab\">Bicicletă</button></div>",
+      "css": ".ds-rail{display:flex;flex-direction:column;gap:4px;width:208px;padding:12px 0 12px 8px;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:linear-gradient(180deg,rgb(255 255 255/.045),rgb(255 255 255/.015));box-shadow:inset 0 1px 0 rgb(255 255 255/.07);backdrop-filter:blur(20px) saturate(1.4)}.ds-rtab{width:100%;padding:8px 16px 8px 11px;text-align:left;font:600 13px/1.35 Inter,system-ui,sans-serif;color:#9AA8B4;background:transparent;border:1px solid transparent;border-radius:12px 0 0 12px;cursor:pointer;transition:color .15s ease}.ds-rtab:hover{color:#E8EDF2;background:#1A212A}.ds-rtab-active{color:#f4f8ff;text-shadow:0 1px 6px rgb(2 6 16/.45);background:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/.09));backdrop-filter:blur(14px) saturate(1.9) brightness(1.18);border-color:rgb(255 255 255/.4);border-right-color:transparent}.ds-rtab:focus-visible{outline:2px solid #2563EB;outline-offset:-3px}"
     }
   ],
   "narrative": {
-    "northStar": "The Night Standard",
-    "overview": "Aplicația business dark standard executată impecabil. Suprafețe negre stratificate, rigle hairline, cifre tabulare, un singur accent rar, control native în stări complete, zero ornament. Onestitate totală a datelor. Craft bar Linear + Raycast + Notion dark. User-locked canon (The category standard); seed seed:64ff7cce989a2673.",
+    "northStar": "Sticla din rail, aplicată cu reținere",
+    "overview": "Materialul rail-ului de tab-uri (sticlă lichidă: sclipire albă sus, rim de 1px, franjuri cromatice cyan și roz, blur + saturație) devine materialul întregii aplicații, dar plutește doar pe chrome și pe overlay-uri: bara de titlu, bara de comandă, chip-urile de filtre, panoul de decizie din detaliu, paginarea, meniurile și toast-urile. Conținutul rămâne pe o foaie de cerneală aproape opacă, calmă și densă. Fereastra e acrilică peste o scenă ink-albastră cu pete de culoare care derivă încet. Prețul rămâne cel mai tare datum; stările onest-proiectate sunt componente de design. Această lume a înlocuit lumea-sămânță night-standard, la cererea explicită de redesign cu liquid glass.",
     "keyCharacteristics": [
-      "Dark-only, stratificare prin ton + hairline, nu umbră.",
-      "Un singur accent #2563EB pe acțiune/focus/stare vie.",
-      "Cifre tabulare, scară clară, Română onestă.",
-      "Control native în stări complete; proveniență vizibilă.",
-      "Persistență totală + onestitate ca trăsătură de produs."
+      "Dark-only; foaie aproape opacă (α 0.94) cu sticla doar pe chrome și overlay.",
+      "O singură rețetă de sticlă partajată între rail și restul (.glass / .glass-quiet).",
+      "Scenă ambientală: gradient ink-albastru, trei pete blurate, grilă, zgomot.",
+      "Accent unic #2563EB / #6E9BFF; un singur buton accent plin pe ecran.",
+      "Segoe UI Variable (Display pentru titluri și prețuri, Text pentru UI); rail-ul fixează Inter.",
+      "Set de iconițe SVG inline, grilă 20, linie 1.5px, currentColor."
     ],
     "rules": [
-      { "name": "The One Accent Rule", "body": "Accentul apare de câteva ori pe ecran, niciodată masiv; nimic altceva colorat în afara stărilor.", "section": "colors" },
-      { "name": "The Dark-Only Rule", "body": "Nicio variantă light.", "section": "colors" },
-      { "name": "The Tabular Rule", "body": "Numerice tabulare, lățime constantă, nimic nu se reordonează.", "section": "typography" },
-      { "name": "The Flat-By-Default Rule", "body": "Bordură, nu umbră; elevație o dată; doar meniurile au umbră.", "section": "elevation" }
+      {
+        "name": "The One Solid Accent Rule",
+        "body": "Pe un ecran există un singur buton accent plin (Caută); acțiunile secundare din chip-uri sunt sticlă tentată în accent, nu umplere plină.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fringe Is Light Rule",
+        "body": "Cyan și roz apar numai ca lumină pe muchii de sticlă, în hairline-uri inset de 1px; niciodată ca element de culoare.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark-Only Rule",
+        "body": "color-scheme: dark; nicio variantă light.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Orice număr afișat poartă font-variant-numeric: tabular-nums; prețul e cel mai tare datum al fiecărui rând.",
+        "section": "typography"
+      },
+      {
+        "name": "The Native Face Rule",
+        "body": "Display e Segoe UI Variable Display, nu un font de sistem generic; monospace nu e costum, doar pentru date tehnice lipite.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sheet Stays Calm Rule",
+        "body": "Rândurile, galeria și formularele nu primesc sticlă; foaia rămâne aproape opacă (α 0.94). Sticla e doar pentru ce plutește.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Instanța Segoe UI Variable instalată fixează 500 și 600 pe Semibold, deci singurele greutăți distincte sunt 400 și 700; ierarhia se face prin mărime, culoare și 400/700.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Recipe Rule",
+        "body": "Orice sticlă nouă pornește din .glass / .glass-quiet și își ajustează doar --g-a/--g-b/--g-spec/--g-rim/--g-drop; nu se inventează o a doua rețetă.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Shine Once Rule",
+        "body": "Sweep-ul de sclipire (0.7s, skewX(-20deg)) rulează o singură dată: la schimbarea tabului, la activarea favoritului, la deschiderea unui meniu. Dispare sub reduced-motion.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Folosește token-urile Theme; hairline pe pixel grid; accent rar pe stare vie; stări complete; contrast AA.",
-      "Cifre tabulare; prețul cel mai tare datum; proveniență onestă; onestitate totală; erori cu recovery.",
-      "Border-not-shadow; păstrează persistența + cancellation + anti-bot onest."
+      "Do pornește orice sticlă nouă din .glass / .glass-quiet, reglată doar prin --g-*.",
+      "Do ține conținutul (rânduri, galerie, formulare) pe foaia aproape opacă; sticla doar pe chrome și overlay.",
+      "Do un singur buton accent plin pe ecran; restul acțiunilor, sticlă sau ghost.",
+      "Do cifre tabulare pe orice număr; prețul cel mai tare datum (18 în rând, 28 în detaliu).",
+      "Do desenează iconițele în setul icons.tsx (grilă 20, 1.5px) și dă-le nume accesibil.",
+      "Do tratează stările (gol, refuz anti-bot, eroare) ca stări proiectate, onest, cu recovery.",
+      "Do respectă prefers-reduced-motion (sweep-ul și animațiile se opresc).",
+      "Do tratează rail-ul de tab-uri ca pe un contract: adaptează restul lui."
     ],
     "donts": [
-      "Nu variantă light; nu accent masiv/verde-OLX; nu kicker; nu numerotare secțiuni.",
-      "Nu gradient text; glass; bară laterală accent; hard offset shadows; ghost card.",
-      "Nu emoji ca iconițe; monospace costum; carduri umplutură; hero-metric; nested cards; paginare în detaliu.",
-      "Nu meta repetată în două voci; nu stare falsă; favorite false; login fals; anti-bot ocolit."
+      "Don't pune sticlă pe toate rândurile sau pe tot conținutul; Don't neon glow; Don't look de admin gri plat.",
+      "Don't redesena, recolora sau reanima rail-ul de tab-uri, tabul activ sau seam-ul.",
+      "Don't folosi franjurile cyan/roz ca umplere, text sau culoare de UI.",
+      "Don't introduce a doua rețetă de sticlă sau umbre offset dure.",
+      "Don't folosi glife Unicode, emoji sau icon font pe post de iconițe.",
+      "Don't folosi kicker/eyebrow, text cu gradient, sau font de sistem generic pe display.",
+      "Don't simula date, login, favorite sau ocoli anti-bot; copy-ul rămâne onest, în română."
     ]
   }
 }

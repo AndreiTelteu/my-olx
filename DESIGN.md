@@ -1,7 +1,6 @@
 ---
 name: OLX Native
-description: Native Windows dark business app over real olx.ro data — The Night Standard (category-standard dark app at full craft fidelity).
-world: night-standard
+description: Aplicație Windows dark peste date reale olx.ro — sticlă lichidă a rail-ului de tab-uri extinsă cu reținere pe chrome și overlay-uri, peste o foaie de conținut calmă, aproape opacă.
 colors:
   root: "#0A0C0E"
   surface: "#101418"
@@ -11,57 +10,98 @@ colors:
   field-bg: "#0C1014"
   border: "#222B33"
   border-strong: "#2E3842"
+  hairline: "rgba(255,255,255,0.07)"
+  hairline-strong: "rgba(255,255,255,0.12)"
+  content-sheet: "rgba(16,20,24,0.94)"
   text-primary: "#E8EDF2"
   text-secondary: "#9AA8B4"
   text-muted: "#74808C"
   accent: "#2563EB"
   accent-hover: "#3D6FE0"
   accent-soft: "rgba(37,99,235,0.16)"
+  accent-text: "#6E9BFF"
+  row-title: "#D3DBE3"
   on-accent: "#FFFFFF"
+  glass-cool: "#78DCFF"
+  glass-warm: "#FF82DC"
   success: "#3FB950"
   warning: "#D29922"
   danger: "#F85149"
-  menu-shadow: "rgba(0,0,0,0.45)"
 typography:
-  title:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "17px"
+  page-title:
+    fontFamily: "Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+    fontSize: "24px"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.01em"
+  detail-price:
+    fontFamily: "Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+    fontSize: "28px"
     fontWeight: 700
-    lineHeight: 1.35
+    lineHeight: 1.1
+    letterSpacing: "-0.01em"
+    fontFeature: "tnum"
+  state-title:
+    fontFamily: "Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+    fontSize: "20px"
+    fontWeight: 600
+    lineHeight: 1.25
+  row-price:
+    fontFamily: "Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 700
+    lineHeight: 1.2
+    fontFeature: "tnum"
   heading:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 600
+    lineHeight: 1.3
+  title:
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: "15px"
-    fontWeight: 700
+    fontWeight: 400
     lineHeight: 1.35
   body:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: 1.35
   label:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: "13px"
-    fontWeight: 400
-    lineHeight: 1.35
+    fontWeight: 600
+    lineHeight: 1
   meta:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "12px"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
+    fontSize: "12.5px"
     fontWeight: 400
     lineHeight: 1.35
   caption:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
     fontSize: "11px"
-    fontWeight: 400
+    fontWeight: 600
+    lineHeight: 1.5
+  rail-tab:
+    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
     lineHeight: 1.35
+  mono:
+    fontFamily: "Cascadia Code, Consolas, monospace"
+    fontSize: "12.5px"
+    fontWeight: 400
+    lineHeight: 1.5
 rounded:
-  control: "6px"
-  tab: "6px"
-  chip: "999px"
-  card: "12px"
-  thumb: "6px"
-  gallery: "8px"
-  menu: "8px"
-  window: "0px"
+  control: "10px"
+  card: "14px"
+  thumb: "10px"
+  gallery: "14px"
+  menu: "14px"
+  menu-item: "8px"
+  tab: "12px"
+  state-mark: "16px"
+  pill: "999px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -69,311 +109,246 @@ spacing:
   lg: "24px"
   xl: "32px"
 components:
+  button:
+    backgroundColor: "rgba(255,255,255,0.06)"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.control}"
+    height: "36px"
+    padding: "0 14px"
   button-primary:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
     rounded: "{rounded.control}"
     height: "36px"
+    padding: "0 14px"
   button-primary-hover:
     backgroundColor: "{colors.accent-hover}"
     textColor: "{colors.on-accent}"
-    rounded: "{rounded.control}"
-  button-primary-disabled:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.text-muted}"
-    rounded: "{rounded.control}"
-  button-secondary:
-    backgroundColor: "{colors.root}"
-    textColor: "{colors.text-primary}"
-    rounded: "{rounded.control}"
-  button-ghost:
+  icon-button:
     textColor: "{colors.text-secondary}"
     rounded: "{rounded.control}"
-  text-field:
+    size: "36px"
+  search-field:
+    backgroundColor: "rgba(255,255,255,0.06)"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.control}"
+    height: "40px"
+    padding: "0 12px"
+  input:
     backgroundColor: "{colors.field-bg}"
     textColor: "{colors.text-primary}"
     rounded: "{rounded.control}"
+    height: "40px"
+    padding: "0 12px"
+  chip:
+    textColor: "{colors.text-secondary}"
+    rounded: "{rounded.control}"
     height: "36px"
+    padding: "0 12px"
+  badge:
+    backgroundColor: "{colors.accent-soft}"
+    textColor: "{colors.accent-text}"
+    rounded: "{rounded.pill}"
+    padding: "1px 8px"
+  result-row:
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.card}"
+    padding: "12px"
+    height: "114px"
+  result-thumb:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.thumb}"
+    width: "120px"
+    height: "90px"
+  detail-panel:
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.card}"
+    padding: "20px"
+  context-menu-item:
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.menu-item}"
+    height: "34px"
+    padding: "0 10px"
   tab:
-    backgroundColor: "{colors.root}"
     textColor: "{colors.text-secondary}"
     rounded: "{rounded.tab}"
-    height: "36px"
-  tab-active:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text-primary}"
-    rounded: "{rounded.tab}"
-  result-row:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text-primary}"
-    rounded: "{rounded.control}"
-    height: "108px"
-    padding: "12px 8px"
-  card:
-    backgroundColor: "{colors.card}"
-    rounded: "{rounded.card}"
-    padding: "16px"
+    padding: "8px 16px 8px 11px"
 ---
 
 # Design System: OLX Native
 
-<!-- world replacement: user-locked canon "The category standard"; seed: seed:64ff7cce989a2673; craft bar Linear + Raycast + Notion dark; code-led (Operate); previous world night-desk replaced. -->
+<!-- Lumea aceasta a ÎNLOCUIT lumea-sămânță „night-standard" (care interzicea sticla), la cererea explicită a utilizatorului de redesign complet cu liquid glass. Rail-ul de tab-uri e păstrat neatins: e componenta pe care utilizatorul o iubește. Documentat din cod (frontend/src/styles.css, app.css, components/*.tsx), nu din intenții. -->
 
 ## Overview
 
-**Creative North Star: "The Night Standard"**
+**Creative North Star: "Sticla din rail, aplicată cu reținere"**
 
-Aplicația business dark standard, executată impecabil. Nu o lume nouă,
-ci lumea categoriei la craft maxim: suprafețe negre stratificate, rigle
-hairline, cifre tabulare, un singur accent folosit rar, control native
-în stări complete, zero ornament. Craft bar: Linear / Raycast / Notion
-dark. Vizitatorul știe unde e totul înainte să observe lumea; claritatea
-bate expresivitatea; onestitatea e vizibilă mereu. Unic mecanism:
-onestitate totală a datelor (rezultate reale, proveniență etichetată,
-stări adevărate; anti-bot/CAPTCHA onest; nimic simulat).
+Materialul rail-ului de tab-uri (sticlă lichidă: sclipire albă sus, rim de 1px, franjuri cromatice cyan și roz, blur + saturație) devine materialul întregii aplicații, dar plutește doar pe chrome și pe overlay-uri: bara de titlu, bara de comandă, chip-urile de filtre, panoul de decizie din detaliu, paginarea, meniurile și toast-urile. Conținutul (rânduri, galerie, formulare) rămâne pe o foaie de cerneală aproape opacă, calmă și densă. Fereastra e acrilică peste o scenă ink-albastră cu pete de culoare care derivă încet.
+
+Prețul rămâne cel mai tare datum: cifre tabulare, 18px în rând, 28px în detaliu. Stările onest-proiectate (gol, refuz anti-bot, eroare) sunt componente de design, nu rămășițe. Un singur accent, `#2563EB`, cu `#6E9BFF` pentru text pe dark.
+
+Respinse confirmat de contract: sticlă pe tot, carduri înghețate pe fiecare rând, neon glow, look-ul admin gri plat.
 
 **Key Characteristics:**
-- **Dark-only**, stratificare prin ton + hairline, nu umbră.
-- **Glass stratificat** — rail de tab-uri translucid (α 0.72), panou
-  central aproape opac (α 0.94), vezi „Glass" la Colors.
-- **Un singur accent** `#2563EB`, rar, pe acțiune/focus/stare vie.
-- **Cifre tabulare**, scară clară, Română onestă.
-- **Control native** în stări complete; proveniență vizibilă.
-- **Persistență totală** + onestitate ca trăsătură de produs.
-
-### Signature moves (product-specific)
-1. **Proveniența onestă** — linia de proveniență e componentă de
-   design: caption 12, dot 8px pe linia care poartă starea
-   (status→eroare/încărcare; meta→cache); numărul de anunțuri singur pe
-   linia de status; nimic repetat în două voci.
-2. **Ierarhie de magnitudine** — prețul cel mai tare datum (17 bold,
-   coloană fixă 144px aliniată la dreapta; 112px sub 760px); titlu 15 max
-   2 linii; locație/oră 12.5; „Promovat" capsulă hairline 18px pe linia
-   meta; „Negociabil" sub preț; „fără preț" nu e cel mai tare datum.
-3. **Stări pictate, nu etichetate** — eroare/anti-bot/CAPTCHA/cache ca
-   dot + copy; stări complete; disabled păstrează forma.
-4. **Prima pagină proiectată** — explică produsul + trei căutări-exemplu
-   reale; după prima navigare, lista preia ecranul.
-5. **Grilă curată, o accentare** — aliniere strictă, scară 4px, ritm
-   coerent, înălțimi fixe; accent de câteva ori pe ecran, niciodată masiv.
-
-### Raises (donații din challengere respinse)
-- Shoulder + apparatus + proveniență onestă (rw-lexicon).
-- Un singur accent pe stare vie + rampă tipografică (Metro).
-- Numerică exactă tabulară (Labanotation).
-- Resemnare după navigare + evidențiere stare (Airport wayfinding).
-- Disciplină numerică + hairline + densitate (Datamatics).
-- Grilă pe celule + stare marcată (Doujin).
-
-### Verdicturi challengeri (seed:64ff7cce989a2673)
-- canon — **user-locked**; craft bar Linear + Raycast + Notion dark.
-- rw-lexicon-shoulder-and-plate — **competitive**; păstrat apparatus.
-- pop-culture-shelf-doujin-event-catalog — **declined**; păstrat grilă.
-- digital-design-canon-metro-typographic-tiles — **declined**; păstrat accent+tipografie.
-- notation-diagram-systems-labanotation — **declined**; păstrat numerică tabulară.
-- wayfinding-cartography-signage-terminal-yellow-wayfinding — **declined**; păstrat resemnare; paleta conflictă dark-only+accent.
-- ikeda-datamatics — **declined**; păstrat disciplină numerică+hairline.
+- **Dark-only**; foaie aproape opacă (`content-sheet`, α 0.94) cu sticla doar pe chrome și overlay.
+- **O singură rețetă de sticlă**, partajată între rail și restul (`--glass-filter`, `--glass-shine`, `.glass` / `.glass-quiet`).
+- **Scenă ambientală**: gradient ink-albastru + trei pete blurate + grilă + zgomot, în spatele ferestrei.
+- **Accent unic** `#2563EB` / `#6E9BFF`; un singur buton solid accent per ecran (Caută).
+- **Segoe UI Variable** (Display pentru titluri și prețuri, Text pentru UI); rail-ul fixează Inter.
+- **Set de iconițe SVG inline**, grilă 20, linie 1.5px, rotunjit, `currentColor`.
 
 ## Colors
 
-Paletă exclusiv neagră; nicio variantă albă. Token-uri normative în
-frontmatter; sursa în `internal/ui/theme.go` (`DefaultTheme`).
+Paletă de cerneală rece cu un accent albastru; culoarea în plus vine doar din scenă și din franjurile sticlei.
 
 ### Primary
-- **Accent** (`#2563EB`): acțiune primară, focus ring, tab activ,
-  pagina curentă, inimă activă, cursor, selecție (`accent-soft` 16%).
-  **AccentHover** `#3D6FE0`. **OnAccent** alb. Accent non-verde-OLX.
+- **Albastru de acțiune** (`#2563EB`, hover `#3D6FE0`, apăsat `#1F56D0`): butonul primar (Caută, Conectează-te), focus pe câmpul de căutare, marginea câmpurilor, thumb-ul curent din galerie, miezul mărcii din bara de titlu.
+- **Albastru de text** (`#6E9BFF`): text/iconițe accent pe dark (inimă activă, badge „Promovat", caret, iconițe în notice și toast, pictograma focus-within a căutării). Tintă `accent-soft` (16%) pentru fundal de badge și favorite activ.
+
+### Secondary (franjuri de sticlă, nu culori de UI)
+- **Franj rece** (`#78DCFF`, `120 220 255`) și **franj cald** (`#FF82DC`, `255 130 220`): doar hairline-uri inset pe colțuri opuse ale sticlei, în ambient și în rim-ul tabului activ. Niciodată fundal, text sau umplere.
 
 ### Neutral
-- **Root** `#0A0C0E`: fundal de rezervă pentru chrome montat de framework.
-- **Surface** `#101418`: panouri opace în pagini (rails, carduri mari).
-- **Card** `#141A20`: carduri, sloturi imagine, form panel.
-- **Raised** `#1A212A`: hover rânduri, controale interactive.
-- **Overlay** `#161B22`: meniuri contextuale.
-- **FieldBg** `#0C1014`: fundal input-uri.
-- **Border** `#222B33`: hairline 1px. **BorderStrong** `#2E3842`.
-- **TextPrimary** `#E8EDF2`. **TextSecondary** `#9AA8B4`. **TextMuted** `#74808C`.
+- **Root** (`#0A0C0E`), **Surface** (`#101418`), **Card** (`#141A20`), **Raised** (`#1A212A`, hover de tab), **Overlay** (`#161B22`, opțiuni select), **Field** (`#0C1014`, input).
+- **Content sheet** (`rgba(16,20,24,0.94)`): foaia de conținut, aceeași suprafață ca tabul activ.
+- **Border** (`#222B33`), **Border strong** (`#2E3842`, scrollbar); **Hairline** (α 0.07) între rânduri, **Hairline strong** (α 0.12) pe câmpuri și secțiuni.
+- **Text**: primar `#E8EDF2`, secundar `#9AA8B4`, mut `#74808C`.
 
 ### Status
-- **Success** `#3FB950`. **Warning** `#D29922` (cache/degradat).
-  **Danger** `#F85149` (eroare/CAPTCHA/anti-bot).
-
-### Glass
-Fereastra e creată per-pixel transparentă (gogpu `WithTransparent`);
-nimic nu pictează un fundal opac de fereastră — see-through-ul vine din
-două straturi translucide pictate exact o dată fiecare:
-- **GlassRail** `#0B0F14` α 0.72 — fill-ul rail-ului de tab-uri. Vezi
-  clar în spatele ferestrei.
-- **GlassSurface** `#101418` α 0.94 — panoul central de conținut, pictat
-  o singură dată de `contentHost`; paginile NU mai au fundal propriu.
-- **GlassHover** `#E8EDF2` α 0.08 — hover pe sticlă; lumină translucidă
-  ca să rămână lizibil peste orice desktop.
-Contrastul textului e calculat pe tonurile RGB (ca pe fundal opac
-gros); rail-ul la α 0.72 rămâne lizibil peste desktop-uri normale, dar
-un desktop alb foarte deschis îl poate spăla — trade-off asumat al
-sticlei. Paginile opace (Card etc.) stau peste panou intact.
-
-**Blocare upstream (onestă):** straturile de randare `gg` v0.52.6 golesc
-suprafața swapchain cu negru opac (`ClearValue {0,0,0,1}` în
-`session_blit_pass`) și blit-uiesc „over”, deci alpha-ul ferestrei
-ajunge la DWM ca 1 — see-through-ul real nu compune încă pe stack-ul
-gogpu/ui v0.1.55 + gg v0.52.6 (verificat empiric peste fundal magenta).
-Panoul/rail-ul arată identic și pe fereastra opacă de azi; când
-upstream golește cu alpha 0, design-ul devine transparent fără nicio
-schimbare în OLX Native.
+- **Success** `#3FB950` (flag activ), **Warning** `#D29922` (ton „warn" al stărilor), **Danger** `#F85149` (eroare, închidere fereastră, buton periculos). Textele de eroare folosesc tonuri mai deschise de pe danger (`#FF9AA5`, `#FFC2C8`).
 
 ### Named Rules
-**The One Accent Rule.** `#2563EB` apare de câteva ori pe ecran, niciodată repetat masiv; nimic altceva nu e colorat în afara stărilor. **The Dark-Only Rule.** Nicio variantă light. **Contrast.** TextPrimary 16.6/15.7:1, Secondary 8.1/7.6, Muted 4.9/4.6 pe Root/Surface (≥AA 4.5), alb pe Accent 5.2:1, Warning 7.3, Danger 5.5 pe Surface.
+**The One Solid Accent Rule.** Pe un ecran există un singur buton accent plin (Caută); acțiunile secundare din chip-uri sunt sticlă tentată în accent, nu umplere plină.
+**The Fringe Is Light Rule.** Cyan și roz apar numai ca lumină pe muchii de sticlă, în hairline-uri inset de 1px; niciodată ca element de culoare.
+**The Dark-Only Rule.** `color-scheme: dark`; nicio variantă light.
 
 ## Typography
 
-**Display Font:** Inter (embedded în gogpu/ui v0.1.55) **Body Font:** Inter **Label:** Inter
+**Display Font:** Segoe UI Variable Display (cu Segoe UI Variable Text, Segoe UI, system-ui)
+**Body Font:** Segoe UI Variable Text (cu Segoe UI, system-ui, -apple-system, sans-serif)
+**Rail:** Inter (cu system-ui, -apple-system, Segoe UI), fixat pe `.tabbar` / `.tabs-sidebar`
+**Mono:** Cascadia Code (cu Consolas, monospace), doar pentru zone tehnice
 
-**Character:** sans discretă, scară clară de mărime/greutate, Română; cifre tabulare pentru prețuri/paginare/numerice; nu monospace ca costum.
+**Character:** fontul nativ Windows 11, curat și contemporan; Display strânge ușor titlurile și prețurile, Text poartă UI-ul. Cifrele sunt tabulare peste tot unde sunt numere (prețuri, paginare, versiune, filtre, parametri).
 
 ### Hierarchy
-- **Title** (700, 17px): titlu anunț detaliu.
-- **Heading** (700, 15px): preț în rând, titluri panou/empty.
-- **Body** (400, 14px): titlu rând, buton Large/Medium.
-- **Label** (400, 13px): controale, tab-uri, parametri, status.
-- **Meta** (400, 12px): proveniență, locație, labels spec.
-- **Caption** (400, 11px): badge-uri, „Descriere", version.
+- **Page title** (600, 24px, 1.2, −0.01em): titlul paginii (Favorite, Cont).
+- **Price, detail** (700, 28px, 1.1, tabular): prețul din panoul de decizie.
+- **State title** (600, 20px, 1.25): titlul stărilor gol/eroare/refuz.
+- **Price, row** (700, 18px, 1.2, tabular, `#FFFFFF`): prețul din rând, aliniat dreapta.
+- **Heading** (600 → Semibold, 17px, 1.3): secțiuni în detaliu și cont.
+- **Title** (400, 15px, 1.35, `#D3DBE3`, max 2 linii): titlul rândului.
+- **Body** (400, 14px, 1.35): text implicit, câmpuri; descrierea anunțului 14.5/1.65, max 70ch.
+- **Label** (600 → Semibold, 13px): butoane, tab-uri, chip-uri.
+- **Meta** (400, 12.5px): locație/oră, parametri, rezumat.
+- **Caption** (600, 11px): badge „Promovat".
+- **Mono** (400, 12.5px/1.5): doar `textarea.input` din Cont (antete copiate lipite de utilizator). Clasa `.mono` și selectorul `code` există, dar sunt folosite numai de `panels.tsx`, care nu e importat nicăieri (cod mort); nu sunt rol de design viu.
 
 ### Named Rules
-**The Tabular Rule.** Numerice aliniate tabular, lățime constantă per caracter, nimic nu se reordonează.
+**The Tabular Rule.** Orice număr afișat poartă `font-variant-numeric: tabular-nums`; prețul e cel mai tare datum al fiecărui rând.
+**The Two Weights Rule.** Instanța Segoe UI Variable instalată fixează greutățile 500 și 600 pe Semibold, deci singurele greutăți distincte sunt 400 (Regular) și 700 (Bold). Ierarhia se face prin mărime, culoare și 400/700; nu se declară 500 ca „mediu". Declarațiile 500/600 existente (etichete, titluri de secțiune, pager) se randează oricum ca Semibold.
+**The Native Face Rule.** Display e Segoe UI Variable Display, nu un font de sistem generic; monospace nu e costum, doar pentru date tehnice lipite.
 
 ## Layout
 
-Chrome pe o coloană: rail-ul de tab-uri (208px, vezi „Glass") în stânga;
-Favorite și Cont fixate jos de tot în rail. Titlul aplicației stă în
-bara de titlu a sistemului; versiunea stă pe ecranul „Cont". Pagina
-din dreapta rail-ului: toolbar (←/→, câmp, „Caută", control 36) → bara
-de filtre (se rupe pe linii la ferestre înguste) → hairline → linia de
-sumar (40) → zona de conținut → footer de paginare (52). Conținutul stă
-pe o coloană centrată de maxim 1120px, gutter 16, inset 8. Control 36;
-rând rezultat 108; chip paginare 32. Scară spațiu 4px XS4/SM8/MD16/LG24/
-XL32. Fereastra minimă 640×640 trebuie să rămână completă: nimic nu iese
-din ecran.
+Fereastră în coloană: bară de titlu (42px) deasupra; dedesubt rândul `.app-body` cu rail-ul de tab-uri la stânga (lățime redimensionabilă, seam de 1px cu golul urmărind tabul activ) și foaia de conținut la dreapta. Pagina e o coloană centrată de maxim 1160px, padding `16px 24px 0`, gap 12px; sub 760px padding 12px și rând comprimat (thumb 96×72, preț 15px). Ritm de spațiu pe scara 4 (4/8/16/24/32).
 
-**Detaliu:** de la 988px lățime, două coloane — poze (576×408 + strip
-80×60), descriere (măsură 576) și „Detalii" derulează; panoul de decizie
-(preț 24, titlu 17, locație, acțiuni, vânzător; 336–480px) rămâne pe loc
-în dreapta, cu thumb-ul de scroll la marginea paginii. Sub prag, o
-coloană: panoul de decizie înaintea pozelor.
-
-**Imagini:** se cer exact la dimensiunea cutiei (canvas-ul gogpu
-desenează 1 pixel = 1 unitate logică). Miniaturile umplu cutia (cover);
-poza mare e întreagă (contain) pe fundal FieldBg. Colțuri drepte:
-renderer-ul GPU nu decupează imaginea rotunjit.
+Rând de rezultat: grilă `120px | 1fr | auto` (a patra coloană pentru acțiunea de favorite), înălțime minimă 114px, padding 12px, gap 16px. Detaliu: două coloane (`1fr` + panou 320–380px), panoul lipicios; sub 820px lățime de container devine o coloană, panou înaintea descrierii. Cont: grilă de 2 coloane (max 1000px), o coloană sub 760px. Scroll-ul stă în `.scroll-container` (scrollbar 10px, thumb `border-strong`).
 
 ## Elevation & Depth
 
-**The Flat-By-Default Rule.** Elevație o dată per element: **bordură,
-nu umbră**. Tonal layering + hairline. Singurele umbră: meniuri soft
-offset 5 (`menu-shadow`), plutește peste conținut. Niciun ghost card
-(1px + umbră lată), niciun hard offset shadow. Hover schimbă ton (Raised).
+Sistem hibrid: **sticlă pe chrome și overlay, ton + hairline pe conținut.** Adâncimea vine din blur-ul din spate, rim-ul de 1px, sclipirea de sus și o umbră lungă, difuză, de contact (nu offset dur).
+
+### Shadow Vocabulary
+- **Glass** (`--glass-filter: blur(14px) saturate(1.9) brightness(1.18)`; fundal gradient alb 0.18→0.07; rim gradient 135° 0.5/0.12/0.05/0.2; inset `0 1px 0 rgba(255,255,255,.32)` + franjuri 14%/10%; drop `0 12px 32px -12px rgb(2 6 16/.65)`): `.glass`, panouri mici (chip-uri, toast, meniu).
+- **Glass quiet** (gradient 0.085→0.035, spec 0.12, rim 0.34, drop `0 10px 28px -14px`): chrome mare plutitor (bara de comandă, panourile din Cont).
+- **Detail panel** (gradient 0.1→0.04, rim 0.36, drop `0 18px 44px -18px`).
+- **Pager** (blur 22px, saturate 2, brightness 1.15; fundal 0.17→0.09). „Dock"-ul de dedesubt (degrade `rgb(16 20 24/.96)` + lumină radială 240×56 albastră la 10%) apare doar cât timp mai e conținut dedesubt (clasa `.has-more`, comutată din poziția de scroll); la capătul listei nu există fade.
+- **Titlebar** (strat pe `::before`: gradient alb 0.085→0.03 peste `rgb(9 13 19/.5)`, blur 20px saturate 1.4): deliberat pe pseudo-element, ca toast-ul din bară să poată face blur la ce e în spatele lui.
+- **Hover de rând** (gradient alb 0.075→0.025 + inset sclipire + franjuri discrete, fără blur): foaia nu primește blur, doar o sclipire.
+- **Buton primar** (`inset 0 1px 0 rgba(255,255,255,.24), 0 6px 16px -8px rgb(37 99 235/.7)`).
+
+### Scena ambientală
+Strat `.scene` fix, `z-index −3`: gradient 165° (`rgba(15,20,40,.34)` → `rgba(4,6,12,.62)`), trei pete blurate de 72px care derivă 46–58s (teal `rgba(56,217,180,.30)`, violet `rgba(126,108,255,.26)`, albastru `rgba(72,140,255,.24)`), peste ele `.grid-overlay` (44px, mascat radial, 3.3% alb) și `.noise-overlay` (zgomot fractal, opacitate 0.05). `.ambient` repetă o lumină cyan/albastru/roz în primii 260px ai foii, ca sticla de sus să aibă ce refracta.
+
+### Named Rules
+**The Sheet Stays Calm Rule.** Rândurile, galeria și formularele nu primesc sticlă; foaia rămâne aproape opacă (α 0.94). Sticla e doar pentru ce plutește.
+**The One Recipe Rule.** Orice sticlă nouă pornește din `.glass` / `.glass-quiet` și își ajustează doar `--g-a/--g-b/--g-spec/--g-rim/--g-drop`; nu se inventează o a doua rețetă.
+**The Shine Once Rule.** Sweep-ul de sclipire (0.7s, `skewX(-20deg)`) rulează o singură dată: la schimbarea tabului, la activarea favoritului, la deschiderea unui meniu. Dispare sub reduced-motion.
 
 ## Shapes
 
-Controale/tab-uri radius 6; chips 999 (pills pentru mici); carduri 12;
-thumbnail 6; galerie 8; meniuri 8. Hairline 1px pe pixel grid.
-Focus ring Accent 55% offset 2. Chevron desenat; săgeți/`×`/`…`
-glyph-uri textuale (nu icon system); nu emoji.
+Controale, câmpuri și chip-uri au 10px; sticla mare, rândurile, galeria și meniurile 14px; thumb-urile 10px; marca de stare 16px; tab-urile din rail 12px (colțuri inversate la capătul din dreapta, vezi Tab rail); pastilele (badge, flag, contor) 999px; elementele din meniu 8px. Fără bordură groasă: contururile sunt hairline sau rim de sticlă de 1px.
 
 ## Components
 
-### Buttons
-- **Shape:** radius 6; Medium 36 (implicit în app) / Large 44.
-- **Primary:** Accent fill + alb; hover AccentHover; pressed întunecat;
-  disabled păstrează forma (fill Raised, text TextMuted).
-- **Secondary:** hairline BorderStrong pe Card + TextPrimary; hover Raised.
-- **Ghost:** fără chrome, TextSecondary; hover Raised + TextPrimary.
-- **Iconițe:** desenate (1.5px, grilă 16), un singur set în `icons.go`;
-  eticheta textuală rămâne numele accesibil.
-- **Focus:** ring Accent 55% offset 2.
+### Tab rail (CANONIC, înghețat)
+Componenta pe care utilizatorul o iubește („singurul care îmi place și să rămână cam așa"). Nu se modifică forma, tranzițiile, culorile sau sticla; orice lucru nou se adaptează la ea, nu invers. Se documentează aici ca referință, nu ca loc de redesign.
+- **Rail:** `.tabs-sidebar` fără padding, fundal gradient alb 0.045→0.015, `blur(20px) saturate(1.4)`, Inter 13px/600. Seam alb de 1px (`--tab-seam`, α 0.4) pe toată înălțimea, cu gol `--seam-gap-top/bottom` care urmărește tabul activ.
+- **Tab activ:** formă de sticlă lichidă (`.tab-pill`), rotunjită stânga 12px, deschisă dreapta, legată de foaie prin colțuri inversate de 12px sus și jos; folosește `--glass-filter` și `--glass-shine`; rim cu franjuri cyan/roz; text `#f4f8ff`. Alunecă cu `--tab-slide` (0.42s `cubic-bezier(0.16,1,0.3,1)`).
+- **Hover:** `raised`, desprins 8px de foaie, ca doar tabul activ să pară lipit. **Focus:** ring accent 2px, offset −3px.
+- **Reordonare:** tabul ținut urmărește cursorul, vecinii alunecă; **scroll** `direction: rtl` cu thumb de 8px.
+- Resizer de 8px centrat pe seam (focus: linie accent de 2px).
 
-### Tab rail (sidebar stânga)
-- Lățime redimensionabilă 160–420px (implicit 208), trasă de linia
-  dintre rail și panou; dublu click revine la implicit, săgețile merg în
-  pași de 8px; se păstrează la repornire (`workspace.json`, schema v3),
-  iar o fereastră îngustă doar o limitează la afișare.
-- Coloană („Glass"): buton „+” (32px) în header, rânduri de tab-uri
-  36px sub el, „Favorite" și „Cont” fixate la baza rail-ului, cu iconiță.
-- Rândurile au mereu lățimea întreagă a rail-ului minus padding (212) —
-  **nu se micșorează niciodată**; când nu încap, rail-ul face scroll
-  (roată, thumb onest 4px `border-strong` la marginea dreaptă) și tab-ul
-  activ e adus mereu în vizual.
-- Rând activ: formă „liquid glass” rotunjită la stânga (12px), deschisă
-  la dreapta, legată de panou prin colțuri inversate (concave) de 12px
-  sus și jos. Sticla merge până la panou și trece brusc în culoarea lui
-  (`--content-bg`), fără gradient. O bordură albă de 1px (`--tab-seam`)
-  ține toată înălțimea rail-ului și ocolește tabul activ; strălucire o
-  singură dată la schimbarea tabului; text alb.
-  Hover: `raised`, desprins 8px de panou, ca doar tabul activ să pară
-  lipit. Spinner Accent cât timp pagina se încarcă.
-- Reordonare prin tragere: tabul însuși urmează cursorul pe verticală,
-  cu aspectul de repaus (cel activ cu toată forma de sticlă), iar vecinii
-  alunecă să-i facă loc; la eliberare intră în slot. Esc anulează. Lista
-  derulează singură la margini.
-- Meniu context: „Închide fila”, „Închide celelalte file” (doar pe
-  tab-uri de navigare; Favorite/Cont nu se închid). Fără bară accent.
+### Bară de titlu
+Sticlă pe pseudo-element (vezi Elevation), 42px, trăgabilă. Marca (24×24, raza 8, gradient albastru + sclipire inset), titlu 13px/600 Display, versiune 11.5px tabulară. Butoane de fereastră 46px lățime, iconițe SVG 10px cu linie 1.1; hover alb 9%, închidere pe `danger`.
 
-### Rânduri, panouri, stări
-- **Result row:** 108px; thumb 112×84; bloc titlu+meta centrat pe thumb;
-  preț în dreapta; hover Raised; gesturi standard.
-- **Linie de sumar:** număr bold + proveniență secundară; dot doar când
-  există stare (încărcare Accent, cache Warning, eroare Danger).
-- **Panou de mesaj** (prima pagină, zero rezultate, eroare, favorite):
-  iconiță în tile 48, titlu 17, o explicație, acțiunea de recuperare,
-  centrat la 72px de sus. Eroarea fără rezultate vechi oferă „Reîncearcă".
-- **Încărcare:** schelet static de rânduri, fără text sau cifre.
-- **Filtre:** picker categorie 232, preț min–max 88, „Aplică"; „Șterge
-  filtrele" apare doar când există filtre; o linie onestă despre filtrele
-  disponibile numai pe site.
-- **Paginare:** footer fix; curent Accent; restul text; „pagina X din Y" la
-  dreapta; ascunsă în detaliu.
-- **Favorite:** rânduri ca la rezultate, plus inima plină (Accent) în
-  coloana din dreapta (44px) care elimină anunțul; rândul dispare doar
-  după acceptul olx.ro. Inima din detaliu arată starea reală din cont.
-- **Cont:** coloană 440 care derulează; card „Conectează-te la OLX"
-  (singura acțiune primară, deschide fereastra de browser), „Ieși din
-  cont", apoi alternativa cu antete copiate.
+### Butoane
+- **Formă:** 36px înălțime (sm 28, lg 40), raza 10px, 600 13px, padding `0 14px`.
+- **Implicit:** fundal alb 6%, hairline alb 11%; hover 10%/20%; apăsat coboară 1px; dezactivat opacitate 0.45 (păstrează forma).
+- **Primar:** `#2563EB`, alb, rim alb 20%, umbră de lumină albastră; hover `#3D6FE0`. **Periculos:** text `#ff9aa5` pe roșu 8%.
+- **Icon button:** 36×36, transparent, hover alb 10%; în pager 32×32.
+- **Busy:** `aria-busy` cu cursor progress; spinner 14px.
 
-### Inputs / Fields
-- FieldBg; hairline BorderStrong r6; 14 TextPrimary; placeholder TextMuted;
-  hover Secondary; focus Accent; înălțime 36 în toolbar, 40 în formular.
+### Bară de comandă și câmp de căutare
+Plutește pe sticlă quiet (rim 0.22): back/forward ca icon buttons, câmp de 40px (alb 6%, lupă, 14.5px; focus-within: ring albastru 2px `rgb(37 99 235/.7)` și iconiță `#6E9BFF`), apoi **Caută** ca singurul buton accent plin.
 
-### Navigation
-- Ctrl+T/Ctrl+W/Alt+←/→; meniu contextual; Înapoi/Înainte restaurează
-  poziția de scroll a paginii; o pagină nouă începe de sus.
+### Chip-uri de filtre
+Sticlă mai discretă decât bara de comandă: 36px, raza 10px, rim 0.12, fundal 0.06→0.03, bordură `rgba(255,255,255,0.07)`; hover: rim 0.4, bordură 0.18, fundal 0.09→0.045. Câmpuri fără chenar în interior (preț de la–până 76px tabular, categorie cu chevron SVG). Focus-within: bordură accent `rgb(110 155 255/.5)`, rim albastru și ring 3px. Bara de comandă păstrează rim 0.22. **Aplică** e chip tentat în accent (gradient `rgb(37 99 235/.38→.2)`, text `#dbe7ff`); nu e a doua umplere solidă.
+
+### Rând de rezultat
+Fără sticlă la repaus; hairline între rânduri (inset 12px, dispare pe rândul hover și pe cel de deasupra). Thumb 120×90 raza 10 (cover, ring alb 6%), titlu 15/400 `#D3DBE3` max 2 linii, meta 12.5 secundar, badge „Promovat", preț dreapta 18/700 `#FFF` tabular cu „Negociabil" dedesubt. Hover: sclipire de sticlă fără blur. Focus: contur accent 2px. Rândurile de favorite păstrează o coloană de acțiune (inimă `#6E9BFF`, hover periculos).
+- **Skeleton:** aceeași anatomie ca rândul real, shimmer 1.6s, fără text.
+
+### Paginare
+`.pager` sticlă quiet cu blur 22px, centrată în `.pager-dock` lipicios; etichetă „pagina X din Y" tabulară cu numărul curent 600 alb; 32×32 icon buttons.
+
+### Detaliu
+Galerie stânga (raport 576/408, `contain` pe `field-bg`, strip de thumb-uri 88×66, curentul cu ring accent 2px + halou 4px), panou de decizie lipicios dreapta pe sticlă: titlu 18/600, preț 28/700, buton favorit 40px full-width (apăsat: accent 20%, text `#6E9BFF`, sweep o dată), parametri pe rânduri cu hairline, vânzător cu avatar rotund 40px. Descrierea sub galerie, 14.5px, max 70ch.
+
+### Stări (gol, refuz, eroare)
+Mark 56×56 raza 16 (sticlă fină pe `card`, ton `warn`/`error` tentat), titlu 20/600, text 14 secundar max 52ch, acțiuni centrate, la 56px sub bară. Sunt componente proiectate; copy-ul onest, fără date inventate.
+
+### Cont
+Trei panouri `glass-quiet` în grilă de 2 coloane echilibrate (conectează întinsă pe ambele rânduri la stânga, sesiune și import în dreapta), padding 20; câmpuri `.input` 40px cu fundal `rgba(255,255,255,0.06)` și bordură 0.12 (hover 0.08/0.20; focus: bordură accent plus ring 3px), textarea de import cu 4 rânduri (min 88px); **notice** (hairline + icon, tentă danger pentru eroare); flag-uri pastilă 28px (activ: contur `rgb(63 185 80/.4)` și bifă success).
+
+### Meniu contextual și toast
+Meniu pe sticlă, min 232px, padding 6, elemente 34px raza 8 (hover alb 12%, focus inset ring `#6E9BFF`), intră cu `overlay-in` 0.16s și sweep la deschidere. Toast pe sticlă (alb 0.16→0.07), max 420px, 13px, iconiță tonală (info `#6E9BFF`, eroare `#ff9aa5`, succes `#7ee29a`), colț dreapta-jos sau sub bara de titlu.
+
+### Iconițe
+Set inline în `components/icons.tsx`: grilă 20×20, linie 1.5px, capete și îmbinări rotunjite, `currentColor`; fără glife Unicode, fără font de iconițe, fără emoji.
 
 ## Do's and Don'ts
 
-### Do
-- **Do** folosește token-urile `Theme`, nimic hard-codat inline; hairline 1px pe pixel grid.
-- **Do** păstrează accentul rar + pe stare vie; stări complete; contrast AA.
-- **Do** cifre tabulare; prețul cel mai tare datum; proveniență onestă.
-- **Do** onestitate totală; nimic simulat; erori oneste cu recovery.
-- **Do** păstrează persistența + cancellation + anti-bot onest; nimic schimbat comportamental.
-- **Do** border-not-shadow; elevație o dată.
+### Do:
+- **Do** pornește orice sticlă nouă din `.glass` / `.glass-quiet`, reglată doar prin `--g-*`.
+- **Do** ține conținutul (rânduri, galerie, formulare) pe foaia aproape opacă; sticla doar pe chrome și overlay.
+- **Do** folosește un singur buton accent plin pe ecran; restul acțiunilor, sticlă sau ghost.
+- **Do** cifre tabulare pe orice număr; prețul cel mai tare datum (18 în rând, 28 în detaliu).
+- **Do** desenează iconițele în setul `icons.tsx` (grilă 20, 1.5px) și dă-le nume accesibil.
+- **Do** tratează stările (gol, refuz anti-bot, eroare) ca stări proiectate, onest, cu recovery.
+- **Do** respectă `prefers-reduced-motion` (sweep-ul și animațiile se opresc).
+- **Do** tratează rail-ul de tab-uri ca pe un contract: adaptează restul lui.
 
-### Don't
-- **Don't** variantă light; **Don't** accent masiv/verde-OLX; **Don't** kicker/eyebrow; numerotare secțiuni.
-- **Don't** gradient text; glass; bară laterală accent în rounded box; hard offset shadows; ghost card.
-- **Don't** emoji ca iconițe; monospace costum; display în face sistem.
-- **Don't** carduri umplutură; hero-metric; nested cards; paginare în detaliu.
-- **Don't** glife Unicode pe post de iconițe.
-- **Don't** meta repetată în două voci; **Don't** stare falsă; favorite false; login fals; anti-bot ocolit.
+### Don't:
+- **Don't** pune sticlă pe toate rândurile sau pe tot conținutul; **Don't** neon glow; **Don't** look de admin gri plat.
+- **Don't** redesena, recolora sau reanima rail-ul de tab-uri, tabul activ sau seam-ul.
+- **Don't** folosi franjurile cyan/roz ca umplere, text sau culoare de UI.
+- **Don't** introduce a doua rețetă de sticlă sau umbre offset dure.
+- **Don't** folosi glife Unicode, emoji sau icon font pe post de iconițe.
+- **Don't** folosi kicker/eyebrow, text cu gradient, sau font de sistem generic pe display.
+- **Don't** simula date, login, favorite sau ocoli anti-bot; copy-ul rămâne onest, în română.
 
-## Persistență & honesty (neatins de redesign)
+## Persistență & honesty (neschimbat de redesign)
 
-Designul nu schimbă behavior: persistența workspace-ului (tab-uri,
-istoric, scroll, geometrie, query exact), copy onest, anulări,
-protecții anti-bot, sesiune protejată rămân. Orice stare falsă e bug.
-
-## Notă despre glife și verificare
-
-Subsetul Inter înglobat **nu are** ▾ ▸ ◂ ▴; iconițele sunt desenate.
-Verificare vizuală: `OLXNATIVE_SHOTS=<dir> go test ./internal/ui -run
-TestScreenshots` randează offline fiecare stare în PNG (date din
-fixture-urile golden, poze sintetice).
+Designul nu schimbă comportamentul: persistența workspace-ului (tab-uri, istoric, scroll, geometrie), copy onest, anulări, protecții anti-bot, sesiune protejată rămân. Orice stare falsă e bug.

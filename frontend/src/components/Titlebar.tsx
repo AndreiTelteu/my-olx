@@ -1,6 +1,7 @@
 import { Show, createResource, createSignal, onCleanup, onMount } from "solid-js";
 import { Events, Window } from "@wailsio/runtime";
 import { AppService } from "../../bindings/olxnative/cmd/olx-native";
+import Icon from "./icons";
 
 /**
  * Custom frameless-window titlebar (the OS chrome is disabled in main.go).
@@ -67,13 +68,12 @@ export default function Titlebar(props: TitlebarProps) {
         </span>
         <Show when={info()}>
           {(i) => (
-            <span class="titlebar-title mono" style={{ "font-size": "10.5px", opacity: "0.7" }}>
-              v{i().version}
-            </span>
+            <span class="titlebar-version">v{i().version}</span>
           )}
         </Show>
         <Show when={props.onNewTab}>
-          <button type="button" class="btn no-drag" onClick={() => props.onNewTab?.()}>
+          <button type="button" class="btn btn-sm no-drag titlebar-new" onClick={() => props.onNewTab?.()}>
+            <Icon name="plus" size={16} />
             Tab nou
           </button>
         </Show>
@@ -122,8 +122,9 @@ export default function Titlebar(props: TitlebarProps) {
         </button>
       </div>
       <Show when={error()}>
-        <div class="titlebar-toast" role="alert">
-          {error()}
+        <div class="titlebar-toast toast glass" data-kind="error" role="alert">
+          <Icon name="alert" size={16} />
+          <span class="toast-text">{error()}</span>
         </div>
       </Show>
     </header>

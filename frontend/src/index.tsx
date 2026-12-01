@@ -1,6 +1,8 @@
 /* @refresh reload */
 import { render } from "solid-js/web";
 import "./styles.css";
+import "./app.css";
+import "./app.css";
 import App from "./App";
 import "./error";
 

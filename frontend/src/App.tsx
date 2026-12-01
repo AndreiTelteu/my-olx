@@ -1,11 +1,19 @@
 import { For, Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 import { Events } from "@wailsio/runtime";
 import Titlebar from "./components/Titlebar";
+import Icon, { type IconName } from "./components/icons";
+import Shine from "./components/Shine";
+import StateView from "./components/StateView";
+import ResultRow from "./components/ResultRow";
+import SafeImg from "./components/SafeImg";
+import ContextMenu from "./components/ContextMenu";
+import Toasts, { toast } from "./components/Toasts";
 import TabShape, { type TabShapeSize } from "./components/TabShape";
 import { createTabReorder } from "./tabReorder";
 import SidebarResizer, { SIDEBAR_DEFAULT, SIDEBAR_MIN, sidebarLimit } from "./components/SidebarResizer";
 import * as TabService from "../bindings/olxnative/cmd/olx-native/tabservice";
 import { tabs, setTabs, activeTabId, setActiveTabId, pages, setPages, upsertPage } from "./state";
+import { DeliveryErrorKind } from "../bindings/olxnative/internal/appcore/models";
 import type { TabSnapshot, PageState } from "../bindings/olxnative/internal/appcore/models";
 import type { ListingSummary } from "../bindings/olxnative/internal/olx/models/models";
 import type { ListingDetail } from "../bindings/olxnative/internal/olx/models/models";
@@ -287,8 +295,10 @@ export default function App() {
   const copyLink = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url);
+      toast("Linkul a fost copiat.", "success");
     } catch (e) {
       console.error(e);
+      toast("Nu s-a putut copia linkul.", "error");
     }
     closeMenus();
   };
@@ -300,12 +310,19 @@ export default function App() {
       const [favorited, known] = await TabService.FavoriteState(id);
       if (!known) {
         setAcctStatus("Nu se poate verifica starea favoritelor.");
+        toast("Nu se poate verifica starea favoritelor.", "error");
         return;
       }
       const res = await TabService.ToggleFavorite(id, !favorited);
-      if (res.err) setAcctStatus(res.err.msg ?? "Eroare");
+      if (res.err) {
+        setAcctStatus(res.err.msg ?? "Eroare");
+        toast(res.err.msg ?? "Eroare", "error");
+      } else {
+        toast(res.favorited ? "Adăugat la favorite." : "Eliminat din favorite.", "success");
+      }
     } catch (e) {
       setAcctStatus(String(e));
+      toast(String(e), "error");
     }
   };
 
@@ -321,6 +338,9 @@ export default function App() {
   const [importRaw, setImportRaw] = createSignal("");
   const [importedFlag, setImportedFlag] = createSignal(false);
   const [savedFlag, setSavedFlag] = createSignal(false);
+  // Which account action is in flight (spinner on its button only).
+  const [acctBusy, setAcctBusy] = createSignal("");
+  let queryRef: HTMLInputElement | undefined;
 
   const refreshAccountFlags = async () => {
     try {
@@ -332,6 +352,7 @@ export default function App() {
   };
 
   const doLogin = async () => {
+    setAcctBusy("login");
     setAcctStatus("Se verifică…");
     try {
       const d = await TabService.AttemptLogin(acctUser(), acctPass());
@@ -341,9 +362,11 @@ export default function App() {
       setAcctStatus(String(e));
     }
     await refreshAccountFlags();
+    setAcctBusy("");
   };
 
   const doSignIn = async () => {
+    setAcctBusy("signin");
     setAcctStatus("Se deschide browserul…");
     try {
       const d = await TabService.SignIn();
@@ -353,9 +376,11 @@ export default function App() {
       setAcctStatus(String(e));
     }
     await refreshAccountFlags();
+    setAcctBusy("");
   };
 
   const doImport = async () => {
+    setAcctBusy("import");
     try {
       const d = await TabService.ImportSession(importRaw());
       setAcctState(d.state);
@@ -364,9 +389,11 @@ export default function App() {
       setAcctStatus(String(e));
     }
     await refreshAccountFlags();
+    setAcctBusy("");
   };
 
   const doLogout = async () => {
+    setAcctBusy("logout");
     try {
       const d = await TabService.Logout();
       setAcctState(d.state);
@@ -375,6 +402,7 @@ export default function App() {
       setAcctStatus(String(e));
     }
     await refreshAccountFlags();
+    setAcctBusy("");
   };
 
   // favorites
@@ -400,9 +428,46 @@ export default function App() {
     }
   };
 
+  const removeFavorite = (l: ListingSummary) => {
+    // optimistic removal, restored if the account refuses
+    const snapshot = favPage();
+    setFavPage((p: any) =>
+      p ? { ...p, listings: (p.listings ?? []).filter((x: any) => String(x.NumericID) !== String(l.NumericID)) } : p,
+    );
+    void (async () => {
+      const d = await TabService.ToggleFavorite(String(l.NumericID), false);
+      if (d.err) {
+        setFavPage(snapshot);
+        setFavStatus(d.err.msg ?? "Eroare");
+        toast(d.err.msg ?? "Eroare", "error");
+      }
+    })();
+  };
+
+  const openAccountTab = () => {
+    const t = tabs().find((x) => x.kind === "account");
+    if (t) selectTab(t.id);
+  };
+
+  const retryPage = () => {
+    const id = activeTabId();
+    if (id) void TabService.Retry(id);
+  };
+
+  const clearPriceFilter = () => {
+    const id = activeTabId();
+    if (id) void TabService.ApplyFilter(id, "", "");
+  };
+
+  // gallery: the selected photo, back to the first one for every listing
+  const [galleryIdx, setGalleryIdx] = createSignal(0);
+  createEffect(on(() => activePage()?.detail?.ID, () => setGalleryIdx(0)));
+
   // detail favorite state
   const [detailFav, setDetailFav] = createSignal<boolean | null>(null);
   const [detailFavKnown, setDetailFavKnown] = createSignal(false);
+  // Bumps when a favorite is confirmed on: plays the rail's shine sweep once.
+  const [favSweep, setFavSweep] = createSignal(0);
 
   const loadDetailFavorite = async (numericId: number) => {
     setDetailFav(null);
@@ -431,11 +496,14 @@ export default function App() {
       if (res.err) {
         setDetailFav(currently);
         setAcctStatus(res.err.msg ?? "Eroare");
+        toast(res.err.msg ?? "Eroare", "error");
       } else {
         setDetailFav(res.favorited);
+        if (res.favorited) setFavSweep((n) => n + 1);
       }
     } catch (e) {
       setDetailFav(currently);
+      toast(String(e), "error");
     }
   };
 
@@ -493,7 +561,33 @@ export default function App() {
   let scrollRef: HTMLDivElement | undefined;
   let scrollTimer: ReturnType<typeof setTimeout> | undefined;
 
+  // The fade above the pager shows only while more content is below.
+  const updateMore = () => {
+    if (!scrollRef) return;
+    scrollRef.classList.toggle(
+      "has-more",
+      scrollRef.scrollTop + scrollRef.clientHeight < scrollRef.scrollHeight - 4,
+    );
+  };
+  let scrollObs: { ro: ResizeObserver; mo: MutationObserver } | undefined;
+  const attachScroll = (el: HTMLDivElement) => {
+    scrollRef = el;
+    scrollObs?.ro.disconnect();
+    scrollObs?.mo.disconnect();
+    const ro = new ResizeObserver(updateMore);
+    const mo = new MutationObserver(updateMore);
+    ro.observe(el);
+    mo.observe(el, { childList: true, subtree: true });
+    scrollObs = { ro, mo };
+    requestAnimationFrame(updateMore);
+  };
+  onCleanup(() => {
+    scrollObs?.ro.disconnect();
+    scrollObs?.mo.disconnect();
+  });
+
   const handleScroll = () => {
+    updateMore();
     const id = activeTabId();
     if (!id || !scrollRef) return;
     if (scrollTimer) clearTimeout(scrollTimer);
@@ -512,10 +606,20 @@ export default function App() {
 
   // skeletons
   const Skeleton = () => (
-    <div class="skeleton-list">
-      <div class="skeleton-card" />
-      <div class="skeleton-card" />
-      <div class="skeleton-card" />
+    <div class="skeleton-list" role="status" aria-label="Se încarcă…">
+      <For each={[0, 1, 2, 3, 4, 5]}>
+        {() => (
+          <div class="skeleton-row" aria-hidden="true">
+            <div class="sk sk-thumb" />
+            <div class="sk-lines">
+              <div class="sk sk-line" style={{ width: "72%" }} />
+              <div class="sk sk-line" style={{ width: "46%" }} />
+              <div class="sk sk-line" style={{ width: "28%" }} />
+            </div>
+            <div class="sk sk-price" />
+          </div>
+        )}
+      </For>
     </div>
   );
 
@@ -626,6 +730,204 @@ export default function App() {
     </button>
   );
 
+  // Which designed state replaces the list, if any. Derived from the core's
+  // own fields (kind, delivered, started) — never from parsing copy.
+  const stateOf = (p: PageState): "error" | "empty" | "first" | null => {
+    if (p.mode !== "results" || p.loading || (p.results ?? []).length > 0) return null;
+    if (p.statusKind === "error") return "error";
+    if (!p.started) return "first";
+    if (p.delivered) return "empty";
+    return null;
+  };
+
+  const ErrorState = (props: { p: PageState }) => {
+    const kind = () => props.p.error?.kind;
+    const spec = (): { icon: IconName; tone: "warn" | "error" | "neutral"; title: string } => {
+      switch (kind()) {
+        case DeliveryErrorKind.ErrKindCaptcha:
+          return { icon: "shield", tone: "warn", title: "olx.ro a cerut un CAPTCHA" };
+        case DeliveryErrorKind.ErrKindAntiBot:
+          return { icon: "shield", tone: "warn", title: "Protecție anti-bot activă" };
+        case DeliveryErrorKind.ErrKindRateLimit:
+          return { icon: "clock", tone: "warn", title: "Prea multe cereri" };
+        case DeliveryErrorKind.ErrKindNotFound:
+          return { icon: "search", tone: "neutral", title: "Anunțul nu mai este disponibil" };
+        case DeliveryErrorKind.ErrKindLoginRequired:
+          return { icon: "lock", tone: "neutral", title: "Ai nevoie de un cont conectat" };
+        default:
+          return { icon: "alert", tone: "error", title: "Cererea către olx.ro a eșuat" };
+      }
+    };
+    const refused = () =>
+      kind() === DeliveryErrorKind.ErrKindCaptcha ||
+      kind() === DeliveryErrorKind.ErrKindAntiBot ||
+      kind() === DeliveryErrorKind.ErrKindRateLimit;
+    return (
+      <StateView icon={spec().icon} tone={spec().tone} title={spec().title} body={props.p.status}>
+        <Show when={kind() === DeliveryErrorKind.ErrKindLoginRequired}>
+          <button type="button" class="btn btn-primary" onClick={openAccountTab}>
+            <Icon name="user" /> Deschide Cont
+          </button>
+        </Show>
+        <Show when={kind() === DeliveryErrorKind.ErrKindNotFound && props.p.backEnabled}>
+          <button type="button" class="btn" onClick={goBack}>
+            <Icon name="back" /> Înapoi
+          </button>
+        </Show>
+        <Show when={kind() !== DeliveryErrorKind.ErrKindNotFound && kind() !== DeliveryErrorKind.ErrKindLoginRequired}>
+          <button type="button" class="btn" classList={{ "btn-primary": !refused() }} onClick={retryPage}>
+            <Icon name="refresh" /> Reîncearcă
+          </button>
+        </Show>
+      </StateView>
+    );
+  };
+
+  const Pager = (props: { p: PageState }) => (
+    <Show when={(props.p.results ?? []).length > 0 || props.p.pageCurrent > 1}>
+      <div class="pager-dock">
+      <nav class="pager glass glass-quiet" aria-label="Paginare">
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Pagina anterioară"
+          title="Pagina anterioară"
+          onClick={() => gotoPage(props.p.pageCurrent - 1)}
+          disabled={props.p.pageCurrent <= 1}
+        >
+          <Icon name="chevronLeft" />
+        </button>
+        <span class="pager-label" aria-live="polite">
+          Pagina <b>{props.p.pageCurrent}</b> din {props.p.pageTotal || "?"}
+        </span>
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Pagina următoare"
+          title="Pagina următoare"
+          onClick={() => gotoPage(props.p.pageCurrent + 1)}
+          disabled={!props.p.pageHasNext}
+        >
+          <Icon name="chevronRight" />
+        </button>
+      </nav>
+      </div>
+    </Show>
+  );
+
+  const DetailView = (props: { d: ListingDetail }) => {
+    const d = () => props.d;
+    const images = () => d().Images ?? [];
+    const params = () => d().Parameters ?? [];
+    const noImage = (
+      <>
+        <Icon name="image" size={24} />
+        <span>Fără imagine</span>
+      </>
+    );
+    return (
+      <div class="detail">
+        <div class="detail-gallery">
+          <Show
+            when={images().length > 0}
+            fallback={
+              <div class="gallery-main gallery-placeholder">
+                <SafeImg src={d().ImageURL} fallback={noImage} />
+              </div>
+            }
+          >
+            <div class="gallery-main">
+              <SafeImg src={images()[galleryIdx()] ?? images()[0]} fallback={noImage} />
+            </div>
+            <Show when={images().length > 1}>
+              <div class="gallery-strip">
+                <For each={images()}>
+                  {(u, i) => (
+                    <button
+                      type="button"
+                      class="gallery-thumb"
+                      aria-label={`Fotografia ${i() + 1} din ${images().length}`}
+                      aria-current={galleryIdx() === i()}
+                      onClick={() => setGalleryIdx(i())}
+                    >
+                      <SafeImg src={u} lazy fallback={<Icon name="image" />} />
+                    </button>
+                  )}
+                </For>
+              </div>
+            </Show>
+          </Show>
+        </div>
+
+        <aside class="detail-panel glass" aria-label="Detalii anunț">
+          <div class="detail-panel-body">
+            <h1 class="detail-title">{d().Title}</h1>
+            <div class="detail-price-row">
+              <div class="detail-price">{d().PriceDisplay}</div>
+              <Show when={d().PriceNegotiable}>
+                <div class="price-neg">Prețul e negociabil</div>
+              </Show>
+              <div class="detail-meta">
+                {d().Location}
+                <Show when={d().PublishedAt}>{" · " + d().PublishedAt}</Show>
+              </div>
+            </div>
+            <Show when={detailFavKnown()}>
+              <div class="detail-fav">
+                <button
+                  type="button"
+                  class="btn fav-btn"
+                  aria-pressed={detailFav() === true}
+                  onClick={() => void toggleDetailFavorite()}
+                >
+                  <Icon name="heart" filled={detailFav() === true} />
+                  {detailFav() ? "Elimină din favorite" : "Adaugă la favorite"}
+                  <Shine n={favSweep()} />
+                </button>
+              </div>
+            </Show>
+            <Show when={params().length > 0}>
+              <div class="detail-sec">
+                <div class="detail-params">
+                  <For each={params()}>
+                    {(param) => (
+                      <div class="param-row">
+                        <span class="param-key">{param.Key || "—"}</span>
+                        <span class="param-val">{param.Value}</span>
+                      </div>
+                    )}
+                  </For>
+                </div>
+              </div>
+            </Show>
+            <Show when={d().SellerName}>
+              <div class="detail-sec">
+                <div class="detail-seller">
+                  <div class="seller-avatar" aria-hidden="true">
+                    {d().SellerName.trim().charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <div class="seller-name">{d().SellerName}</div>
+                    <Show when={d().SellerSince}>
+                      <div class="seller-since">{d().SellerSince}</div>
+                    </Show>
+                  </div>
+                </div>
+              </div>
+            </Show>
+          </div>
+        </aside>
+
+        <Show when={d().Description}>
+          <section class="detail-about">
+            <h2>Descriere</h2>
+            <p class="detail-desc">{d().Description}</p>
+          </section>
+        </Show>
+      </div>
+    );
+  };
+
   return (
     <>
       <LiquidFilter />
@@ -692,318 +994,475 @@ export default function App() {
             aria-labelledby={`tab-${activeTabId()}`}
             tabindex={-1}
           >
+            <div class="ambient" aria-hidden="true" />
+            {/* Favorites */}
             <Show when={activeTab()?.kind === "favorites"}>
-            <div class="page">
-              <h2>Favorite</h2>
-              <Show when={favLoading()}>
-                <div class="placeholder">Se încarcă…</div>
-              </Show>
-              <Show when={favStatus()}>
-                <div class="status" data-kind="error">{favStatus()}</div>
-              </Show>
-              <Show when={favPage()}>
-                {(pg) => (
-                  <div class="results">
-                    <For each={pg().listings ?? []}>
-                      {(l) => (
-                        <div class="result-row">
-                          <div class="result-thumb">
-                            <Show when={l.ImageURL} fallback={<div class="result-thumb-placeholder" />}>
-                              <img src={l.ImageURL} alt="" loading="lazy" />
-                            </Show>
-                          </div>
-                          <div class="result-body">
-                            <div class="result-title">{l.Title}</div>
-                            <div class="result-meta">{l.Location}</div>
-                          </div>
-                          <div class="result-price">
-                            <div class="price">{l.PriceDisplay}</div>
-                          </div>
-                          <button onClick={() => {
-                            // optimistic removal
-                            const snapshot = favPage();
-                            setFavPage((p: any) => p ? { ...p, listings: (p.listings ?? []).filter((x: any) => String(x.NumericID) !== String(l.NumericID)) } : p);
-                            void (async () => {
-                              const d = await TabService.ToggleFavorite(String(l.NumericID), false);
-                              if (d.err) {
-                                setFavPage(snapshot);
-                                setFavStatus(d.err.msg ?? "Eroare");
-                              }
-                            })();
-                          }}>♥</button>
+              <div class="page">
+                <div class="page-header">
+                  <h1 class="page-title">
+                    Favorite
+                    <Show when={favPage()}>
+                      <span class="page-count">{(favPage()?.listings ?? []).length}</span>
+                    </Show>
+                  </h1>
+                  <Show when={favLoading() && favPage()}>
+                    <span class="spinner" role="status" aria-label="Se încarcă…" />
+                  </Show>
+                </div>
+                <div class="scroll-container">
+                  <Show when={favLoading() && !favPage() && !favStatus()}>
+                    <Skeleton />
+                  </Show>
+                  <Show when={favStatus() && !favPage()}>
+                    <StateView icon="alert" tone="error" title="Nu s-au putut încărca favoritele" body={favStatus()}>
+                      <button type="button" class="btn btn-primary" onClick={() => void loadFavorites()}>
+                        <Icon name="refresh" /> Reîncearcă
+                      </button>
+                      <button type="button" class="btn" onClick={openAccountTab}>
+                        <Icon name="user" /> Deschide Cont
+                      </button>
+                    </StateView>
+                  </Show>
+                  <Show when={favStatus() && favPage()}>
+                    <div class="notice" data-kind="error" role="alert">
+                      <Icon name="alert" />
+                      <span>{favStatus()}</span>
+                    </div>
+                  </Show>
+                  <Show when={favPage()}>
+                    {(pg) => (
+                      <Show
+                        when={(pg().listings ?? []).length > 0}
+                        fallback={
+                          <Show when={!favStatus()}>
+                            <StateView
+                              icon="heart"
+                              title="Nicio favorită încă"
+                              body="Anunțurile salvate pe contul tău OLX apar aici."
+                            />
+                          </Show>
+                        }
+                      >
+                        <div class="results">
+                          <For each={pg().listings ?? []}>
+                            {(l) => (
+                              <ResultRow
+                                listing={l}
+                                action={() => (
+                                  <button
+                                    type="button"
+                                    class="icon-btn fav-remove"
+                                    aria-label="Elimină din favorite"
+                                    title="Elimină din favorite"
+                                    onClick={() => removeFavorite(l)}
+                                  >
+                                    <Icon name="heart" filled />
+                                  </button>
+                                )}
+                              />
+                            )}
+                          </For>
                         </div>
-                      )}
-                    </For>
+                      </Show>
+                    )}
+                  </Show>
+                </div>
+              </div>
+            </Show>
+
+            {/* Account */}
+            <Show when={activeTab()?.kind === "account"}>
+              <div class="page">
+                <div class="page-header">
+                  <h1 class="page-title">Cont</h1>
+                </div>
+                <div class="scroll-container">
+                  <div class="account">
+                    <section class="acct-panel acct-connect glass glass-quiet" aria-labelledby="acct-connect">
+                      <h2 id="acct-connect">Conectare</h2>
+                      <div class="acct-actions">
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-lg"
+                          aria-busy={acctBusy() === "signin"}
+                          disabled={acctBusy() === "signin"}
+                          onClick={() => void doSignIn()}
+                        >
+                          <Show when={acctBusy() === "signin"} fallback={<Icon name="globe" />}>
+                            <span class="spinner" />
+                          </Show>
+                          Conectează-te (browser)
+                        </button>
+                      </div>
+                      <form
+                        class="field-grid"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void doLogin();
+                        }}
+                      >
+                        <label class="field">
+                          Utilizator
+                          <input
+                            class="input"
+                            type="text"
+                            autocomplete="username"
+                            value={acctUser()}
+                            onInput={(e) => setAcctUser((e.currentTarget as HTMLInputElement).value)}
+                          />
+                        </label>
+                        <label class="field">
+                          Parolă
+                          <input
+                            class="input"
+                            type="password"
+                            autocomplete="current-password"
+                            value={acctPass()}
+                            onInput={(e) => setAcctPass((e.currentTarget as HTMLInputElement).value)}
+                          />
+                        </label>
+                        <div class="acct-actions">
+                          <button
+                            type="submit"
+                            class="btn"
+                            aria-busy={acctBusy() === "login"}
+                            disabled={acctBusy() === "login"}
+                          >
+                            <Show when={acctBusy() === "login"}>
+                              <span class="spinner" />
+                            </Show>
+                            Autentificare
+                          </button>
+                        </div>
+                      </form>
+                      <Show when={acctStatus()}>
+                        <div class="notice" data-kind={acctState() === 2 ? "error" : "neutral"} role="status">
+                          <Icon name={acctState() === 2 ? "alert" : "info"} />
+                          <span>{acctStatus()}</span>
+                        </div>
+                      </Show>
+                    </section>
+
+                    <section class="acct-panel acct-session glass glass-quiet" aria-labelledby="acct-session">
+                      <h2 id="acct-session">Sesiune</h2>
+                      <div class="flags">
+                        <span class="flag" data-on={importedFlag()}>
+                          <Show when={importedFlag()} fallback={<span class="flag-off" />}>
+                            <Icon name="check" />
+                          </Show>
+                          Importat: {importedFlag() ? "da" : "nu"}
+                        </span>
+                        <span class="flag" data-on={savedFlag()}>
+                          <Show when={savedFlag()} fallback={<span class="flag-off" />}>
+                            <Icon name="check" />
+                          </Show>
+                          Salvat: {savedFlag() ? "da" : "nu"}
+                        </span>
+                      </div>
+                      <div class="acct-actions">
+                        <button
+                          type="button"
+                          class="btn btn-danger"
+                          aria-busy={acctBusy() === "logout"}
+                          disabled={acctBusy() === "logout"}
+                          onClick={() => void doLogout()}
+                        >
+                          <Show when={acctBusy() === "logout"} fallback={<Icon name="logout" />}>
+                            <span class="spinner" />
+                          </Show>
+                          Deconectare
+                        </button>
+                      </div>
+                    </section>
+
+                    <section class="acct-panel acct-import glass glass-quiet" aria-labelledby="acct-import">
+                      <h2 id="acct-import">Import</h2>
+                      <textarea
+                        class="input"
+                        aria-labelledby="acct-import"
+                        spellcheck={false}
+                        value={importRaw()}
+                        onInput={(e) => setImportRaw((e.currentTarget as HTMLTextAreaElement).value)}
+                        rows={4}
+                      />
+                      <div class="acct-actions">
+                        <button
+                          type="button"
+                          class="btn"
+                          aria-busy={acctBusy() === "import"}
+                          disabled={acctBusy() === "import"}
+                          onClick={() => void doImport()}
+                        >
+                          <Show when={acctBusy() === "import"}>
+                            <span class="spinner" />
+                          </Show>
+                          Importă sesiune
+                        </button>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            </Show>
+
+            {/* Search and listing */}
+            <Show when={activeTab()?.kind === "search" || activeTab()?.kind === "listing"}>
+              <Show when={activePage()} fallback={<div class="placeholder">Se încarcă…</div>}>
+                {(p) => (
+                  <div class="page">
+                    <div class="page-head">
+                      <div class="cmdbar glass glass-quiet" role="search">
+                        <div class="cmdbar-nav">
+                          <button
+                            type="button"
+                            class="icon-btn"
+                            aria-label="Înapoi"
+                            title="Înapoi (Alt+←)"
+                            onClick={goBack}
+                            disabled={!p().backEnabled}
+                          >
+                            <Icon name="back" />
+                          </button>
+                          <button
+                            type="button"
+                            class="icon-btn"
+                            aria-label="Înainte"
+                            title="Înainte (Alt+→)"
+                            onClick={goForward}
+                            disabled={!p().forwardEnabled}
+                          >
+                            <Icon name="forward" />
+                          </button>
+                        </div>
+                        <label class="search-field">
+                          <Icon name="search" />
+                          <input
+                            ref={(el) => (queryRef = el)}
+                            type="text"
+                            aria-label="Căutare"
+                            placeholder="Ce cauți?"
+                            value={p().queryText}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") doSearch((e.currentTarget as HTMLInputElement).value);
+                            }}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-lg"
+                          onClick={() => doSearch(queryRef?.value ?? p().queryText)}
+                        >
+                          Caută
+                        </button>
+                      </div>
+
+                      <div class="chips" role="group" aria-label="Filtre">
+                        <label class="chip glass glass-quiet">
+                          <span class="chip-label">Preț de la</span>
+                          <input
+                            type="text"
+                            inputmode="numeric"
+                            value={priceFrom()}
+                            onInput={(e) => setPriceFrom((e.currentTarget as HTMLInputElement).value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") applyFilter();
+                            }}
+                          />
+                        </label>
+                        <label class="chip glass glass-quiet">
+                          <span class="chip-label">până la</span>
+                          <input
+                            type="text"
+                            inputmode="numeric"
+                            value={priceTo()}
+                            onInput={(e) => setPriceTo((e.currentTarget as HTMLInputElement).value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") applyFilter();
+                            }}
+                          />
+                        </label>
+                        <Show when={(p().filters?.Categories?.length ?? 0) > 0}>
+                          <label class="chip chip-select glass glass-quiet">
+                            <select
+                              aria-label="Categorie"
+                              value={p().categoryId ?? ""}
+                              onChange={(e) => onCategoryChange((e.currentTarget as HTMLSelectElement).value)}
+                            >
+                              <option value="">Toate</option>
+                              <For each={p().filters!.Categories}>
+                                {(c) => (
+                                  <option value={categoryChain(p().filters!.Categories ?? [], c)}>{c.Name}</option>
+                                )}
+                              </For>
+                            </select>
+                            <Icon name="chevronDown" />
+                          </label>
+                        </Show>
+                        <button type="button" class="chip chip-btn glass glass-quiet" onClick={applyFilter}>
+                          Aplică
+                        </button>
+                      </div>
+                      <Show when={p().filterNote}>
+                        <div class="filter-note">
+                          <Icon name="info" />
+                          <span>{p().filterNote}</span>
+                        </div>
+                      </Show>
+
+                      <Show when={(p().status && !stateOf(p())) || p().meta}>
+                        <div class="summary" data-kind={p().statusKind}>
+                          <span class="summary-text">
+                            <Show when={p().statusKind === "loading" || p().refreshing}>
+                              <span class="spinner" />
+                            </Show>
+                            <Show when={p().statusKind === "error" && !stateOf(p())}>
+                              <Icon name="alert" />
+                            </Show>
+                            <Show when={p().statusKind === "cache"}>
+                              <Icon name="clock" />
+                            </Show>
+                            <Show when={p().status && !stateOf(p())}>
+                              <span role={p().statusKind === "error" ? "alert" : "status"}>{p().status}</span>
+                            </Show>
+                          </span>
+                          <Show when={p().meta}>
+                            <span class="summary-meta">{p().meta}</span>
+                          </Show>
+                        </div>
+                      </Show>
+                    </div>
+
+                    <div class="scroll-container" ref={attachScroll} onScroll={handleScroll}>
+                      <Show when={p().loading}>
+                        <Skeleton />
+                      </Show>
+
+                      <Show when={p().mode === "results" && !p().loading}>
+                        <Show when={stateOf(p()) === "error"}>
+                          <ErrorState p={p()} />
+                        </Show>
+                        <Show when={stateOf(p()) === "first"}>
+                          <StateView
+                            icon="search"
+                            title="Caută pe olx.ro"
+                            body={p().status || "Scrie ce cauți sau alege o categorie."}
+                          />
+                        </Show>
+                        <Show when={stateOf(p()) === "empty"}>
+                          <StateView
+                            icon="inbox"
+                            title="Fără rezultate"
+                            body={p().status || "Niciun rezultat pentru această căutare."}
+                          >
+                            <Show when={p().priceFrom || p().priceTo}>
+                              <button type="button" class="btn" onClick={clearPriceFilter}>
+                                Șterge filtrul de preț
+                              </button>
+                            </Show>
+                          </StateView>
+                        </Show>
+                        <Show when={(p().results ?? []).length > 0}>
+                          <div class="results">
+                            <For each={p().results ?? []}>
+                              {(l) => (
+                                <ResultRow
+                                  listing={l}
+                                  rowProps={{
+                                    tabindex: 0,
+                                    role: "link",
+                                    onClick: (e) => {
+                                      if (e.ctrlKey) openListingNewTab(l, true);
+                                      else openListing(l);
+                                    },
+                                    onKeyDown: (e) => {
+                                      if (e.target !== e.currentTarget) return;
+                                      if (e.key === "Enter") {
+                                        e.preventDefault();
+                                        if (e.ctrlKey) openListingNewTab(l, true);
+                                        else openListing(l);
+                                      }
+                                    },
+                                    onMouseDown: (e) => {
+                                      if (e.button === 1) e.preventDefault();
+                                    },
+                                    onAuxClick: (e) => {
+                                      if (e.button === 1) {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        openListingNewTab(l, false);
+                                      }
+                                    },
+                                    onContextMenu: (e) => showCardMenu(e, l),
+                                  }}
+                                />
+                              )}
+                            </For>
+                          </div>
+                        </Show>
+                        <Pager p={p()} />
+                      </Show>
+
+                      <Show when={p().mode === "detail" && p().detail}>
+                        {(d) => (
+                          <Show when={!p().loading} fallback={<Skeleton />}>
+                            <DetailView d={d() as ListingDetail} />
+                          </Show>
+                        )}
+                      </Show>
+                    </div>
                   </div>
                 )}
               </Show>
-            </div>
-          </Show>
-          <Show when={activeTab()?.kind === "account"}>
-            <div class="page">
-              <h2>Cont</h2>
-              <div class="filters">
-                <label>Utilizator<input type="text" value={acctUser()} onInput={(e) => setAcctUser((e.currentTarget as HTMLInputElement).value)} /></label>
-                <label>Parolă<input type="password" value={acctPass()} onInput={(e) => setAcctPass((e.currentTarget as HTMLInputElement).value)} /></label>
-              </div>
-              <div class="page-toolbar">
-                <button onClick={() => void doLogin()}>Autentificare</button>
-                <button onClick={() => void doSignIn()}>Conectează-te (browser)</button>
-                <button onClick={() => void doLogout()}>Deconectare</button>
-              </div>
-              <Show when={acctStatus()}>
-                <div class="status" data-kind={acctState() === 2 ? "error" : "neutral"}>{acctStatus()}</div>
-              </Show>
-              <div class="meta">Importat: {importedFlag() ? "da" : "nu"} · Salvat: {savedFlag() ? "da" : "nu"}</div>
-              <textarea value={importRaw()} onInput={(e) => setImportRaw((e.currentTarget as HTMLTextAreaElement).value)} rows={6} style={{ width: "100%" }} />
-              <button onClick={() => void doImport()}>Importă sesiune</button>
-            </div>
-          </Show>
-          <Show when={activeTab()?.kind === "search" || activeTab()?.kind === "listing"}>
-            <Show when={activePage()} fallback={<div class="placeholder">Se încarcă…</div>}>
-              {(p) => (
-                <div class="page">
-                  <div class="page-toolbar">
-                    <button onClick={goBack} disabled={!p().backEnabled}>←</button>
-                    <button onClick={goForward} disabled={!p().forwardEnabled}>→</button>
-                    <input
-                      type="text"
-                      value={p().queryText}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") doSearch((e.currentTarget as HTMLInputElement).value);
-                      }}
-                    />
-                    <button onClick={() => doSearch(p().queryText)}>Caută</button>
-                  </div>
-
-                  {/* Filters */}
-                  <div class="filters">
-                    <label>
-                      Preț de la
-                      <input
-                        type="text"
-                        value={priceFrom()}
-                        onInput={(e) => setPriceFrom((e.currentTarget as HTMLInputElement).value)}
-                      />
-                    </label>
-                    <label>
-                      până la
-                      <input
-                        type="text"
-                        value={priceTo()}
-                        onInput={(e) => setPriceTo((e.currentTarget as HTMLInputElement).value)}
-                      />
-                    </label>
-                    <button onClick={applyFilter}>Aplică</button>
-                    <Show when={(p().filters?.Categories?.length ?? 0) > 0}>
-                      <select
-                        value={p().categoryId ?? ""}
-                        onChange={(e) => onCategoryChange((e.currentTarget as HTMLSelectElement).value)}
-                      >
-                        <option value="">Toate</option>
-                        <For each={p().filters!.Categories}>
-                          {(c) => (
-                            <option value={categoryChain(p().filters!.Categories ?? [], c)}>
-                              {c.Name}
-                            </option>
-                          )}
-                        </For>
-                      </select>
-                    </Show>
-                  </div>
-                  <Show when={p().filterNote}>
-                    <div class="filter-note">{p().filterNote}</div>
-                  </Show>
-
-                  <div class="status" data-kind={p().statusKind}>{p().status}</div>
-                  <Show when={p().meta}>
-                    <div class="meta">{p().meta}</div>
-                  </Show>
-                  <div
-                    class="scroll-container"
-                    ref={(el) => (scrollRef = el)}
-                    onScroll={handleScroll}
-                  >
-                    <Show when={p().loading}>
-                      <Skeleton />
-                    </Show>
-                    <Show when={p().mode === "results" && !p().loading}>
-                      <div class="results">
-                        <For each={p().results ?? []}>
-                          {(l) => (
-                            <div
-                              class="result-row"
-                              onClick={(e) => {
-                                if (e.ctrlKey) openListingNewTab(l, true);
-                                else openListing(l);
-                              }}
-                              onMouseDown={(e) => {
-                                if (e.button === 1) e.preventDefault();
-                              }}
-                              onAuxClick={(e) => {
-                                if (e.button === 1) {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  openListingNewTab(l, false);
-                                }
-                              }}
-                              onContextMenu={(e) => showCardMenu(e, l)}
-                            >
-                              <div class="result-thumb">
-                                <Show when={l.ImageURL} fallback={<div class="result-thumb-placeholder" />}>
-                                  <img src={l.ImageURL} alt="" loading="lazy" />
-                                </Show>
-                              </div>
-                              <div class="result-body">
-                                <div class="result-title">
-                                  {l.Title}
-                                  <Show when={l.Promoted}>
-                                    <span class="badge">Promovat</span>
-                                  </Show>
-                                </div>
-                                <div class="result-meta">
-                                  <span>{l.Location}</span>
-                                  <Show when={l.PublishedAt}>
-                                    <span> · {l.PublishedAt}</span>
-                                  </Show>
-                                </div>
-                              </div>
-                              <div class="result-price">
-                                <div class="price">{l.PriceDisplay}</div>
-                                <Show when={l.PriceNegotiable}>
-                                  <div class="price-neg">Negociabil</div>
-                                </Show>
-                              </div>
-                            </div>
-                          )}
-                        </For>
-                      </div>
-                      <div class="pager">
-                        <button onClick={() => gotoPage(p().pageCurrent - 1)} disabled={p().pageCurrent <= 1}>Prev</button>
-                        <span>Pagina {p().pageCurrent} din {p().pageTotal || "?"}</span>
-                        <button onClick={() => gotoPage(p().pageCurrent + 1)} disabled={!p().pageHasNext}>Next</button>
-                      </div>
-                    </Show>
-                    <Show when={p().mode === "detail" && p().detail}>
-                      {(d) => (
-                        <Show when={!p().loading} fallback={<Skeleton />}>
-                          <div class="detail">
-                            <div class="detail-photos">
-                              <Show
-                                when={(d() as ListingDetail).Images && (d() as ListingDetail).Images!.length > 0}
-                                fallback={
-                                  <div class="gallery-main gallery-placeholder">
-                                    <Show when={(d() as ListingDetail).ImageURL} fallback={<span>Fără imagine</span>}>
-                                      <img src={(d() as ListingDetail).ImageURL} alt="" />
-                                    </Show>
-                                  </div>
-                                }
-                              >
-                                <div class="gallery-main">
-                                  <img src={(d() as ListingDetail).Images![0]} alt="" />
-                                </div>
-                                <div class="gallery-strip">
-                                  <For each={(d() as ListingDetail).Images ?? []}>
-                                    {(u) => (
-                                      <div class="gallery-thumb">
-                                        <img src={u} alt="" loading="lazy" />
-                                      </div>
-                                    )}
-                                  </For>
-                                </div>
-                              </Show>
-                            </div>
-                            <div class="detail-panel">
-                              <h1 class="detail-title">{(d() as ListingDetail).Title}</h1>
-                              <div class="detail-price">{(d() as ListingDetail).PriceDisplay}</div>
-                              <Show when={(d() as ListingDetail).PriceNegotiable}>
-                                <div class="price-neg">Prețul e negociabil</div>
-                              </Show>
-                              <div class="detail-meta">
-                                {(d() as ListingDetail).Location}
-                                <Show when={(d() as ListingDetail).PublishedAt}>
-                                  {" · " + (d() as ListingDetail).PublishedAt}
-                                </Show>
-                              </div>
-                              <Show when={detailFavKnown()}>
-                                <button class="btn" onClick={() => void toggleDetailFavorite()}>
-                                  {detailFav() ? "♥ Elimină din favorite" : "♡ Adaugă la favorite"}
-                                </button>
-                              </Show>
-                              <Show when={(d() as ListingDetail).Parameters && (d() as ListingDetail).Parameters!.length > 0}>
-                                <div class="detail-params">
-                                  <For each={(d() as ListingDetail).Parameters ?? []}>
-                                    {(param) => (
-                                      <div class="param-row">
-                                        <span class="param-key">{param.Key || "—"}</span>
-                                        <span class="param-val">{param.Value}</span>
-                                      </div>
-                                    )}
-                                  </For>
-                                </div>
-                              </Show>
-                              <Show when={(d() as ListingDetail).Description}>
-                                <p class="detail-desc">{(d() as ListingDetail).Description}</p>
-                              </Show>
-                              <Show when={(d() as ListingDetail).SellerName}>
-                                <div class="detail-seller">
-                                  <div class="seller-name">{(d() as ListingDetail).SellerName}</div>
-                                  <Show when={(d() as ListingDetail).SellerSince}>
-                                    <div class="seller-since">{(d() as ListingDetail).SellerSince}</div>
-                                  </Show>
-                                </div>
-                              </Show>
-                            </div>
-                          </div>
-                        </Show>
-                      )}
-                    </Show>
-                  </div>
-                </div>
-              )}
             </Show>
-          </Show>
-        </div>
+          </div>
         </div>
       </div>
 
       {/* card context menu */}
       <Show when={cardMenu()}>
         {(m) => (
-          <div
-            class="ctx-menu liquid-context-menu"
-            role="menu"
-            style={{ top: `${m().y}px`, left: `${m().x}px` }}
-          >
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => { openListingNewTab(m().listing, false); closeMenus(); }}
-            >
-              Deschide în tab nou în fundal
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => { void toggleListingFavorite(m().listing); }}
-            >
-              Favorite
-            </button>
-            <button type="button" role="menuitem" onClick={() => { void copyLink(m().listing.URL); }}>
-              Copiază linkul
-            </button>
-          </div>
+          <ContextMenu
+            x={m().x}
+            y={m().y}
+            label="Acțiuni anunț"
+            items={[
+              {
+                label: "Deschide în tab nou în fundal",
+                icon: "newTab",
+                onSelect: () => {
+                  openListingNewTab(m().listing, false);
+                  closeMenus();
+                },
+              },
+              { label: "Favorite", icon: "heart", onSelect: () => void toggleListingFavorite(m().listing) },
+              { label: "Copiază linkul", icon: "link", onSelect: () => void copyLink(m().listing.URL) },
+            ]}
+          />
         )}
       </Show>
 
       {/* tab context menu */}
       <Show when={tabMenu()}>
         {(m) => (
-          <div class="ctx-menu" style={{ top: `${m().y}px`, left: `${m().x}px` }}>
-            <button onClick={() => { void TabService.CloseOthers(m().tabId); closeMenus(); }}>Închide celelalte file</button>
-          </div>
+          <ContextMenu
+            x={m().x}
+            y={m().y}
+            label="Acțiuni filă"
+            items={[
+              {
+                label: "Închide celelalte file",
+                icon: "close",
+                onSelect: () => {
+                  void TabService.CloseOthers(m().tabId);
+                  closeMenus();
+                },
+              },
+            ]}
+          />
         )}
       </Show>
+
+      <Toasts />
     </>
   );
 }
