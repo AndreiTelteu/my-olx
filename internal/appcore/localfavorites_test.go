@@ -54,6 +54,31 @@ func TestLocalFavoritesRoundTrip(t *testing.T) {
 	}
 }
 
+// Documents saved by older builds carry OLX's negotiable suffix inside
+// PriceDisplay (the history cycle refreshed the summaries from
+// ParseDetail before the parser stopped keeping it); loading must heal
+// them, so the UI never renders the label twice.
+func TestLocalFavoritesLoadHealsNegotiableSuffix(t *testing.T) {
+	dir := t.TempDir()
+	doc := []byte(`{"version":1,"saved_at":"2026-11-28T10:00:00Z","entries":[
+		{"added_at":"2026-11-28T10:00:00Z","listing":{"ID":"IDa1b2c","NumericID":42,
+			"Title":"SSD test","URL":"https://www.olx.ro/d/oferta/ssd-IDa1b2c.html",
+			"Price":7500,"Currency":"RON","PriceDisplay":"7 500 lei Prețul e negociabil",
+			"PriceNegotiable":true}}]}`)
+	if err := os.WriteFile(filepath.Join(dir, favoritesFileName), doc, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := NewLocalFavorites(dir)
+	got := s.List()
+	if len(got) != 1 {
+		t.Fatalf("list = %d entries, want 1", len(got))
+	}
+	l := got[0].Listing
+	if l.PriceDisplay != "7 500 lei" || !l.PriceNegotiable {
+		t.Fatalf("PriceDisplay=%q PriceNegotiable=%v, want \"7 500 lei\" + true", l.PriceDisplay, l.PriceNegotiable)
+	}
+}
+
 func TestLocalFavoritesAddRefreshesAndValidates(t *testing.T) {
 	dir := t.TempDir()
 	s := NewLocalFavorites(dir)

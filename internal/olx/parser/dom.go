@@ -109,8 +109,22 @@ func textOf(n *html.Node) string {
 	return strings.Join(strings.Fields(b.String()), " ")
 }
 
+// StripNegotiableSuffix removes OLX's "Prețul e negociabil" label from
+// a price text. The UI renders the negotiable flag itself from
+// PriceNegotiable ("Negociabil" / "Prețul e negociabil" under the
+// price), so leaving the suffix inside PriceDisplay would show it
+// twice. Exported because the persisted local-favorite summaries also
+// carry it from older builds and must be healed when loaded.
+func StripNegotiableSuffix(s string) string {
+	if i := strings.Index(s, "Prețul e negociabil"); i >= 0 {
+		s = s[:i]
+	}
+	return strings.TrimSpace(s)
+}
+
 // firstLine returns the first non-empty line of a text block, used for
-// the price display where the DOM also embeds styles inside the <p>.
+// the price display (list cards and detail pages) where the DOM also
+// embeds styles inside the <p>.
 func firstLine(s string) string {
 	s = strings.TrimSpace(s)
 	if i := strings.IndexAny(s, "\r\n"); i >= 0 {
@@ -118,10 +132,7 @@ func firstLine(s string) string {
 	}
 	// the price element may contain a nested span for the negotiable
 	// suffix; keep the plain value part before that suffix
-	if i := strings.Index(s, "Prețul e negociabil"); i >= 0 {
-		return strings.TrimSpace(s[:i])
-	}
-	return s
+	return StripNegotiableSuffix(s)
 }
 
 // numericIDOf reads the numeric ad id from the card element id.

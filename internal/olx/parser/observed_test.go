@@ -28,6 +28,26 @@ func TestParseObservedAds(t *testing.T) {
 	}
 }
 
+// The live API label may embed the negotiable suffix (the synthetic
+// fixture above carries the bare price); the parser must keep the
+// plain value and leave the flag to PriceNegotiable.
+func TestParseObservedAdsStripsNegotiableSuffixFromLabel(t *testing.T) {
+	body := []byte(`{"data":{"clientCompatibleObservedAds":{"data":[
+		{"id":100000003,"title":"Anunț sintetic doi","url":"https://olx.ro/d/oferta/anunt-sintetic-doi-IDbbbb2.html",
+			"last_refresh_time":"2026-11-28T10:15:00+02:00","location":{"city":{"name":"Iași"}},
+			"params":[{"key":"price","value":{"__typename":"PriceParam","value":7500,"negotiable":true,
+				"label":"7 500 lei Prețul e negociabil","currency":"RON"}}],
+			"promotion":{"top_ad":false}}],"metadata":{"total_elements":1}}}}`)
+	page, err := ParseObservedAds(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := page.Listings[0]
+	if l.PriceDisplay != "7 500 lei" || !l.PriceNegotiable {
+		t.Fatalf("PriceDisplay=%q PriceNegotiable=%v, want \"7 500 lei\" + true", l.PriceDisplay, l.PriceNegotiable)
+	}
+}
+
 func TestParseObservedAdsNeverInventsAnEmptyList(t *testing.T) {
 	_, err := ParseObservedAds([]byte(`{"errors":[{"message":"Unauthorized"}]}`))
 	if !errors.Is(err, ErrObservedUnauthorized) {

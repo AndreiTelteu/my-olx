@@ -27,9 +27,10 @@ type ListingSummary struct {
 	// "no numeric price given" (free, exchange-only or negotiable-only
 	// ads). Fractional display prices keep their value (e.g. 1336.91).
 	Price float64
-	// PriceDisplay is the exact price text OLX shows (e.g. "4 800 lei",
-	// "1 336,91 lei", "Prețul e negociabil"). It is authoritative when
-	// it disagrees with Price.
+	// PriceDisplay is the price text OLX shows without the "Prețul e
+	// negociabil" suffix (e.g. "4 800 lei", "1 336,91 lei"); the UI
+	// renders the negotiable label itself from PriceNegotiable. It is
+	// authoritative when it disagrees with Price.
 	PriceDisplay string
 	// Currency is an ISO 4217 code, e.g. "RON" or "EUR"; empty when no
 	// numeric price is shown.

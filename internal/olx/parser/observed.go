@@ -104,7 +104,10 @@ func ParseObservedAds(body []byte) (models.FavoritesPage, error) {
 		for _, p := range ad.Params {
 			if p.Value.Type == "PriceParam" {
 				l.Price, l.Currency = p.Value.Value, p.Value.Currency
-				l.PriceDisplay, l.PriceNegotiable = p.Value.Label, p.Value.Negotiable
+				// the API label may embed the negotiable suffix; the UI
+				// renders it from the flag below the price
+				l.PriceDisplay = StripNegotiableSuffix(p.Value.Label)
+				l.PriceNegotiable = p.Value.Negotiable
 			}
 		}
 		if len(ad.Photos) > 0 {

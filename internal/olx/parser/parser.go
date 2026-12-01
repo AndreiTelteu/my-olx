@@ -114,7 +114,7 @@ func ParseDetail(body []byte, pageURL string) (models.ListingDetail, error) {
 		price, cur := parsePriceText(txt)
 		d.Price = price
 		d.Currency = cur
-		d.PriceDisplay = strings.TrimSpace(txt)
+		d.PriceDisplay = firstLine(txt)
 		d.PriceNegotiable = containsNegotiable(txt)
 	}
 	if desc := findTestID(root, "ad_description"); desc != nil {

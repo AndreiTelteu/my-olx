@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"olxnative/internal/olx/models"
+	"olxnative/internal/olx/parser"
 )
 
 const (
@@ -165,6 +166,13 @@ func (s *LocalFavorites) load() ([]favoriteEntry, error) {
 		backup := s.backup()
 		slog.Warn("local favorites file from a newer version; backed up and reset", "version", doc.Version, "backup", backup)
 		return nil, nil
+	}
+	// Summaries saved by older builds may embed OLX's negotiable
+	// suffix in PriceDisplay (the history cycle refreshed them from
+	// ParseDetail before the parser stopped keeping it); heal them at
+	// load so the UI never shows the label twice.
+	for i := range doc.Entries {
+		doc.Entries[i].Listing.PriceDisplay = parser.StripNegotiableSuffix(doc.Entries[i].Listing.PriceDisplay)
 	}
 	return doc.Entries, nil
 }
