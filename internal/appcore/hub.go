@@ -9,6 +9,7 @@ package appcore
 
 import (
 	"sync"
+	"sync/atomic"
 
 	"olxnative/internal/olx/models"
 )
@@ -50,6 +51,13 @@ type Hub struct {
 	// trace records plain user actions for the crash report; may be
 	// nil (tests).
 	trace ActionTracer
+	// detailSink, when set, receives every delivered listing detail
+	// (the history service snapshots the favorited ones). Must be
+	// goroutine-safe and non-blocking; never calls back into the hub.
+	// Stored atomically: emitDetail runs while the hub lock is held
+	// (inside deliverListing), so it must never lock the hub again —
+	// a sync.Mutex is not reentrant.
+	detailSink atomic.Pointer[func(models.ListingDetail)]
 
 	mu    sync.Mutex
 	items []*pageItem
@@ -90,6 +98,26 @@ func (h *Hub) SetTrace(t ActionTracer) {
 	h.mu.Lock()
 	h.trace = t
 	h.mu.Unlock()
+}
+
+// SetDetailSink wires the listener for delivered listing details
+// (nil-safe). It never touches the hub lock on the emit path.
+func (h *Hub) SetDetailSink(fn func(models.ListingDetail)) {
+	if fn == nil {
+		h.detailSink.Store(nil)
+		return
+	}
+	h.detailSink.Store(&fn)
+}
+
+// emitDetail hands one delivered detail to the sink. Called with the
+// hub lock held (from deliverListing), so it must not lock anything
+// the sink path takes back — the sink itself must be non-blocking
+// (SnapshotDetail dispatches its own goroutine).
+func (h *Hub) emitDetail(d models.ListingDetail) {
+	if fn := h.detailSink.Load(); fn != nil {
+		(*fn)(d)
+	}
 }
 
 // publishOut is one publication cycle: the strip snapshot plus the
@@ -411,9 +439,20 @@ func (h *Hub) Refresh(tabID string) {
 }
 
 // StartSearch launches one search for the tab from the typed text
-// (the current category/filter context is preserved).
+// (the current category/filter context is preserved). A pasted OLX ad
+// link is not a search: it opens the ad's detail page in a new tab
+// (foreground), like the result-card "open in new tab" gesture.
 func (h *Hub) StartSearch(tabID string, text string) {
 	h.apply(func() {
+		if u := listingURLFromText(text); u != "" {
+			h.noteLocked("open pasted ad link in a new tab")
+			id := NewTabID()
+			item := &pageItem{id: id, page: h.newPage(id)}
+			h.insertLocked(item)
+			item.page.openListing(models.ListingSummary{URL: u, ID: listingIDFromURL(u)})
+			h.selectLocked(h.indexOfLocked(id))
+			return
+		}
 		if v := h.pageLocked(tabID); v != nil {
 			v.startSearch(text)
 		}

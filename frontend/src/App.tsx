@@ -5,6 +5,7 @@ import Icon, { type IconName } from "./components/icons";
 import Shine from "./components/Shine";
 import StateView from "./components/StateView";
 import ResultRow from "./components/ResultRow";
+import PriceChart from "./components/PriceChart";
 import SafeImg from "./components/SafeImg";
 import ContextMenu from "./components/ContextMenu";
 import Toasts, { toast } from "./components/Toasts";
@@ -14,7 +15,7 @@ import SidebarResizer, { SIDEBAR_DEFAULT, SIDEBAR_MIN, sidebarLimit } from "./co
 import * as TabService from "../bindings/olxnative/cmd/olx-native/tabservice";
 import { tabs, setTabs, activeTabId, setActiveTabId, pages, setPages, upsertPage } from "./state";
 import { DeliveryErrorKind } from "../bindings/olxnative/internal/appcore/models";
-import type { TabSnapshot, PageState } from "../bindings/olxnative/internal/appcore/models";
+import type { TabSnapshot, PageState, FavoriteRow, PricePoint } from "../bindings/olxnative/internal/appcore/models";
 import type { ListingSummary } from "../bindings/olxnative/internal/olx/models/models";
 import type { ListingDetail } from "../bindings/olxnative/internal/olx/models/models";
 import type { CategoryInfo } from "../bindings/olxnative/internal/olx/models/models";
@@ -305,15 +306,10 @@ export default function App() {
 
   const toggleListingFavorite = async (l: ListingSummary) => {
     closeMenus();
-    const id = String(l.NumericID ?? l.ID);
     try {
-      const [favorited, known] = await TabService.FavoriteState(id);
-      if (!known) {
-        setAcctStatus("Nu se poate verifica starea favoritelor.");
-        toast("Nu se poate verifica starea favoritelor.", "error");
-        return;
-      }
-      const res = await TabService.ToggleFavorite(id, !favorited);
+      const id = String(l.NumericID ?? l.ID);
+      const [favorited] = await TabService.FavoriteState(id);
+      const res = await TabService.ToggleFavorite(l, !favorited);
       if (res.err) {
         setAcctStatus(res.err.msg ?? "Eroare");
         toast(res.err.msg ?? "Eroare", "error");
@@ -405,8 +401,10 @@ export default function App() {
     setAcctBusy("");
   };
 
-  // favorites
-  const [favPage, setFavPage] = createSignal<any>(null);
+  // favorites: the merged list (account rows + app-local rows), each
+  // carrying its honest source. Local favorites exist with or without
+  // a signed-in account; the account failure is a notice, never fatal.
+  const [favRows, setFavRows] = createSignal<FavoriteRow[] | null>(null);
   const [favLoading, setFavLoading] = createSignal(false);
   const [favStatus, setFavStatus] = createSignal("");
 
@@ -415,11 +413,9 @@ export default function App() {
     setFavStatus("");
     try {
       const d = await TabService.FetchFavorites();
-      if (d.err) {
-        setFavStatus(d.err.msg ?? "Eroare");
-        setFavPage(null);
-      } else {
-        setFavPage(d.result);
+      setFavRows(d.rows ?? []);
+      if (d.accountErr) {
+        setFavStatus(d.accountErr.msg ?? "Eroare");
       }
     } catch (e) {
       setFavStatus(String(e));
@@ -428,16 +424,14 @@ export default function App() {
     }
   };
 
-  const removeFavorite = (l: ListingSummary) => {
-    // optimistic removal, restored if the account refuses
-    const snapshot = favPage();
-    setFavPage((p: any) =>
-      p ? { ...p, listings: (p.listings ?? []).filter((x: any) => String(x.NumericID) !== String(l.NumericID)) } : p,
-    );
+  const removeFavorite = (row: FavoriteRow) => {
+    // optimistic removal, restored if the store refuses
+    const snapshot = favRows();
+    setFavRows((p) => (p ?? []).filter((r) => r.listing.ID !== row.listing.ID));
     void (async () => {
-      const d = await TabService.ToggleFavorite(String(l.NumericID), false);
+      const d = await TabService.ToggleFavorite(row.listing, false);
       if (d.err) {
-        setFavPage(snapshot);
+        setFavRows(snapshot);
         setFavStatus(d.err.msg ?? "Eroare");
         toast(d.err.msg ?? "Eroare", "error");
       }
@@ -463,20 +457,24 @@ export default function App() {
   const [galleryIdx, setGalleryIdx] = createSignal(0);
   createEffect(on(() => activePage()?.detail?.ID, () => setGalleryIdx(0)));
 
-  // detail favorite state
+  // detail favorite state + recorded price history for the side chart
   const [detailFav, setDetailFav] = createSignal<boolean | null>(null);
-  const [detailFavKnown, setDetailFavKnown] = createSignal(false);
+  const [detailHistory, setDetailHistory] = createSignal<PricePoint[] | null>(null);
   // Bumps when a favorite is confirmed on: plays the rail's shine sweep once.
   const [favSweep, setFavSweep] = createSignal(0);
 
-  const loadDetailFavorite = async (numericId: number) => {
+  const loadDetailFavorite = async (id: string) => {
     setDetailFav(null);
-    setDetailFavKnown(false);
-    if (!numericId) return;
+    setDetailHistory(null);
+    if (!id) return;
     try {
-      const [f, k] = await TabService.FavoriteState(String(numericId));
+      const [f] = await TabService.FavoriteState(id);
       setDetailFav(f);
-      setDetailFavKnown(k);
+    } catch (e) {
+      console.error(e);
+    }
+    try {
+      setDetailHistory((await TabService.PriceHistory(id)) ?? null);
     } catch (e) {
       console.error(e);
     }
@@ -486,13 +484,12 @@ export default function App() {
     const p = activePage();
     const d = p?.detail;
     if (!d) return;
-    const id = String(d.NumericID ?? d.ID);
     const currently = detailFav() === true;
     const next = !currently;
     // optimistic
     setDetailFav(next);
     try {
-      const res = await TabService.ToggleFavorite(id, next);
+      const res = await TabService.ToggleFavorite(d, next);
       if (res.err) {
         setDetailFav(currently);
         setAcctStatus(res.err.msg ?? "Eroare");
@@ -520,7 +517,9 @@ export default function App() {
     const p = activePage();
     const d = p?.detail;
     if (p?.mode === "detail" && d) {
-      void loadDetailFavorite(Number(d.NumericID ?? 0));
+      // The history store is keyed by the stable short code; the
+      // numeric id is only a fallback for a page without one.
+      void loadDetailFavorite(String(d.ID || d.NumericID || ""));
     }
   });
 
@@ -815,8 +814,10 @@ export default function App() {
     </Show>
   );
 
-  const DetailView = (props: { d: ListingDetail }) => {
+  const DetailView = (props: { d: ListingDetail; history: PricePoint[] | null }) => {
     const d = () => props.d;
+    const history = () => (props.history ?? []).filter((p) => p.price > 0);
+    const hasHistory = () => history().length >= 2;
     const images = () => d().Images ?? [];
     const params = () => d().Parameters ?? [];
     const noImage = (
@@ -862,30 +863,35 @@ export default function App() {
         <aside class="detail-panel glass" aria-label="Detalii anunț">
           <div class="detail-panel-body">
             <h1 class="detail-title">{d().Title}</h1>
-            <div class="detail-price-row">
-              <div class="detail-price">{d().PriceDisplay}</div>
-              <Show when={d().PriceNegotiable}>
-                <div class="price-neg">Prețul e negociabil</div>
+            <div class="detail-facts" classList={{ "has-history": hasHistory() }}>
+              <div class="detail-facts-cur">
+                <div class="detail-price">{d().PriceDisplay}</div>
+                <Show when={d().PriceNegotiable}>
+                  <div class="price-neg">Prețul e negociabil</div>
+                </Show>
+                <div class="detail-meta">
+                  {d().Location}
+                  <Show when={d().PublishedAt}>{" · " + d().PublishedAt}</Show>
+                </div>
+              </div>
+              <Show when={hasHistory()}>
+                <div class="detail-history">
+                  <PriceChart points={history()} />
+                </div>
               </Show>
-              <div class="detail-meta">
-                {d().Location}
-                <Show when={d().PublishedAt}>{" · " + d().PublishedAt}</Show>
-              </div>
             </div>
-            <Show when={detailFavKnown()}>
-              <div class="detail-fav">
-                <button
-                  type="button"
-                  class="btn fav-btn"
-                  aria-pressed={detailFav() === true}
-                  onClick={() => void toggleDetailFavorite()}
-                >
-                  <Icon name="heart" filled={detailFav() === true} />
-                  {detailFav() ? "Elimină din favorite" : "Adaugă la favorite"}
-                  <Shine n={favSweep()} />
-                </button>
-              </div>
-            </Show>
+            <div class="detail-fav">
+              <button
+                type="button"
+                class="btn fav-btn"
+                aria-pressed={detailFav() === true}
+                onClick={() => void toggleDetailFavorite()}
+              >
+                <Icon name="heart" filled={detailFav() === true} />
+                {detailFav() ? "Elimină din favorite" : "Adaugă la favorite"}
+                <Shine n={favSweep()} />
+              </button>
+            </div>
             <Show when={params().length > 0}>
               <div class="detail-sec">
                 <div class="detail-params">
@@ -1001,19 +1007,19 @@ export default function App() {
                 <div class="page-header">
                   <h1 class="page-title">
                     Favorite
-                    <Show when={favPage()}>
-                      <span class="page-count">{(favPage()?.listings ?? []).length}</span>
+                    <Show when={favRows()}>
+                      <span class="page-count">{(favRows() ?? []).length}</span>
                     </Show>
                   </h1>
-                  <Show when={favLoading() && favPage()}>
+                  <Show when={favLoading() && favRows()}>
                     <span class="spinner" role="status" aria-label="Se încarcă…" />
                   </Show>
                 </div>
                 <div class="scroll-container">
-                  <Show when={favLoading() && !favPage() && !favStatus()}>
+                  <Show when={favLoading() && !favRows() && !favStatus()}>
                     <Skeleton />
                   </Show>
-                  <Show when={favStatus() && !favPage()}>
+                  <Show when={favStatus() && !favRows()}>
                     <StateView icon="alert" tone="error" title="Nu s-au putut încărca favoritele" body={favStatus()}>
                       <button type="button" class="btn btn-primary" onClick={() => void loadFavorites()}>
                         <Icon name="refresh" /> Reîncearcă
@@ -1023,38 +1029,44 @@ export default function App() {
                       </button>
                     </StateView>
                   </Show>
-                  <Show when={favStatus() && favPage()}>
+                  <Show when={favStatus() && favRows()}>
                     <div class="notice" data-kind="error" role="alert">
                       <Icon name="alert" />
                       <span>{favStatus()}</span>
                     </div>
                   </Show>
-                  <Show when={favPage()}>
-                    {(pg) => (
+                  <Show when={favRows()}>
+                    {(rows) => (
                       <Show
-                        when={(pg().listings ?? []).length > 0}
+                        when={rows().length > 0}
                         fallback={
                           <Show when={!favStatus()}>
                             <StateView
                               icon="heart"
                               title="Nicio favorită încă"
-                              body="Anunțurile salvate pe contul tău OLX apar aici."
+                              body="Anunțurile salvate în aplicație rămân aici, chiar și fără cont OLX. Conectează-te din fila „Cont” pentru favoritele contului tău."
                             />
                           </Show>
                         }
                       >
                         <div class="results">
-                          <For each={pg().listings ?? []}>
-                            {(l) => (
+                          <For each={rows()}>
+                            {(row) => (
                               <ResultRow
-                                listing={l}
+                                listing={row.listing}
+                                priceHistory={row.priceHistory ?? null}
+                                badge={
+                                  <span class="badge badge-source" data-source={row.source}>
+                                    {row.source === "local" ? "salvat local" : "cont OLX"}
+                                  </span>
+                                }
                                 action={() => (
                                   <button
                                     type="button"
                                     class="icon-btn fav-remove"
                                     aria-label="Elimină din favorite"
                                     title="Elimină din favorite"
-                                    onClick={() => removeFavorite(l)}
+                                    onClick={() => removeFavorite(row)}
                                   >
                                     <Icon name="heart" filled />
                                   </button>
@@ -1207,7 +1219,16 @@ export default function App() {
 
             {/* Search and listing */}
             <Show when={activeTab()?.kind === "search" || activeTab()?.kind === "listing"}>
-              <Show when={activePage()} fallback={<div class="placeholder">Se încarcă…</div>}>
+              <Show
+                when={activePage()}
+                fallback={
+                  <StateView
+                    icon="search"
+                    title="Caută pe olx.ro"
+                    body="Scrie ce cauți sau alege o categorie, sau lipește un link de anunț OLX."
+                  />
+                }
+              >
                 {(p) => (
                   <div class="page">
                     <div class="page-head">
@@ -1405,7 +1426,7 @@ export default function App() {
                       <Show when={p().mode === "detail" && p().detail}>
                         {(d) => (
                           <Show when={!p().loading} fallback={<Skeleton />}>
-                            <DetailView d={d() as ListingDetail} />
+                            <DetailView d={d() as ListingDetail} history={detailHistory()} />
                           </Show>
                         )}
                       </Show>

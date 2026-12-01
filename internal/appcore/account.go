@@ -32,6 +32,17 @@ const signInTimeout = 10 * time.Minute
 // loginAttemptTimeout bounds one probe.
 const loginAttemptTimeout = 45 * time.Second
 
+// The favorites history cycle: while the app is open, the favorited
+// ads are re-fetched (one initial pass shortly after start, then this
+// interval) and every observed change is recorded as a snapshot.
+const (
+	historyFirstDelay      = 20 * time.Second
+	historyRefreshInterval = 30 * time.Minute
+	// Gap between two ads' fetches inside one cycle: sequential and
+	// polite, never a burst.
+	historyFetchGap = 3 * time.Second
+)
+
 // renewMargin renews a token shortly before it expires.
 const renewMargin = 30 * time.Second
 
@@ -41,6 +52,11 @@ type AccountService struct {
 	store   *session.Store
 	crash   *crash.Reporter
 	dataDir string
+	// locals is the app-local favorites store (works without a session).
+	locals *LocalFavorites
+	// history is the per-ad snapshot store behind the favorites price
+	// chart.
+	history *ListingHistory
 
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -58,10 +74,15 @@ type AccountService struct {
 }
 
 // NewAccountService builds the service. Browser sign-in is wired
-// against dataDir (profile lives under it).
-func NewAccountService(c *client.Client, s *session.Store, dataDir string) *AccountService {
+// against dataDir (profile lives under it); locals must be non-nil —
+// favorites must work without an account.
+func NewAccountService(c *client.Client, s *session.Store, locals *LocalFavorites, dataDir string) *AccountService {
+	if locals == nil {
+		locals = NewLocalFavorites(dataDir)
+	}
 	ctx, cancel := context.WithCancel(context.Background())
-	svc := &AccountService{client: c, store: s, dataDir: dataDir, ctx: ctx, cancel: cancel}
+	svc := &AccountService{client: c, store: s, locals: locals, history: NewListingHistory(dataDir),
+		dataDir: dataDir, ctx: ctx, cancel: cancel}
 	svc.useBrowser(dataDir)
 	return svc
 }
@@ -360,76 +381,300 @@ func (s *AccountService) SignIn() LoginDelivery {
 	return s.verifyToken(res.Access, saved)
 }
 
-// FetchFavorites.
+// FetchFavorites returns the merged favorites list: the account's saved
+// ads first (when a session exists and olx.ro answers), then the
+// app-local ones. Local favorites are never an error — they are the
+// honest way to keep favorites without a working OLX session.
 func (s *AccountService) FetchFavorites() FavoritesDelivery {
-	ctx, cancel := context.WithCancel(s.ctx)
-	defer cancel()
+	del := FavoritesDelivery{Rows: []FavoriteRow{}}
 
-	unavailable := func(msg string) FavoritesDelivery {
-		return FavoritesDelivery{Err: &DeliveryError{Kind: ErrKindFeatureUnavailable, Msg: msg}}
-	}
-	token, why := s.currentToken(ctx)
-	switch {
-	case s.ctx.Err() != nil:
-		return FavoritesDelivery{}
-	case why != "":
-		return unavailable(why)
-	case token.Token != "":
-		page, err := s.observedAds(ctx, token)
-		switch {
-		case s.ctx.Err() != nil:
-			return FavoritesDelivery{}
-		case refused(err):
-			s.setToken(session.Bearer{})
-			return unavailable("olx.ro a refuzat accesul. " + signInAgain)
-		case err != nil:
-			return FavoritesDelivery{Err: mapClientError(err)}
-		default:
-			return FavoritesDelivery{Result: &page, FetchedAt: time.Now()}
-		}
-	case s.store.Imported():
-		return unavailable("Pentru favorite e nevoie de autentificare. " + signInAgain)
-	}
-
-	url := s.client.FavoritesURL()
-	resp, err := s.client.Get(ctx, url)
-	if err != nil {
-		if ctx.Err() != nil && s.ctx.Err() != nil {
+	// Signed in → ask the account first; without a session there is
+	// nothing to ask (the local list below is the whole answer).
+	if ok, _ := s.signedIn(); ok {
+		ctx, cancel := context.WithCancel(s.ctx)
+		defer cancel()
+		token, why := s.currentToken(ctx)
+		if s.ctx.Err() != nil {
 			return FavoritesDelivery{}
 		}
-		return FavoritesDelivery{Err: mapClientError(err)}
-	}
-	if berr := client.ClassifyBody(url, resp.Body); berr != nil {
-		slog.Warn("olx.ro block page served with 200 on favorites", "url", url, "err", berr)
-		return FavoritesDelivery{Err: mapClientError(berr)}
-	}
-
-	page, perr := parser.ParseFavorites(resp.Body, resp.FinalURL)
-	if perr != nil {
-		return FavoritesDelivery{Err: &DeliveryError{
-			Kind: ErrKindOther,
-			Msg:  "Pagina de favorite are un format pe care aplicația nu îl recunoaște: " + perr.Error(),
-		}}
-	}
-
-	if page.LoginRequired && s.store.Authenticated() {
-		if aerr := s.store.SetAuthenticated(false); aerr != nil {
-			slog.Warn("could not persist session expiry", "err", aerr)
+		if why != "" || token.Token == "" {
+			msg := why
+			if msg == "" {
+				msg = "Pentru favorite e nevoie de autentificare. " + signInAgain
+			}
+			del.AccountErr = &DeliveryError{Kind: ErrKindFeatureUnavailable, Msg: msg}
+		} else {
+			page, err := s.observedAds(ctx, token)
+			switch {
+			case s.ctx.Err() != nil:
+				return FavoritesDelivery{}
+			case refused(err):
+				s.setToken(session.Bearer{})
+				del.AccountErr = &DeliveryError{Kind: ErrKindFeatureUnavailable,
+					Msg: "olx.ro a refuzat accesul. " + signInAgain}
+			case err != nil:
+				del.AccountErr = asDeliveryError(mapClientError(err))
+			default:
+				del.FetchedAt = time.Now()
+				for _, l := range page.Listings {
+					del.Rows = append(del.Rows, FavoriteRow{Listing: l, Source: FavSourceAccount})
+				}
+			}
 		}
-		return FavoritesDelivery{
-			Err:     &DeliveryError{Kind: ErrKindLoginRequired},
-			Expired: true,
-		}
 	}
 
-	return FavoritesDelivery{
-		Result:    &page,
-		FetchedAt: time.Now(),
+	for _, e := range s.locals.List() {
+		del.Rows = append(del.Rows, FavoriteRow{Listing: e.Listing, Source: FavSourceLocal, AddedAt: e.AddedAt})
+	}
+	for i := range del.Rows {
+		del.Rows[i].PriceHistory = s.history.Points(del.Rows[i].Listing.ID, del.Rows[i].Listing.NumericID)
+	}
+	return del
+}
+
+// StartHistoryLoop runs the periodic favorites snapshot cycle while
+// the app is open: one initial pass shortly after start, then a fixed
+// interval. Every pass re-fetches the favorited ads' detail pages and
+// records a snapshot whenever anything observed changed (price, title,
+// description, specifications, location, seller...).
+func (s *AccountService) StartHistoryLoop() {
+	go func() {
+		select {
+		case <-s.ctx.Done():
+			return
+		case <-time.After(historyFirstDelay):
+		}
+		s.refreshHistoryOnce()
+		ticker := time.NewTicker(historyRefreshInterval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-s.ctx.Done():
+				return
+			case <-ticker.C:
+				s.refreshHistoryOnce()
+			}
+		}
+	}()
+}
+
+// refreshHistoryOnce runs one snapshot cycle: collect the favorited
+// ads (local + account), re-fetch each detail page fresh, record the
+// changed data and refresh the local summaries. OLX's protections stop
+// the cycle honestly — the next interval retries, never a hammer.
+func (s *AccountService) refreshHistoryOnce() {
+	if s.ctx.Err() != nil {
+		return
+	}
+	for _, l := range s.historyCandidates() {
+		if s.ctx.Err() != nil {
+			return
+		}
+		if l.URL == "" {
+			continue
+		}
+		dt, cont := s.fetchDetailForHistory(l.URL)
+		if !cont {
+			return // protection wall: stop now, the next interval retries
+		}
+		if dt == nil {
+			continue
+		}
+		if _, err := s.history.Record(*dt); err != nil {
+			slog.Warn("history snapshot failed", "id", l.ID, "err", err)
+		}
+		if s.locals.Has(dt.ID, dt.NumericID) {
+			if err := s.locals.Add(dt.ListingSummary); err != nil {
+				slog.Warn("local favorite refresh failed", "id", dt.ID, "err", err)
+			}
+		}
+		select {
+		case <-s.ctx.Done():
+			return
+		case <-time.After(historyFetchGap):
+		}
 	}
 }
 
-// ToggleFavorite.
-func (s *AccountService) ToggleFavorite(id string, favorited bool) ToggleDelivery {
+// historyCandidates lists the ads whose history the app tracks: the
+// locally saved ones always, plus the account's when a session
+// answers (the account fetch doubles as the fresh source of the
+// account rows' summaries). Duplicates (the same ad local and on the
+// account) are fetched once.
+func (s *AccountService) historyCandidates() []models.ListingSummary {
+	var out []models.ListingSummary
+	seen := map[string]bool{}
+	add := func(l models.ListingSummary) {
+		key := historyKey(l.ID, l.NumericID)
+		if key == "" || seen[key] {
+			return
+		}
+		seen[key] = true
+		out = append(out, l)
+	}
+	if ok, _ := s.signedIn(); ok {
+		ctx, cancel := context.WithTimeout(s.ctx, loginAttemptTimeout)
+		defer cancel()
+		token, why := s.currentToken(ctx)
+		if s.ctx.Err() != nil {
+			return nil
+		}
+		if why == "" && token.Token != "" {
+			page, err := s.observedAds(ctx, token)
+			if err != nil {
+				slog.Warn("history cycle: account favorites unavailable", "err", err)
+			} else {
+				for _, l := range page.Listings {
+					add(l)
+				}
+			}
+		}
+	}
+	for _, e := range s.locals.List() {
+		add(e.Listing)
+	}
+	return out
+}
+
+// fetchDetailForHistory fetches one ad's detail page fresh — the page
+// cache never answers for history, the point is what changed now. The
+// second result is false when OLX's protections refused: the cycle
+// must stop instead of hammering the wall.
+func (s *AccountService) fetchDetailForHistory(url string) (*models.ListingDetail, bool) {
+	ctx, cancel := context.WithTimeout(s.ctx, loginAttemptTimeout)
+	defer cancel()
+	resp, err := s.client.Get(ctx, url)
+	if s.ctx.Err() != nil {
+		return nil, false
+	}
+	if err != nil {
+		slog.Warn("history cycle: fetch failed", "err", err)
+		return nil, true
+	}
+	if berr := client.ClassifyBody(url, resp.Body); berr != nil {
+		slog.Warn("history cycle stopped: olx.ro protection page", "err", berr)
+		return nil, false
+	}
+	d, perr := parser.ParseDetail(resp.Body, resp.FinalURL)
+	if perr != nil {
+		slog.Warn("history cycle: detail parse failed", "err", perr)
+		return nil, true
+	}
+	return &d, true
+}
+
+// SnapshotDetail records a snapshot for a detail page the user just
+// opened, when the ad is one of the favorites. Non-blocking: the
+// delivery path runs under the hub lock, so the record (file IO)
+// goes to its own goroutine.
+func (s *AccountService) SnapshotDetail(d models.ListingDetail) {
+	if !s.tracksListing(d.ID, d.NumericID) {
+		return
+	}
+	go func() {
+		if _, err := s.history.Record(d); err != nil {
+			slog.Warn("detail view snapshot failed", "id", d.ID, "err", err)
+		}
+	}()
+}
+
+// PriceHistory returns the recorded price history of the ad, oldest
+// first (nil when nothing was recorded yet), for the detail page
+// chart. id accepts either identifier form: the store is keyed by the
+// short code, so a numeric-only id is resolved through the local
+// favorites' summaries.
+func (s *AccountService) PriceHistory(id string) []PricePoint {
+	n, _ := strconv.ParseInt(id, 10, 64)
+	if pts := s.history.Points(id, n); len(pts) > 0 {
+		return pts
+	}
+	if n <= 0 && id == "" {
+		return nil
+	}
+	for _, e := range s.locals.List() {
+		if (id != "" && e.Listing.ID == id) || (n > 0 && e.Listing.NumericID == n) {
+			if pts := s.history.Points(e.Listing.ID, 0); len(pts) > 0 {
+				return pts
+			}
+		}
+	}
+	return nil
+}
+
+// tracksListing reports whether the ad is a favorite the history
+// tracks: locally saved, or on the account's saved list (once the
+// account list has been fetched at least once).
+func (s *AccountService) tracksListing(id string, numeric int64) bool {
+	if s.locals.Has(id, numeric) {
+		return true
+	}
+	if numeric <= 0 {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.favorites == nil {
+		return false
+	}
+	return s.favorites[numeric]
+}
+
+// ToggleFavorite adds or removes the ad. Ownership rule, honestly
+// applied: a locally saved favorite is managed by the local store (even
+// with a session — it stays local until the user removes it); a new
+// favorite goes to the account when a session and the numeric id exist,
+// and is saved locally otherwise (the no-account path).
+func (s *AccountService) ToggleFavorite(l models.ListingSummary, favorited bool) ToggleDelivery {
+	done := func(err error) ToggleDelivery {
+		fav := favorited && err == nil
+		return ToggleDelivery{Err: err, Favorited: fav}
+	}
+	unavailable := func(msg string) ToggleDelivery {
+		return done(&DeliveryError{Kind: ErrKindFeatureUnavailable, Msg: msg})
+	}
+
+	// Locally saved ads are owned by the local store.
+	if s.locals.Has(l.ID, l.NumericID) {
+		var err error
+		if favorited {
+			err = s.locals.Add(l) // refresh the stored summary
+		} else {
+			err = s.locals.Remove(l.ID, l.NumericID)
+		}
+		return done(err)
+	}
+
+	// Not local: the account owns favorites while a session exists.
+	ok, lapsed := s.signedIn()
+	if ok && l.NumericID > 0 {
+		if lapsed {
+			return unavailable("Accesul la cont a expirat. " + signInAgain)
+		}
+		ctx, cancel := context.WithTimeout(s.ctx, loginAttemptTimeout)
+		defer cancel()
+		return s.accountToggle(ctx, l.NumericID, favorited)
+	}
+	if ok && l.NumericID <= 0 && !favorited {
+		// Signed in, removing a favorite the account may hold, but the
+		// page did not carry the identifier the account API needs.
+		return unavailable("Pagina anunțului nu conține identificatorul necesar pentru favorite.")
+	}
+
+	// Without a session (or without the account's numeric id): the
+	// local store is the honest place for the favorite.
+	if favorited {
+		if err := s.locals.Add(l); err != nil {
+			return done(err)
+		}
+		return done(nil)
+	}
+	// Unfavoriting something stored nowhere is already done.
+	return done(nil)
+}
+
+// accountToggle runs the account favorite change loop (bearer + retry
+// after renewal). Called with the context of one toggle attempt.
+func (s *AccountService) accountToggle(ctx context.Context, n int64, favorited bool) ToggleDelivery {
 	done := func(err error) ToggleDelivery {
 		fav := favorited && err == nil
 		return ToggleDelivery{Err: err, Favorited: fav}
@@ -439,19 +684,6 @@ func (s *AccountService) ToggleFavorite(id string, favorited bool) ToggleDeliver
 	}
 	loginRequired := &DeliveryError{Kind: ErrKindLoginRequired}
 
-	switch ok, lapsed := s.signedIn(); {
-	case !ok && lapsed:
-		return unavailable("Accesul la cont a expirat. " + signInAgain)
-	case !ok:
-		return done(loginRequired)
-	}
-	n, err := strconv.ParseInt(id, 10, 64)
-	if err != nil || n <= 0 {
-		return unavailable("Pagina anunțului nu conține identificatorul necesar pentru favorite.")
-	}
-
-	ctx, cancel := context.WithTimeout(s.ctx, loginAttemptTimeout)
-	defer cancel()
 	for attempt := 0; ; attempt++ {
 		token, why := s.currentToken(ctx)
 		switch {
@@ -490,11 +722,22 @@ func (s *AccountService) ToggleFavorite(id string, favorited bool) ToggleDeliver
 	}
 }
 
-// FavoriteState.
+// FavoriteState reports the merged favorite state of an ad: local
+// entries are always known (that is the point of the local store); the
+// account's answer is consulted only when a session exists.
 func (s *AccountService) FavoriteState(id string) (bool, bool) {
-	n, err := strconv.ParseInt(id, 10, 64)
-	if ok, _ := s.signedIn(); err != nil || n <= 0 || !ok {
+	n, nerr := strconv.ParseInt(id, 10, 64)
+	if s.locals.Has(id, n) {
+		return true, true
+	}
+	if nerr != nil || n <= 0 {
 		return false, false
+	}
+	if ok, _ := s.signedIn(); !ok {
+		// Without a session the local answer is the whole truth the app
+		// can give: not favorited locally, and knowable (the toggle will
+		// save locally) — so the detail button stays visible.
+		return false, true
 	}
 	s.listMu.Lock()
 	defer s.listMu.Unlock()

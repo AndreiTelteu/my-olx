@@ -67,17 +67,48 @@ type LoginDelivery struct {
 	Msg string `json:"msg"`
 }
 
-// FavoritesDelivery is one finished (or failed) favorites fetch.
+// Favorite sources of FavoriteRow.Source.
+const (
+	// FavSourceLocal: saved in the app itself, works without an account.
+	FavSourceLocal = "local"
+	// FavSourceAccount: saved on the signed-in OLX account.
+	FavSourceAccount = "account"
+)
+
+// PricePoint is one chartable point of an ad's price history
+// (deliverable form of ListingHistory's snapshots).
+type PricePoint struct {
+	// At is when the value was observed.
+	At time.Time `json:"at"`
+	// Price is the numeric price in the currency's major unit.
+	Price float64 `json:"price"`
+}
+
+// FavoriteRow is one entry of the merged favorites list with its honest
+// source ("local" or "account") — the frontend shows it as a badge, it
+// must not be inferred from the ad data.
+type FavoriteRow struct {
+	Listing models.ListingSummary `json:"listing"`
+	Source  string                `json:"source"`
+	// AddedAt is when the ad was saved locally (zero for account rows).
+	AddedAt time.Time `json:"addedAt"`
+	// PriceHistory is the recorded price history of the ad, oldest
+	// first; nil when nothing was recorded yet (no chart column).
+	PriceHistory []PricePoint `json:"priceHistory,omitempty"`
+}
+
+// FavoritesDelivery is one finished favorites fetch: the merged list
+// (account rows first when the account answered, then the app-local
+// ones) plus the honest account failure, if any. Local favorites exist
+// with or without a signed-in account, so they are never an error.
 type FavoritesDelivery struct {
-	// Err carries the honest failure.
-	Err error `json:"err,omitempty"`
-	// Result is the parsed page; nil on error.
-	Result *models.FavoritesPage `json:"result,omitempty"`
-	// FetchedAt is when OLX served the page.
+	// Rows is the merged favorites list.
+	Rows []FavoriteRow `json:"rows"`
+	// AccountErr describes why the account's own favorites are missing;
+	// nil when the account list was fetched (or there is no session).
+	AccountErr *DeliveryError `json:"accountErr,omitempty"`
+	// FetchedAt is when the account list was served (zero: local only).
 	FetchedAt time.Time `json:"fetchedAt"`
-	// Expired is true when OLX rejected a session the app believed
-	// was still valid; the UI asks for a fresh login.
-	Expired bool `json:"expired"`
 }
 
 // ToggleDelivery is one finished (or failed) favorite toggle.

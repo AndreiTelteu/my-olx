@@ -63,13 +63,16 @@ func NewTabService(dataDir string, ws persistence.Workspace, reporter *crash.Rep
 	images := appcore.NewImageService(ic, dataDir, reporter)
 	svc.SetOnCloseTab(images.CancelTab)
 
-	account := appcore.NewAccountService(hc, sess, dataDir)
+	account := appcore.NewAccountService(hc, sess, appcore.NewLocalFavorites(dataDir), dataDir)
 	account.SetCrash(reporter)
+	account.StartHistoryLoop() // periodic favorites snapshots while the app is open
 
 	ts.search = svc
 	ts.images = images
 	ts.account = account
 	ts.hub = appcore.NewHub(svc, svc, ts)
+	// Every delivered detail page feeds the history of favorited ads.
+	ts.hub.SetDetailSink(account.SnapshotDetail)
 	return ts
 }
 
@@ -159,11 +162,14 @@ func (ts *TabService) SavedSignIn() bool          { return ts.account.SavedSignI
 func (ts *TabService) FetchFavorites() appcore.FavoritesDelivery {
 	return ts.account.FetchFavorites()
 }
-func (ts *TabService) ToggleFavorite(id string, favorited bool) appcore.ToggleDelivery {
-	return ts.account.ToggleFavorite(id, favorited)
+func (ts *TabService) ToggleFavorite(l models.ListingSummary, favorited bool) appcore.ToggleDelivery {
+	return ts.account.ToggleFavorite(l, favorited)
 }
 func (ts *TabService) FavoriteState(id string) (bool, bool) {
 	return ts.account.FavoriteState(id)
+}
+func (ts *TabService) PriceHistory(id string) []appcore.PricePoint {
+	return ts.account.PriceHistory(id)
 }
 
 func (ts *TabService) Mirror() (appcore.TabsSnapshot, bool) { return ts.hub.Mirror() }

@@ -15,6 +15,7 @@ import (
 	crand "crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
@@ -274,6 +275,14 @@ func (p *pageTab) activate() {
 func (p *pageTab) show() {
 	if p.pending != nil {
 		p.activate()
+		return
+	}
+	if p.histIdx < 0 || p.histIdx >= len(p.history) {
+		// A fresh tab has nothing to load and refresh() would no-op
+		// silently: publish the first-run state explicitly, otherwise
+		// the frontend never receives a PageState for this tab and keeps
+		// its loading fallback on screen forever.
+		p.notifyChanged()
 		return
 	}
 	p.refresh()
@@ -722,6 +731,7 @@ func (p *pageTab) deliverListing(gen int, desc pageDesc, d ListingDelivery) {
 	p.detail = &dt
 	p.hasDet = true
 	p.mode = modeDetail
+	p.hub.emitDetail(dt) // the history service snapshots favorited ads
 	p.status = ""
 	var b strings.Builder
 	fmt.Fprintf(&b, "Anunț %s", dt.ID)
@@ -947,6 +957,40 @@ func describeDeliveryError(err *DeliveryError) string {
 		return err.Msg
 	}
 	return "Cererea către olx.ro a eșuat: " + err.Msg
+}
+
+// listingURLFromText returns the canonical OLX ad URL when text is an
+// ad link of the shape /d/oferta/<slug>-IDxxxx.html (the search field
+// accepts pasted links); "" for anything else. The scheme is optional
+// and the query/fragment are dropped: the canonical ad URL is the bare
+// .html path, exactly what the parser produces for card links.
+func listingURLFromText(text string) string {
+	t := strings.TrimSpace(text)
+	t = strings.Trim(t, "<>")
+	t = strings.TrimSpace(t)
+	if t == "" {
+		return ""
+	}
+	low := strings.ToLower(t)
+	if strings.HasPrefix(low, "olx.ro/") || strings.HasPrefix(low, "www.olx.ro/") {
+		t = "https://" + t
+	}
+	u, err := url.Parse(t)
+	if err != nil {
+		return ""
+	}
+	host := strings.ToLower(u.Hostname())
+	if host != "www.olx.ro" && host != "olx.ro" {
+		return ""
+	}
+	if !strings.Contains(u.Path, "/d/oferta/") {
+		return ""
+	}
+	canonical := "https://" + u.Host + u.Path
+	if listingIDFromURL(canonical) == "" {
+		return ""
+	}
+	return canonical
 }
 
 // listingIDFromURL extracts the OLX short ad code from a detail URL
