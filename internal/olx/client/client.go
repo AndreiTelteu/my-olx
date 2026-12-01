@@ -39,7 +39,7 @@ const (
 	DefaultRequestGap     = 3 * time.Second // conservative human-paced gap
 	DefaultMaxBodySize    = 12 << 20        // observed pages reach ~4.2 MB
 	DefaultMaxRedirects   = 5
-	honestUserAgentPrefix = "OLXNative"
+	honestUserAgentPrefix = "MyOLX"
 )
 
 // Options configure one Client. The zero value is usable: every field

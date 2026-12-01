@@ -1,4 +1,4 @@
-// Command genicon renders the OLX Native application icon and
+// Command genicon renders the My OLX application icon and
 // writes it as a multi-size Windows .ico file at assets/app.ico.
 //
 // The artwork is drawn programmatically with the Go standard library image

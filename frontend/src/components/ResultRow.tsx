@@ -1,6 +1,6 @@
 import { Show, type JSX } from "solid-js";
-import type { ListingSummary } from "../../bindings/olxnative/internal/olx/models/models";
-import type { PricePoint } from "../../bindings/olxnative/internal/appcore/models";
+import type { ListingSummary } from "../../bindings/myolx/internal/olx/models/models";
+import type { PricePoint } from "../../bindings/myolx/internal/appcore/models";
 import Icon from "./icons";
 import SafeImg from "./SafeImg";
 import PriceChart from "./PriceChart";

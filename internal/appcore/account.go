@@ -15,12 +15,12 @@ import (
 	"sync"
 	"time"
 
-	"olxnative/internal/crash"
-	"olxnative/internal/olx/client"
-	"olxnative/internal/olx/models"
-	"olxnative/internal/olx/parser"
-	"olxnative/internal/session"
-	"olxnative/internal/session/browser"
+	"myolx/internal/crash"
+	"myolx/internal/olx/client"
+	"myolx/internal/olx/models"
+	"myolx/internal/olx/parser"
+	"myolx/internal/session"
+	"myolx/internal/session/browser"
 )
 
 // browserProfileDir is the dedicated browser profile in the data dir.

@@ -20,13 +20,13 @@ import TabShape, { type TabShapeSize } from "./components/TabShape";
 import { createPhotoSwipe } from "./components/photoSwipe";
 import { createTabReorder } from "./tabReorder";
 import SidebarResizer, { SIDEBAR_DEFAULT, SIDEBAR_MIN, sidebarLimit } from "./components/SidebarResizer";
-import * as TabService from "../bindings/olxnative/cmd/olx-native/tabservice";
+import * as TabService from "../bindings/myolx/cmd/my-olx/tabservice";
 import { setCssZoom, toCss } from "./zoom";
 import { tabs, setTabs, activeTabId, setActiveTabId, pages, setPages, upsertPage } from "./state";
-import { DeliveryErrorKind } from "../bindings/olxnative/internal/appcore/models";
-import type { TabSnapshot, PageState, FavoriteRow, PricePoint, ChangeGroup } from "../bindings/olxnative/internal/appcore/models";
-import type { ListingSummary } from "../bindings/olxnative/internal/olx/models/models";
-import type { ListingDetail } from "../bindings/olxnative/internal/olx/models/models";
+import { DeliveryErrorKind } from "../bindings/myolx/internal/appcore/models";
+import type { TabSnapshot, PageState, FavoriteRow, PricePoint, ChangeGroup } from "../bindings/myolx/internal/appcore/models";
+import type { ListingSummary } from "../bindings/myolx/internal/olx/models/models";
+import type { ListingDetail } from "../bindings/myolx/internal/olx/models/models";
 
 const LiquidFilter = () => (
   <svg class="lg-defs" aria-hidden="true">

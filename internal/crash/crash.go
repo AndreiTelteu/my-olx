@@ -159,7 +159,7 @@ func (r *Reporter) write(origin string, rec any, stack []byte) {
 	}
 	defer f.Close()
 
-	fmt.Fprintf(f, "OLX Native crash report\n")
+	fmt.Fprintf(f, "My OLX crash report\n")
 	fmt.Fprintf(f, "version=%s stage=%s go=%s os=%s arch=%s\n",
 		r.version, r.stage, runtime.Version(), runtime.GOOS, runtime.GOARCH)
 	fmt.Fprintf(f, "time=%s origin=%s\n", now().Format(time.RFC3339Nano), origin)

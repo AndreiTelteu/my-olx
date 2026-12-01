@@ -1,5 +1,5 @@
 import { For, Show, createMemo } from "solid-js";
-import type { PricePoint } from "../../bindings/olxnative/internal/appcore/models";
+import type { PricePoint } from "../../bindings/myolx/internal/appcore/models";
 
 interface PriceChartProps {
   points: PricePoint[];

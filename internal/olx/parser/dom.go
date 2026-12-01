@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // --- DOM traversal helpers (golang.org/x/net/html) ---

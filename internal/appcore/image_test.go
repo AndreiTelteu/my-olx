@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"olxnative/internal/olx/client"
+	"myolx/internal/olx/client"
 )
 
 // fakeFetcher counts the image fetches and answers with one tiny PNG.

@@ -5,7 +5,7 @@
       "label": "go: build",
       "type": "shell",
       "command": "go",
-      "args": ["build", "-o", "bin/olx-native.exe", "./cmd/olx-native"],
+      "args": ["build", "-o", "bin/my-olx.exe", "./cmd/my-olx"],
       "options": { "env": { "CGO_ENABLED": "0" } },
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": ["$go"]

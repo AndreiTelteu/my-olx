@@ -1,6 +1,6 @@
 # remake-wails — UI Test Lab (hibrid: Acrylic OS + Liquid Glass CSS)
 
-Mock de UI (fără produs) pentru evaluarea migrării OLX Native la **Wails v3
+Mock de UI (fără produs) pentru evaluarea migrării My OLX la **Wails v3
 (+ SolidJS)**. Rolul lui este de banc de probă pentru windowing și componente.
 Arhitectura demonstrată e **hibridă**, aprobată de user:
 

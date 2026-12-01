@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // Price filter keys (verified in stage 4b, see internal/ui/filters.go).

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"olxnative/internal/persistence"
+	"myolx/internal/persistence"
 )
 
 func newStore(t *testing.T) (*persistence.Store, string) {

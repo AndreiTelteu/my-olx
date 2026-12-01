@@ -7,12 +7,12 @@ version: '3'
 #   wails3 task dev     -> wails3 dev (live frontend + rebuilt Go binary)
 #   wails3 task run     -> run the last built binary
 #
-# The legacy gogpu binary (cmd/olx-native, build.bat) is untouched and
+# The legacy gogpu binary (cmd/my-olx, build.bat) is untouched and
 # keeps building with plain `go build ./...` — this pipeline only builds
-# cmd/olx-native-wails.
+# cmd/my-olx-wails.
 
 vars:
-  APP_NAME: olx-native
+  APP_NAME: my-olx
   BIN_DIR: bin
   PACKAGE_MANAGER: '{{.PACKAGE_MANAGER | default "npm"}}'
   VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'
@@ -39,13 +39,13 @@ tasks:
   generate:bindings:
     summary: Generate typed TS bindings for the bound Go services
     sources:
-      - cmd/olx-native-wails/**/*.go
+      - cmd/my-olx-wails/**/*.go
       - go.mod
       - go.sum
     generates:
       - frontend/bindings/**/*
     cmds:
-      - wails3 generate bindings -f '{{.BINDING_TAGS}}' -clean=true -ts -i ./cmd/olx-native
+      - wails3 generate bindings -f '{{.BINDING_TAGS}}' -clean=true -ts -i ./cmd/my-olx
     vars:
       # The binding call IDs must match the binary being built: production
       # binds with the production tag, dev without it.
@@ -65,14 +65,14 @@ tasks:
       - dist/**/*
     cmds:
       - npm run {{if eq .DEV "true"}}build:dev{{else}}build{{end}}
-      - pwsh -NoProfile -Command "if (Test-Path ../cmd/olx-native/frontend/dist) { Get-ChildItem -Force ../cmd/olx-native/frontend/dist | Where-Object Name -ne '.gitkeep' | Remove-Item -Recurse -Force } else { New-Item -ItemType Directory -Force -Path ../cmd/olx-native/frontend/dist | Out-Null }; Copy-Item -Recurse -Force dist/* ../cmd/olx-native/frontend/dist/"
+      - pwsh -NoProfile -Command "if (Test-Path ../cmd/my-olx/frontend/dist) { Get-ChildItem -Force ../cmd/my-olx/frontend/dist | Where-Object Name -ne '.gitkeep' | Remove-Item -Recurse -Force } else { New-Item -ItemType Directory -Force -Path ../cmd/my-olx/frontend/dist | Out-Null }; Copy-Item -Recurse -Force dist/* ../cmd/my-olx/frontend/dist/"
 
   build:
     summary: Build the Wails binary (bindings -> vite -> go build)
     deps:
       - task: build:frontend
     cmds:
-      - go build {{.GO_BUILD_FLAGS}} -o "{{.BIN_DIR}}/{{.APP_NAME}}.exe" ./cmd/olx-native
+      - go build {{.GO_BUILD_FLAGS}} -o "{{.BIN_DIR}}/{{.APP_NAME}}.exe" ./cmd/my-olx
     vars:
       GO_BUILD_FLAGS: '{{if eq .DEV "true"}}-buildvcs=false{{else}}-tags production -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui"{{end}}'
     generates:

@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"olxnative/internal/olx/client"
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/client"
+	"myolx/internal/olx/models"
 )
 
 // testClient builds a Client against an httptest server. Test-only
@@ -45,7 +45,7 @@ func TestGetSuccess(t *testing.T) {
 		t.Fatalf("unexpected response: status=%d len=%d", resp.Status, len(resp.Body))
 	}
 	gotUA, _ := ua.Load().(string)
-	if !strings.HasPrefix(gotUA, "OLXNative/") {
+	if !strings.HasPrefix(gotUA, "MyOLX/") {
 		t.Errorf("User-Agent %q is not honest identification", gotUA)
 	}
 }
@@ -321,7 +321,7 @@ func TestSearchURL(t *testing.T) {
 
 func TestHonestUserAgent(t *testing.T) {
 	ua := client.HonestUserAgent()
-	if !strings.Contains(ua, "OLXNative/") || !strings.Contains(ua, "Go net/http") {
+	if !strings.Contains(ua, "MyOLX/") || !strings.Contains(ua, "Go net/http") {
 		t.Errorf("User-Agent %q does not identify the app honestly", ua)
 	}
 }

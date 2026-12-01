@@ -7,13 +7,13 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
-	"olxnative/internal/appcore"
-	"olxnative/internal/cache"
-	"olxnative/internal/crash"
-	"olxnative/internal/olx/client"
-	"olxnative/internal/olx/models"
-	"olxnative/internal/persistence"
-	"olxnative/internal/session"
+	"myolx/internal/appcore"
+	"myolx/internal/cache"
+	"myolx/internal/crash"
+	"myolx/internal/olx/client"
+	"myolx/internal/olx/models"
+	"myolx/internal/persistence"
+	"myolx/internal/session"
 )
 
 type TabService struct {

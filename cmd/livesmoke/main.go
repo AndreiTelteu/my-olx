@@ -11,10 +11,10 @@ import (
 	"os"
 	"time"
 
-	"olxnative/internal/cache"
-	"olxnative/internal/olx/client"
-	"olxnative/internal/olx/models"
-	"olxnative/internal/olx/parser"
+	"myolx/internal/cache"
+	"myolx/internal/olx/client"
+	"myolx/internal/olx/models"
+	"myolx/internal/olx/parser"
 )
 
 func main() {

@@ -1,4 +1,4 @@
-import { AppService } from "../bindings/olxnative/cmd/olx-native";
+import { AppService } from "../bindings/myolx/cmd/my-olx";
 
 /**
  * Frontend half of the crash wiring (ADR-012 G1, decided: yes).

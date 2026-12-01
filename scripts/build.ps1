@@ -1,21 +1,21 @@
-# build.ps1 - portable Windows build for OLX Native (stage 6).
+# build.ps1 - portable Windows build for My OLX (stage 6).
 #
-# Produces bin\olx-native.exe with CGO disabled (the gogpu ecosystem is
+# Produces bin\my-olx.exe with CGO disabled (the gogpu ecosystem is
 # pure Go) and a stamped version string fed to the honest User-Agent,
-# the startup log line and `olx-native -version`.
+# the startup log line and `my-olx -version`.
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 #   powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.6.0 -SkipTests
 #
 # The result is portable: the exe needs no Go installation, no registry
-# entries and no admin rights to run. Data lives in %APPDATA%\OLX Native
+# entries and no admin rights to run. Data lives in %APPDATA%\My OLX
 # (or next to a -data-dir argument at runtime).
 
 param(
     [string]$Version = "0.6.0",
     [switch]$SkipTests,
-    [string]$Output = "bin\olx-native.exe"
+    [string]$Output = "bin\my-olx.exe"
 )
 
 $ErrorActionPreference = "Stop"
@@ -26,7 +26,7 @@ if ($env:CGO_ENABLED -and $env:CGO_ENABLED -ne "0") {
 
 Push-Location $PSScriptRoot\..
 try {
-    Write-Host "== OLX Native build (version $Version)" -ForegroundColor Cyan
+    Write-Host "== My OLX build (version $Version)" -ForegroundColor Cyan
 
     $env:CGO_ENABLED = "0"
 
@@ -49,12 +49,12 @@ try {
     # (dev-only, pinned in tools/tools.go + go.mod) and is picked up
     # automatically by the Go linker for windows/amd64 builds. The syso is
     # named with _windows_amd64 so it is excluded from non-windows builds.
-    # It lives in cmd\olx-native because the Go linker only auto-links
+    # It lives in cmd\my-olx because the Go linker only auto-links
     # *.syso files found in the main package's directory.
     # Regenerated only when missing or when a source is newer than it.
     $ico = "assets\app.ico"
     $gen = "tools\genicon\main.go"
-    $syso = "cmd\olx-native\app_rsrc_windows_amd64.syso"
+    $syso = "cmd\my-olx\app_rsrc_windows_amd64.syso"
     function Newer([string]$a, [string]$b) {
         (Get-Item $a).LastWriteTime -gt (Get-Item $b).LastWriteTime
     }
@@ -80,8 +80,8 @@ try {
         New-Item -ItemType Directory -Force -Path $outDir | Out-Null
     }
     go build -trimpath `
-        -ldflags "-X olxnative/internal/app.Version=$Version -s -w" `
-        -o $Output ./cmd/olx-native
+        -ldflags "-X myolx/cmd/my-olx.Version=$Version -s -w" `
+        -o $Output ./cmd/my-olx
     if ($LASTEXITCODE -ne 0) { throw "go build failed" }
 
     Write-Host "-- smoke: -version"

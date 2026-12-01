@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"olxnative/internal/olx/client"
+	"myolx/internal/olx/client"
 )
 
 // datadomePage mirrors the verified DataDome challenge body (403,

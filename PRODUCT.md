@@ -1,8 +1,8 @@
-# PRODUCT.md — OLX Native
+# PRODUCT.md — My OLX
 
 ## Ce este
 
-OLX Native este o aplicație desktop nativă pentru Windows: un strat de
+My OLX este o aplicație desktop nativă pentru Windows: un strat de
 navigare peste olx.ro, randat nativ (WebGPU) cu toolkit-ul gogpu/ui —
 nu un webview și nu un wrapper. Utilizatorul caută, răsfoiește și
 deschide anunțuri OLX reale, în tab-uri native, cu filtre, favorite
@@ -71,6 +71,6 @@ complete în DESIGN.md (world: night-standard).
 - Utilizatorul preferă un accent NON-verde-OLX pentru că a cerut o
   direcție „de la 0” — accentul e un albastru rece, utilitar (#2563EB,
   contrast AA pe butonul primar), nu un port al verdelui OLX web.
-- Numele „OLX Native” și rolul funcțional rămân; doar lumea vizuală e
+- Numele „My OLX” și rolul funcțional rămân; doar lumea vizuală e
   înlocuită. Conținutul, copy-ul onest în română și structura funcțională
   (tab-uri, filtre, favorite, cont) sunt adevăr de produs — se păstrează.

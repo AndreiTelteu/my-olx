@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 func testSummary(id string, numeric int64) models.ListingSummary {

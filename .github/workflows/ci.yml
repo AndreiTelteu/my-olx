@@ -47,4 +47,4 @@ jobs:
 
       - name: Build binary (Windows)
         if: matrix.os == 'windows-latest'
-        run: go build -o bin/olx-native.exe ./cmd/olx-native
+        run: go build -o bin/my-olx.exe ./cmd/my-olx

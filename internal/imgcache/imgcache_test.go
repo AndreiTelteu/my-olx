@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"olxnative/internal/olx/client"
+	"myolx/internal/olx/client"
 )
 
 // fakeFetcher serves deterministic test images (and typed refusals).

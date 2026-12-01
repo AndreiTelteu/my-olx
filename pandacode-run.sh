@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Preview OLX Native with live frontend reload (Wails dev: vite + rebuilt Go binary).
+# Preview My OLX with live frontend reload (Wails dev: vite + rebuilt Go binary).
 # Runs in the foreground; stop with Ctrl+C. Requires wails3 on PATH.
 set -euo pipefail
 cd "$(dirname "$0")"

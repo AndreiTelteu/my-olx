@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"olxnative/internal/olx/client"
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/client"
+	"myolx/internal/olx/models"
 )
 
 // ratingCacheTTL bounds how long one seller's rating summary is served

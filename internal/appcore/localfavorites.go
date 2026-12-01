@@ -27,8 +27,8 @@ import (
 	"sync"
 	"time"
 
-	"olxnative/internal/olx/models"
-	"olxnative/internal/olx/parser"
+	"myolx/internal/olx/models"
+	"myolx/internal/olx/parser"
 )
 
 const (

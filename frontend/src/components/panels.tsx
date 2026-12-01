@@ -1,5 +1,5 @@
 import { createResource, createSignal, Show } from "solid-js";
-import { AppService } from "../../bindings/olxnative/cmd/olx-native";
+import { AppService } from "../../bindings/myolx/cmd/my-olx";
 import Panel, { DataRow } from "./Panel";
 
 /**
@@ -18,7 +18,7 @@ export function SearchPanel() {
     <div class="panel-grid">
       <Panel
         title="Căutare pe olx.ro"
-        hint="Binarul legacy (cmd/olx-native) rămâne disponibil până la comutare; ambele binare scriu același workspace.json și nu trebuie rulate simultan."
+        hint="Binarul legacy (cmd/my-olx) rămâne disponibil până la comutare; ambele binare scriu același workspace.json și nu trebuie rulate simultan."
       >
         <p class="panel-note">
           Paginile de căutare și de detaliu sunt în plină migrare către noul

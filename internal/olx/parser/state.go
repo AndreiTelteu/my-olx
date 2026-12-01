@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // The secondary structured sources of the current olx.ro markup:

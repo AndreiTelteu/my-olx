@@ -1,5 +1,5 @@
 // Package persistence defines and stores the durable "workspace" document
-// for OLX Native.
+// for My OLX.
 //
 // The workspace is a single versioned JSON file that must survive
 // application restarts. It currently carries:

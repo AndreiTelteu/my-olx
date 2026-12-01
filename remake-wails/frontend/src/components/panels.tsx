@@ -1,7 +1,7 @@
 import { createResource, createSignal, onCleanup, onMount, Show } from "solid-js";
 import type { JSX } from "solid-js";
 import { Events, System, Window } from "@wailsio/runtime";
-import { GreetService } from "../../bindings/olxnative/remake-wails";
+import { GreetService } from "../../bindings/myolx/remake-wails";
 import {
   auroraPaused,
   frameless,
@@ -272,7 +272,7 @@ export function AboutTab(): JSX.Element {
     <div class="panel-grid">
       <Panel title="What this is">
         <p class="panel-note">
-          A UI test mock for the OLX Native remake evaluation (Wails v3 +
+          A UI test mock for the My OLX remake evaluation (Wails v3 +
           SolidJS) — a windowing/glass laboratory, not a product. No listings,
           login or favourites live here, and anything not implemented says so.
         </p>

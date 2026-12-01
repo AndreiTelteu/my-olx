@@ -52,7 +52,7 @@ export default function Titlebar() {
         <div class="titlebar-mark" aria-hidden="true">
           OLX
         </div>
-        <span class="titlebar-title">OLX Native — Remake UI Lab</span>
+        <span class="titlebar-title">My OLX — Remake UI Lab</span>
         <span class="titlebar-tag" title="Visual / windowing test mock, not a product">
           mock
         </span>

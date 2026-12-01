@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"olxnative/internal/persistence"
+	"myolx/internal/persistence"
 )
 
 // TestGoldenFixtureV1 pins the on-disk schema of the shipped fixture.

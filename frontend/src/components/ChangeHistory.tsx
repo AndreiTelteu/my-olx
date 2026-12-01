@@ -1,7 +1,7 @@
 import { For, Show, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 import Icon from "./icons";
-import { ChangeField, type ChangeGroup } from "../../bindings/olxnative/internal/appcore/models";
+import { ChangeField, type ChangeGroup } from "../../bindings/myolx/internal/appcore/models";
 
 /**
  * The ad change-history popup of the listing detail, opened from the

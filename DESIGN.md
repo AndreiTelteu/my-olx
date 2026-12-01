@@ -1,5 +1,5 @@
 ---
-name: OLX Native
+name: My OLX
 description: Aplicație Windows dark peste date reale olx.ro — sticlă lichidă a rail-ului de tab-uri extinsă cu reținere pe chrome și overlay-uri, peste o foaie de conținut calmă, aproape opacă.
 colors:
   root: "#0A0C0E"
@@ -175,7 +175,7 @@ components:
     padding: "8px 16px 8px 11px"
 ---
 
-# Design System: OLX Native
+# Design System: My OLX
 
 <!-- Lumea aceasta a ÎNLOCUIT lumea-sămânță „night-standard" (care interzicea sticla), la cererea explicită a utilizatorului de redesign complet cu liquid glass. Rail-ul de tab-uri e păstrat neatins: e componenta pe care utilizatorul o iubește. Documentat din cod (frontend/src/styles.css, app.css, components/*.tsx), nu din intenții. -->
 

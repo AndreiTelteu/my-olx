@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 func historyDetail(id string, numeric int64, price float64) models.ListingDetail {

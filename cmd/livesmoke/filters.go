@@ -14,17 +14,17 @@ import (
 	"strings"
 	"time"
 
-	"olxnative/internal/imgcache"
-	"olxnative/internal/olx/client"
-	"olxnative/internal/olx/models"
-	"olxnative/internal/olx/parser"
+	"myolx/internal/imgcache"
+	"myolx/internal/olx/client"
+	"myolx/internal/olx/models"
+	"myolx/internal/olx/parser"
 )
 
 func runFiltersSmoke(ctx context.Context) {
 	hc := client.New(client.Options{RequestGap: 3 * time.Second})
 	ic := client.NewImageClient(client.ImageOptions{})
 	runner := func(f func()) { f() } // synchronous stand-in for the UI thread
-	store := imgcache.New(ic, runner, imgcache.Options{Dir: filepath.Join(os.TempDir(), "olxnative-smoke-images")})
+	store := imgcache.New(ic, runner, imgcache.Options{Dir: filepath.Join(os.TempDir(), "myolx-smoke-images")})
 
 	probe := func(name string, q models.SearchQuery, wantMinCards int) {
 		u, err := hc.SearchURL(q)

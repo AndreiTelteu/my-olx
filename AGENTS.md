@@ -1,13 +1,14 @@
 # AGENTS.md — contributor & subagent instructions
 
-Durable instructions for any human or AI agent contributing to OLX Native.
+Durable instructions for any human or AI agent contributing to My OLX.
 Read this file before your first change; the manager relies on it.
 
 ## Project identity
 
-- Module path is `olxnative` (local, deliberately ownerless). If a remote
-  repository is chosen later, rename it in `go.mod` with
-  `go mod edit -module <new-path>` and fix imports in one pass.
+- Module path is `myolx`; the repository lives at
+  `github.com/AndreiTelteu/my-olx`. If the repository ever moves, rename
+  the module in `go.mod` with `go mod edit -module <new-path>` and fix
+  imports in one pass.
 - Target: Windows first. All OS-specific code lives behind build tags,
   currently only in `internal/winbounds`. Never call Win32/OS APIs from
   application packages.
@@ -20,13 +21,13 @@ Read this file before your first change; the manager relies on it.
 
 ## Architecture boundaries
 
-- `internal/olx` may not import `cmd/olx-native` or frontend packages.
+- `internal/olx` may not import `cmd/my-olx` or frontend packages.
 - HTTP lives only in `internal/olx/client` and `internal/session`
   (including `session/browser`, the local DevTools connection).
   The frontend never performs HTTP requests; all data comes through Go
   service bindings.
 - `internal/persistence` is a leaf package: no Wails, no HTTP, no OS APIs.
-- Window geometry is owned by `cmd/olx-native` (Wails window APIs).
+- Window geometry is owned by `cmd/my-olx` (Wails window APIs).
 
 ## Threading model
 
@@ -35,7 +36,7 @@ Read this file before your first change; the manager relies on it.
   session refresh, file IO) must accept a `context.Context` cancelled on
   exit or tab discard. No unbounded background work.
 - Window geometry is observed through Wails window events/APIs in
-  `cmd/olx-native`; do not call OS window APIs elsewhere.
+  `cmd/my-olx`; do not call OS window APIs elsewhere.
 
 ## Behavior honesty
 

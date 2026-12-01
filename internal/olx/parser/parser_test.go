@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"olxnative/internal/olx/models"
-	"olxnative/internal/olx/parser"
+	"myolx/internal/olx/models"
+	"myolx/internal/olx/parser"
 )
 
 // updateGolden regenerates the golden files when -update-golden is

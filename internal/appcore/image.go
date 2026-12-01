@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"olxnative/internal/crash"
-	"olxnative/internal/imgcache"
-	"olxnative/internal/olx/client"
+	"myolx/internal/crash"
+	"myolx/internal/imgcache"
+	"myolx/internal/olx/client"
 )
 
 // galleryVariantW/H is the CDN sizing parameter for gallery rows

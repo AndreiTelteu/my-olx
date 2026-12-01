@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 func TestNewSearchQueryDefaults(t *testing.T) {

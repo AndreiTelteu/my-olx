@@ -12,15 +12,15 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 
-	"olxnative/internal/appcore"
-	"olxnative/internal/crash"
-	"olxnative/internal/persistence"
+	"myolx/internal/appcore"
+	"myolx/internal/crash"
+	"myolx/internal/persistence"
 )
 
 var Version = "0.1.0-dev"
 
 const Stage = "6-wails-m4"
-const AppName = "OLX Native"
+const AppName = "My OLX"
 
 const startupRestoreTimeout = 5 * time.Second
 const geometryDebounce = 100 * time.Millisecond
@@ -66,7 +66,7 @@ func main() {
 
 	app := application.New(application.Options{
 		Name:        AppName,
-		Description: "OLX Native (Wails)",
+		Description: "My OLX (Wails)",
 		Services: []application.Service{
 			application.NewService(&AppService{
 				reporter: reporter,

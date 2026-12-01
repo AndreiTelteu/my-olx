@@ -1,6 +1,6 @@
 import { Show, createResource, createSignal, onCleanup, onMount } from "solid-js";
 import { Events, Window } from "@wailsio/runtime";
-import { AppService } from "../../bindings/olxnative/cmd/olx-native";
+import { AppService } from "../../bindings/myolx/cmd/my-olx";
 import Icon from "./icons";
 
 /**
@@ -62,10 +62,7 @@ export default function Titlebar(props: TitlebarProps) {
         <div class="titlebar-mark" aria-hidden="true">
           OLX
         </div>
-        <span class="titlebar-title">OLX Native</span>
-        <span class="titlebar-tag" title="Binarul Wails (migrarea ADR-012, faza M1) rulează în paralel cu binarul gogpu">
-          migrare M4
-        </span>
+        <span class="titlebar-title">My OLX</span>
         <Show when={info()}>
           {(i) => (
             <span class="titlebar-version">v{i().version}</span>

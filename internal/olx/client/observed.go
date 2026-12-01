@@ -26,7 +26,7 @@ const GraphQLURL = "https://production-graphql.eu-sharedservices.olxcdn.com/grap
 // observedAdsLimit matches the site's own cap of 150 saved ads.
 const observedAdsLimit = 150
 
-const observedAdsQuery = `query OLXNativeObservedAds($limit: Int, $offset: Int) {
+const observedAdsQuery = `query MyOLXObservedAds($limit: Int, $offset: Int) {
   clientCompatibleObservedAds(limit: $limit, offset: $offset) {
     data {
       id

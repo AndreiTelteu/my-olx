@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // ErrObservedUnauthorized is a GraphQL answer that refuses the account.

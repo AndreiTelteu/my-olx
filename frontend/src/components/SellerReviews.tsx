@@ -1,10 +1,10 @@
 import { For, Show, createResource, createSignal, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 import Icon from "./icons";
-import * as TabService from "../../bindings/olxnative/cmd/olx-native/tabservice";
-import type { ListingDetail } from "../../bindings/olxnative/internal/olx/models/models";
-import type { SellerReview } from "../../bindings/olxnative/internal/olx/models/models";
-import type { SellerRatingDelivery, SellerReviewsDelivery } from "../../bindings/olxnative/internal/appcore/models";
+import * as TabService from "../../bindings/myolx/cmd/my-olx/tabservice";
+import type { ListingDetail } from "../../bindings/myolx/internal/olx/models/models";
+import type { SellerReview } from "../../bindings/myolx/internal/olx/models/models";
+import type { SellerRatingDelivery, SellerReviewsDelivery } from "../../bindings/myolx/internal/appcore/models";
 
 /**
  * Seller block of the listing detail: the seller's public name, the

@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import type { TabSnapshot, PageState } from "../bindings/olxnative/internal/appcore/models";
+import type { TabSnapshot, PageState } from "../bindings/myolx/internal/appcore/models";
 import { seedCategories } from "./categories";
 
 export const [tabs, setTabs] = createSignal<TabSnapshot[]>([]);

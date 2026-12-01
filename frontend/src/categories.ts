@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
-import * as TabService from "../bindings/olxnative/cmd/olx-native/tabservice";
-import type { CategoryInfo } from "../bindings/olxnative/internal/olx/models/models";
+import * as TabService from "../bindings/myolx/cmd/my-olx/tabservice";
+import type { CategoryInfo } from "../bindings/myolx/internal/olx/models/models";
 
 // The OLX category tree as a process-wide store: the category picker is
 // always visible, so the tree must exist even on a fresh tab, before

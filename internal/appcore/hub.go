@@ -11,7 +11,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // EventSink receives the core's published state. The host implements

@@ -4,7 +4,7 @@ package browser
 // Edge (headless) against a local page that behaves like a signed-in
 // site.
 //
-//	OLXNATIVE_BROWSER_TEST=1 go test ./internal/session/browser
+//	MYOLX_BROWSER_TEST=1 go test ./internal/session/browser
 
 import (
 	"context"
@@ -39,8 +39,8 @@ func TestOfferTakesOnlyLiveAccessTokens(t *testing.T) {
 }
 
 func TestRealBrowserSignIn(t *testing.T) {
-	if os.Getenv("OLXNATIVE_BROWSER_TEST") == "" {
-		t.Skip("set OLXNATIVE_BROWSER_TEST=1 to drive the installed browser")
+	if os.Getenv("MYOLX_BROWSER_TEST") == "" {
+		t.Skip("set MYOLX_BROWSER_TEST=1 to drive the installed browser")
 	}
 	token := testToken(time.Now().Add(10*time.Minute), "app")
 	const renewal = "renewal-token-0123456789abcdef"
@@ -79,8 +79,8 @@ func TestRealBrowserSignIn(t *testing.T) {
 }
 
 func TestRealBrowserClosedWindow(t *testing.T) {
-	if os.Getenv("OLXNATIVE_BROWSER_TEST") == "" {
-		t.Skip("set OLXNATIVE_BROWSER_TEST=1 to drive the installed browser")
+	if os.Getenv("MYOLX_BROWSER_TEST") == "" {
+		t.Skip("set MYOLX_BROWSER_TEST=1 to drive the installed browser")
 	}
 	loaded := make(chan struct{}, 1)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {

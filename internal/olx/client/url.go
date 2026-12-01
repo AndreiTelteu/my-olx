@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // URL builders for the page shapes olx.ro serves today. They encode

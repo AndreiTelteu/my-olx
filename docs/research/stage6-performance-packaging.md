@@ -26,12 +26,12 @@ flushBoundaryToTexture; gg v0.52.6 `context.go` FlushGPUWithView,
 - gogpu/ui's own examples and `desktop/doc.go` document the requirement
   ("If github.com/gogpu/gg/gpu is imported via blank import, GPU SDF
   acceleration is active").
-- **OLX Native never imported it.** Consequence: with a perfectly
+- **My OLX never imported it.** Consequence: with a perfectly
   capable GPU selected (the log showed the Vulkan adapter picking the
   RX 7900 XTX), the whole UI was still rasterized on the CPU — not a
   per-operation fallback, the entire rendering path.
 - Fix: blank import `_ "github.com/gogpu/gg/gpu"` in
-  `cmd/olx-native/main.go` (one line, no new module — gg v0.52.6 was
+  `cmd/my-olx/main.go` (one line, no new module — gg v0.52.6 was
   already pinned via gogpu/ui).
 
 Measured effect (first ~8 s of a live run, restored search tab, cached
@@ -135,8 +135,8 @@ Reading:
 ## 6. Packaging outcome
 
 - `scripts/build.ps1` (PowerShell, no Make): runs gofmt/vet/test gates,
-  then `go build -trimpath -ldflags "-X olxnative/internal/app.Version=<v> -s -w"`
-  into `bin/olx-native.exe`, `CGO_ENABLED=0` enforced; `olx-native.exe
+  then `go build -trimpath -ldflags "-X myolx/internal/app.Version=<v> -s -w"`
+  into `bin/my-olx.exe`, `CGO_ENABLED=0` enforced; `my-olx.exe
   -version` prints the stamped version (feeds the honest User-Agent and
   the startup log line too).
 - Smoke on the produced exe (0.6.0-stage6): launch → restore seeded

@@ -68,7 +68,7 @@ func TestImageClientHonestHeaders(t *testing.T) {
 	if _, err := c.GetImage(context.Background(), srv.URL+"/a.jpg"); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(gotUA, "OLXNative/") {
+	if !strings.Contains(gotUA, "MyOLX/") {
 		t.Errorf("User-Agent %q does not identify the app honestly", gotUA)
 	}
 	if gotReferer != "" {

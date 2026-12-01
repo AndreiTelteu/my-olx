@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"olxnative/internal/olx/client"
-	"olxnative/internal/olx/models"
-	"olxnative/internal/session"
+	"myolx/internal/olx/client"
+	"myolx/internal/olx/models"
+	"myolx/internal/session"
 )
 
 func TestAccountServiceCompilesAndHonest(t *testing.T) {

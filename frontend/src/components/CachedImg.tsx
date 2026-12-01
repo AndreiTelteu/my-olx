@@ -1,5 +1,5 @@
 import { Show, createEffect, createSignal, onCleanup, type JSX } from "solid-js";
-import * as TabService from "../../bindings/olxnative/cmd/olx-native/tabservice";
+import * as TabService from "../../bindings/myolx/cmd/my-olx/tabservice";
 
 /**
  * One favorites-row thumbnail served through the Go image store's disk

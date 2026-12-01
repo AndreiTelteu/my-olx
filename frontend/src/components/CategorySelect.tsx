@@ -1,7 +1,7 @@
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 import Icon from "./icons";
 import { categories, catsState, ensureCategories, forceCategories } from "../categories";
-import type { CategoryInfo } from "../../bindings/olxnative/internal/olx/models/models";
+import type { CategoryInfo } from "../../bindings/myolx/internal/olx/models/models";
 
 /**
  * CategorySelect — the always-visible category picker for the search

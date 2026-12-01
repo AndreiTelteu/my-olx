@@ -1,4 +1,4 @@
-# ROADMAP OLX Native
+# ROADMAP My OLX
 
 Etape secvențiale — fiecare începe doar după ce etapa precedentă își
 îndeplinește poarta de acceptare. Managerul orquestrează; un agent pe
@@ -196,7 +196,7 @@ secțiunea „Limitări cunoscute”, politica allowlist CDN în secțiunea de
 riscuri.
 
 **Poartă de acceptare (doar porțile verificate):**
-- [x] binar Windows distribuibil (`bin/olx-native.exe` din
+- [x] binar Windows distribuibil (`bin/my-olx.exe` din
       `scripts/build.ps1`, `CGO_ENABLED=0`, versiune ștampilată;
       `-version` funcțional). Pornirea pe mașină fără Go nu a putut fi
       verificată fizic din harness (o singură mașină de dezvoltare

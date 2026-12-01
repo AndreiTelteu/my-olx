@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"olxnative/internal/session"
+	"myolx/internal/session"
 )
 
 // StartURL is the account page: signed out, the site leads to its login.

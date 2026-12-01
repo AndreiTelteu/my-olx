@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // pageCollector records the page states the hub published.

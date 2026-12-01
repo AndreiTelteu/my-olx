@@ -6,8 +6,8 @@ package appcore
 // tabs.go mapping helpers.
 
 import (
-	"olxnative/internal/olx/models"
-	"olxnative/internal/persistence"
+	"myolx/internal/olx/models"
+	"myolx/internal/persistence"
 )
 
 // publishLocked mirrors the tab state for persistence and collects the

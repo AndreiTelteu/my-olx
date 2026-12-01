@@ -1,8 +1,8 @@
 @echo off
-rem build.bat - one-click Windows build entry for OLX Native.
+rem build.bat - one-click Windows build entry for My OLX.
 rem
 rem The build itself lives in scripts\build.ps1 (gofmt/vet/test, icon
-rem resources, version stamp, smoke test) and writes bin\olx-native.exe.
+rem resources, version stamp, smoke test) and writes bin\my-olx.exe.
 rem This wrapper only finds the right PowerShell, forwards the arguments
 rem and propagates the exit code, so there is a single build implementation.
 rem
@@ -10,7 +10,7 @@ rem Usage:
 rem   build.bat
 rem   build.bat -SkipTests
 rem   build.bat -Version 0.6.0 -SkipTests
-rem   build.bat -Output bin\olx-native-dev.exe
+rem   build.bat -Output bin\my-olx-dev.exe
 setlocal EnableExtensions
 
 set "ROOT=%~dp0"

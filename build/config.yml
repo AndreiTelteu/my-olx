@@ -1,13 +1,13 @@
-# Wails3 dev-mode configuration for the parallel olx-native-wails binary
+# Wails3 dev-mode configuration for the parallel my-olx-wails binary
 # (ADR-012 M1). Consumed by `wails3 dev -config ./build/config.yml`.
 version: '3'
 
 info:
-  companyName: "OLX Native"
-  productName: "olx-native"
+  companyName: "My OLX"
+  productName: "my-olx"
   productIdentifier: "ro.olx.native.wails"
-  description: "OLX Native (Wails shell, migration M1)"
-  copyright: "(c) 2026, OLX Native"
+  description: "My OLX (Wails shell, migration M1)"
+  copyright: "(c) 2026, My OLX"
   comments: "Parallel Wails binary of the ADR-012 migration"
   version: "0.1.0"
 

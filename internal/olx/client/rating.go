@@ -37,7 +37,7 @@ import (
 	"strings"
 	"time"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // RatingHost is the explicit host of OLX's public ratings service,

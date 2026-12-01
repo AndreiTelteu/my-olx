@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"olxnative/internal/cache"
+	"myolx/internal/cache"
 )
 
 func TestSetGet(t *testing.T) {

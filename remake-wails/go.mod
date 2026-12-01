@@ -1,4 +1,4 @@
-module olxnative/remake-wails
+module myolx/remake-wails
 
 go 1.26.0
 

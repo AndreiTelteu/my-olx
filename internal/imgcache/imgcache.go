@@ -40,7 +40,7 @@ import (
 	"golang.org/x/image/draw"
 	"golang.org/x/image/webp" // registers the WebP decoder
 
-	"olxnative/internal/olx/client"
+	"myolx/internal/olx/client"
 )
 
 // Named decoder imports matter only for their init-time registration

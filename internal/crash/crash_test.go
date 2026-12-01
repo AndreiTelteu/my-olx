@@ -78,14 +78,14 @@ func TestGuardWritesReportAndRepanics(t *testing.T) {
 	}
 	report := string(b)
 	for _, want := range []string{
-		"OLX Native crash report",
+		"My OLX crash report",
 		"version=0.0-test stage=hotfix",
 		"panic=boom: strip index out of range",
 		"gesture: middle-click row 0",
 		"open listing in new tab (background)",
 		"--- stack ---",
 		"--- all goroutines ---",
-		"olxnative/internal/crash",
+		"myolx/internal/crash",
 	} {
 		if !strings.Contains(report, want) {
 			t.Errorf("report missing %q:\n%s", want, report)

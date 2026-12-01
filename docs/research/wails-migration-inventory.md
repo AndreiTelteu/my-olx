@@ -44,8 +44,8 @@ The split below is the summary; the features are the evidence.
 | `internal/winbounds` | Win32 window read/set, monitors, pure `ClampPosition` | **deleted at cutover**; window APIs move to Wails runtime; the pure clamp function is relocated (no OS code) |
 | `internal/app` | bootstrap, `uiRunner`, tab mirror, services (search/account/images), window state mapping | **service layer** — `searchService`, `accountService`, `imageService`, `pageMemory`, `tabMirror` logic preserved nearly verbatim; `app.go` gogpu bootstrap and `uiRunner` deleted/replaced |
 | `internal/ui` | all gogpu widgets (shell, tabs, pages, panels, gestures, theme, painters) | **deleted at cutover**; replaced by the SolidJS frontend |
-| `cmd/olx-native` | gogpu binary (blank `gg/gpu` import) | **stays untouched until cutover** (parallel run), then replaced |
-| `cmd/olx-native-wails` | — | **new** parallel binary (M1..M4), becomes the only binary at M5 |
+| `cmd/my-olx` | gogpu binary (blank `gg/gpu` import) | **stays untouched until cutover** (parallel run), then replaced |
+| `cmd/my-olx-wails` | — | **new** parallel binary (M1..M4), becomes the only binary at M5 |
 | `internal/ui` tests (dispatch harness, screenshots, redesign/stage tests) | offline gogpu harnesses | **deleted with the package**; replaced by offline frontend tests (mocked bindings) + service-level Go tests |
 | `tools` (rsrc icon) | PE icon resource attempt (documented impossible with gogpu) | **obsolete**: Wails build embeds `appicon` properly |
 
@@ -65,7 +65,7 @@ The split below is the summary; the features are the evidence.
   DWM as 1 — the see-through never composites today (DESIGN.md "Glass").
 - **Fate:** frontend (CSS) + Wails window options.
 - **Target:** `BackgroundTypeTranslucent` + `Windows.BackdropType: Acrylic`
-  set once at creation in `cmd/olx-native-wails/main.go` (v3.1.0:
+  set once at creation in `cmd/my-olx-wails/main.go` (v3.1.0:
   creation-time-only, verified in remake-wails); liquid-glass CSS recipes
   ported from `remake-wails/frontend`. Theme tokens (`internal/ui/theme.go`,
   DESIGN.md frontmatter) become CSS custom properties in the frontend.
@@ -138,7 +138,7 @@ The split below is the summary; the features are the evidence.
 
 ### A5. GPU renderer knob (gg/gpu blank import, software fallback)
 
-- **Today:** `cmd/olx-native/main.go` blank import of `github.com/gogpu/gg/gpu`;
+- **Today:** `cmd/my-olx/main.go` blank import of `github.com/gogpu/gg/gpu`;
   software fallback documented (`GOGPU_GRAPHICS_API=software`).
 - **Fate:** deleted.
 - **Target:** rendering is WebView2's; no Go renderer knob exists anymore.
@@ -571,10 +571,10 @@ The split below is the summary; the features are the evidence.
 
 ### G2. CLI flags & data dir
 
-- **Today:** `-data-dir`, `-version` (`cmd/olx-native/main.go`,
-  `internal/app/options.go` `ResolveDataDir` → `%APPDATA%/OLX Native`).
+- **Today:** `-data-dir`, `-version` (`cmd/my-olx/main.go`,
+  `internal/app/options.go` `ResolveDataDir` → `%APPDATA%/My OLX`).
 - **Fate:** **reuse as-is.**
-- **Target:** identical flags in `cmd/olx-native-wails`; data dir
+- **Target:** identical flags in `cmd/my-olx-wails`; data dir
   unchanged so the migration transparently adopts an existing
   workspace.json + session.bin + images cache.
 - **Risks:** none. (Sharing one data dir between the parallel binaries is
@@ -597,7 +597,7 @@ The split below is the summary; the features are the evidence.
 
 ### G4. Headless test harnesses (gogpu uitest, screenshots, dispatch)
 
-- **Today:** `internal/ui/*_test.go` (dispatch harness, `OLXNATIVE_SHOTS`
+- **Today:** `internal/ui/*_test.go` (dispatch harness, `MYOLX_SHOTS`
   PNG states, redesign/stage regression tests), `internal/app/*_test.go`
   (services, integration scenarios).
 - **Fate:** `internal/app` tests adapt; `internal/ui` tests die at

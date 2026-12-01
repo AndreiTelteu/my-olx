@@ -3,7 +3,7 @@ package appcore
 import (
 	"time"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // Persistence kind values of the schema (persistence.TabState.Kind).

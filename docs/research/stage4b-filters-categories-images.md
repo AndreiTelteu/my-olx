@@ -2,7 +2,7 @@
 
 All observations come from a bounded pass of ordinary plain GETs
 against public olx.ro pages with the application's own honest client
-(`OLXNative/…`, 3–4 s between requests, no cookies beyond the session
+(`MyOLX/…`, 3–4 s between requests, no cookies beyond the session
 jar's public pages, no anti-bot probing of any kind — a page that
 looked like a challenge was never pursued). Roughly 40 requests total,
 listed below by conclusion. Everything here is sanitized: no cookies,

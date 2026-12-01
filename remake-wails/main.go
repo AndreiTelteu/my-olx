@@ -28,7 +28,7 @@ func init() {
 // "UI Test Lab" window, and starts a goroutine that emits a time-based event every second. It subsequently
 // runs the application and logs any error that might occur.
 //
-// This binary is a UI test mock for the OLX Native remake, not a product. The
+// This binary is a UI test mock for the My OLX remake, not a product. The
 // window demonstrates the approved "hybrid" glass architecture:
 //
 //  1. OS-level Acrylic backdrop (DWM) blurs the REAL desktop behind the
@@ -47,7 +47,7 @@ func main() {
 	// 'Mac' options tailor the application when running an macOS.
 	app := application.New(application.Options{
 		Name:        "remake-wails",
-		Description: "UI test mock for the OLX Native remake (not a product)",
+		Description: "UI test mock for the My OLX remake (not a product)",
 		Services: []application.Service{
 			application.NewService(&GreetService{}),
 		},
@@ -70,7 +70,7 @@ func main() {
 	// Both options apply only at window creation in v3.1.0, so they are set
 	// here exactly once and never re-applied.
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:          "OLX Native — Remake UI Lab",
+		Title:          "My OLX — Remake UI Lab",
 		Frameless:      true,
 		Width:          1000,
 		Height:         660,

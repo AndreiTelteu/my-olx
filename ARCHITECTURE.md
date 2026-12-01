@@ -1,4 +1,4 @@
-# Arhitectură OLX Native
+# Arhitectură My OLX
 
 Document de referință pentru structura aplicației. Concis; deciziile
 detaliate sunt în `docs/decisions/`.
@@ -7,7 +7,7 @@ detaliate sunt în `docs/decisions/`.
 
 ```
 ┌────────────────────────────────────────────────────────────┐
-│  cmd/olx-native (main: flags, logging, apel app.Run)       │
+│  cmd/my-olx (main: flags, logging, apel app.Run)       │
 ├────────────────────────────────────────────────────────────┤
 │  internal/app — bootstrap & orchestrare                    │
 │    • încarcă workspace-ul (internal/persistence)           │
@@ -86,7 +86,7 @@ detaliate sunt în `docs/decisions/`.
 - **Scurtături**: Ctrl+T / Ctrl+W / Alt+←/→ interceptate la rădăcina
   shell-ului; Ctrl+Tab rămâne limitare documentată a gogpu/ui v0.1.55
   (managerul de focus consumă Tab înaintea arborelui; ADR-007).
-- **Randarea GPU**: `cmd/olx-native` importă blank
+- **Randarea GPU**: `cmd/my-olx` importă blank
   `github.com/gogpu/gg/gpu` — fără acest import acceleratorul GPU din
   gg nu se înregistrează și desktop render loop randa totul pe CPU
   (mesaj „gg: falling back to CPU rendering”); importul e obligatoriu

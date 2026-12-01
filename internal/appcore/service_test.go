@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"olxnative/internal/cache"
-	"olxnative/internal/olx/client"
-	"olxnative/internal/olx/models"
-	"olxnative/internal/persistence"
+	"myolx/internal/cache"
+	"myolx/internal/olx/client"
+	"myolx/internal/olx/models"
+	"myolx/internal/persistence"
 )
 
 func newTestService(t *testing.T, handler http.Handler) (*SearchService, *httptest.Server) {

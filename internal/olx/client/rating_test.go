@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"olxnative/internal/olx/client"
+	"myolx/internal/olx/client"
 )
 
 // The fixtures are real captures from the ratings CDN, observed live
@@ -56,7 +56,7 @@ func newRatingTestClient(t *testing.T, baseURL string) *client.RatingClient {
 	return client.NewRatingClient(client.RatingOptions{
 		BaseURL:    baseURL,
 		RequestGap: time.Millisecond,
-		UserAgent:  "OLXNative/test",
+		UserAgent:  "MyOLX/test",
 	})
 }
 

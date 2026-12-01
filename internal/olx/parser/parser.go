@@ -1,4 +1,4 @@
-// Package parser transforms captured olx.ro HTML into olxnative
+// Package parser transforms captured olx.ro HTML into myolx
 // models. It is pure: no network, no clock, no OS.
 //
 // Primary source is the server-rendered DOM (data-testid markers of the
@@ -16,7 +16,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // ErrUnsupportedMarkup reports a page whose expected structure is

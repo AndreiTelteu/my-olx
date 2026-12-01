@@ -23,7 +23,7 @@ var errUnsupportedProtector = errors.New("protector unsupported")
 
 // dpapiEntropy binds the ciphertext to this application and purpose,
 // in addition to DPAPI's per-user scoping.
-var dpapiEntropy = []byte("olxnative session v1")
+var dpapiEntropy = []byte("myolx session v1")
 
 // windowsProtector implements protector with DPAPI.
 type windowsProtector struct{}
@@ -41,7 +41,7 @@ func (windowsProtector) Protect(plain []byte) ([]byte, error) {
 	var out windows.DataBlob
 	if err := windows.CryptProtectData(
 		&in,
-		utf16Ptr("OLX Native session"),
+		utf16Ptr("My OLX session"),
 		&entropy,
 		0,
 		nil,

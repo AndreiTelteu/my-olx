@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"olxnative/internal/olx/models"
+	"myolx/internal/olx/models"
 )
 
 // pageKind identifies what one history entry holds.

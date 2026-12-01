@@ -9,7 +9,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 
-	"olxnative/internal/persistence"
+	"myolx/internal/persistence"
 )
 
 type geometryWindow interface {
