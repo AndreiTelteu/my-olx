@@ -283,11 +283,25 @@ code { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.85em; }
 
 .tab-close {
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
   margin-left: var(--space-xs);
-  color: var(--text-muted);
+  margin-right: -5px;
+  border-radius: 5px;
+  color: var(--text-secondary);
   cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
 }
-.tab-close:hover { color: var(--text-primary); }
+.tab-close:hover {
+  color: var(--text-primary);
+  background: var(--border-strong);
+}
+.tab-close:active {
+  color: var(--on-accent);
+  background: var(--accent);
+}
 
 /* Liquid-glass active tab, measured from the active button in JS. The box
    adds one radius above and below the button for the inverted corners; the

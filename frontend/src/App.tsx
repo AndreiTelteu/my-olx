@@ -9,6 +9,7 @@ import RowSheen from "./components/RowSheen";
 import PriceChart from "./components/PriceChart";
 import SafeImg from "./components/SafeImg";
 import ContextMenu from "./components/ContextMenu";
+import CategorySelect from "./components/CategorySelect";
 import Toasts, { toast } from "./components/Toasts";
 import TabShape, { type TabShapeSize } from "./components/TabShape";
 import { createTabReorder } from "./tabReorder";
@@ -19,7 +20,6 @@ import { DeliveryErrorKind } from "../bindings/olxnative/internal/appcore/models
 import type { TabSnapshot, PageState, FavoriteRow, PricePoint } from "../bindings/olxnative/internal/appcore/models";
 import type { ListingSummary } from "../bindings/olxnative/internal/olx/models/models";
 import type { ListingDetail } from "../bindings/olxnative/internal/olx/models/models";
-import type { CategoryInfo } from "../bindings/olxnative/internal/olx/models/models";
 
 const LiquidFilter = () => (
   <svg class="lg-defs" aria-hidden="true">
@@ -542,20 +542,6 @@ export default function App() {
     if (id) void TabService.SetCategory(id, value);
   };
 
-  function categoryChain(cats: CategoryInfo[], cat: CategoryInfo): string {
-    const byId = new Map(cats.map((c) => [c.ID, c]));
-    if (!byId.has(cat.ID)) return "";
-    const segs: string[] = [];
-    let cur: CategoryInfo | undefined = cat;
-    for (let depth = 0; depth < 8 && cur; depth++) {
-      segs.unshift(cur.Slug);
-      if (cur.ParentID === 0) break;
-      const parent = byId.get(cur.ParentID);
-      if (!parent || parent.ID === cur.ID) return "";
-      cur = parent;
-    }
-    return segs.join("/");
-  }
 
   // scroll
   let scrollRef: HTMLDivElement | undefined;
@@ -724,7 +710,9 @@ export default function App() {
           aria-label="Închide fila"
           onClick={(e) => { e.stopPropagation(); closeTab(t.id); }}
         >
-          ×
+          <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+            <path d="M2.2 2.2 L9.8 9.8 M9.8 2.2 L2.2 9.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
         </span>
       </Show>
     </button>
@@ -1330,23 +1318,14 @@ export default function App() {
                             }}
                           />
                         </label>
-                        <Show when={(p().filters?.Categories?.length ?? 0) > 0}>
-                          <label class="chip chip-select glass glass-quiet">
-                            <select
-                              aria-label="Categorie"
-                              value={p().categoryId ?? ""}
-                              onChange={(e) => onCategoryChange((e.currentTarget as HTMLSelectElement).value)}
-                            >
-                              <option value="">Toate</option>
-                              <For each={p().filters!.Categories}>
-                                {(c) => (
-                                  <option value={categoryChain(p().filters!.Categories ?? [], c)}>{c.Name}</option>
-                                )}
-                              </For>
-                            </select>
-                            <Icon name="chevronDown" />
-                          </label>
-                        </Show>
+                        {/* Always visible: the category picker keeps its
+                            own tree supply (TabService.Categories), so a
+                            fresh tab can search by category too. */}
+                        <CategorySelect
+                          value={p().categoryId ?? ""}
+                          categories={p().filters?.Categories ?? undefined}
+                          onChange={onCategoryChange}
+                        />
                         <button type="button" class="chip chip-btn glass glass-quiet" onClick={applyFilter}>
                           Aplică
                         </button>

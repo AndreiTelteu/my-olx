@@ -518,8 +518,7 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
   background: rgb(110 155 255 / 0.75);
 }
 .chip-label { white-space: nowrap; }
-.chip input,
-.chip select {
+.chip input {
   min-width: 0;
   height: 100%;
   padding: 0;
@@ -532,21 +531,246 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
 }
 .chip input { width: 76px; }
 .chip input::placeholder { color: var(--text-secondary); }
-.chip-select select {
+
+/* Category autocomplete chip (components/CategorySelect.tsx). The
+   trigger is a chip; the menu is a floating glass card with a fuzzy
+   search field. The hover glass is ONE element (.cat-sheen) that
+   slides between options, the same shared-element gesture as the
+   result rows (RowSheen) and the active tab pill. */
+.cat-select { position: relative; }
+.cat-trigger {
   appearance: none;
-  max-width: 220px;
-  padding-right: 22px;
   cursor: pointer;
+  max-width: 260px;
+  border-color: rgb(255 255 255 / 0.07);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.cat-trigger:hover { --g-rim: 0.4; border-color: rgb(255 255 255 / 0.18); --g-a: 0.09; --g-b: 0.045; }
+.cat-trigger[aria-expanded="true"] {
+  --g-a: 0.11;
+  border-color: rgb(110 155 255 / 0.45);
+  box-shadow: var(--g-inset), 0 0 0 3px rgb(37 99 235 / 0.28);
+}
+.cat-value {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font: 500 13.5px/1 var(--font-text);
 }
-.chip-select select option { background: #161b22; color: var(--text-primary); }
-.chip-select .icon {
+.cat-value.is-placeholder { color: var(--text-secondary); }
+.cat-chevron { flex: none; transition: transform 0.18s cubic-bezier(0.3, 0.7, 0.4, 1); }
+.cat-trigger[aria-expanded="true"] .cat-chevron { transform: rotate(180deg); }
+
+.cat-menu {
+  --g-a: 0.14;
+  --g-b: 0.06;
+  --g-spec: 0.2;
+  --g-rim: 0.45;
+  --g-drop: 0 24px 48px -16px rgb(2 6 16 / 0.85), 0 6px 16px -8px rgb(2 6 16 / 0.65);
+  /* A dense dark base under the white sheen: the menu floats over the
+     results list, and the text must read over it (still glass, just
+     less see-through than the ambient chrome). */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / var(--g-a)), rgb(255 255 255 / var(--g-b))),
+    linear-gradient(180deg, rgb(13 21 34 / 0.84), rgb(9 14 23 / 0.9));
+  -webkit-backdrop-filter: blur(22px) saturate(1.5) brightness(1.08);
+  backdrop-filter: blur(22px) saturate(1.5) brightness(1.08);
   position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  width: 352px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  transform-origin: top left;
+  animation: cat-menu-in 0.16s cubic-bezier(0.3, 0.7, 0.4, 1);
 }
+@keyframes cat-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.cat-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: calc(var(--radius-control) - 2px);
+  color: var(--text-secondary);
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.cat-search:focus-within {
+  color: var(--text-primary);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgb(110 155 255 / 0.4),
+    0 0 0 3px rgb(37 99 235 / 0.22);
+}
+.cat-search input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  outline: none;
+  font: 500 13.5px/1 var(--font-text);
+}
+.cat-search input::placeholder { color: var(--text-secondary); opacity: 0.85; }
+
+.cat-list {
+  position: relative;
+  flex: none;
+  max-height: 336px;
+  min-height: 40px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: calc(var(--radius-control) - 2px);
+  scrollbar-gutter: stable;
+}
+.cat-list::-webkit-scrollbar { width: 10px; }
+.cat-list::-webkit-scrollbar-thumb {
+  background: #3d4a56;
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 8px;
+}
+.cat-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font: 400 13.5px/1.2 var(--font-text);
+}
+/* The option row paints nothing on hover; the shared sheen owns it. */
+.cat-opt:hover, .cat-opt:active { background: transparent; }
+.cat-opt-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: none;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+/* Expand/collapse chevron; it owns its own click target so opening a
+   branch does not select the category. */
+.cat-arrow {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: -4px;
+  border-radius: 5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.3, 0.7, 0.4, 1), color 0.15s ease, background 0.15s ease;
+}
+.cat-arrow .icon { transition: none; }
+.cat-arrow.is-open { transform: rotate(90deg); color: var(--text-primary); }
+.cat-arrow:hover { color: var(--text-primary); background: rgb(255 255 255 / 0.1); }
+.cat-arrow:active { transform: rotate(90deg) scale(0.92); }
+.cat-opt-twig,
+.cat-opt-nub {
+  flex: none;
+  margin-left: 2px;
+}
+.cat-opt-twig {
+  width: 8px;
+  height: 1px;
+  background: var(--hairline, rgb(255 255 255 / 0.18));
+}
+.cat-opt-nub { width: 8px; height: 1px; background: transparent; }
+.cat-opt-path {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 11.5px;
+  /* A step brighter than --text-secondary: it sits on the menu's dark
+     base and must stay readable next to the white name. */
+  color: rgb(173 187 201);
+}
+.cat-opt[data-selected="true"] .cat-opt-name { color: var(--text-accent, #6e9bff); }
+.cat-opt-check { flex: none; color: var(--text-accent, #6e9bff); }
+
+.cat-sheen {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 0;
+  z-index: 0;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, rgb(110 155 255 / 0.2), rgb(37 99 235 / 0.08));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 1px 1px 0 rgb(var(--glass-cool) / 0.08),
+    inset -1px -1px 0 rgb(var(--glass-warm) / 0.06),
+    0 0 0 1px rgb(110 155 255 / 0.18);
+  transition: opacity 0.1s ease;
+}
+.cat-sheen.is-on { opacity: 1; }
+/* Slide between options; .no-anim is toggled by the component for jump
+   placement (opening, filter reset). Same recipe as .row-sheen. */
+.cat-sheen:not(.no-anim).is-on {
+  transition:
+    opacity 0.1s ease,
+    top var(--sheen-move, 130ms) cubic-bezier(0.3, 0.7, 0.4, 1),
+    height var(--sheen-move, 130ms) cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.cat-sheen.no-anim { transition: opacity 0.1s ease; }
+/* The sheen is under the option text. */
+.cat-opt { z-index: 1; }
+
+.cat-note {
+  padding: 10px 12px;
+  color: rgb(173 187 201);
+  font-size: 12.5px;
+}
+.cat-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 6px 8px 2px;
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.cat-foot-err { color: #ff9aa5; }
+.cat-foot-err .icon { flex: none; }
+.cat-retry {
+  appearance: none;
+  cursor: pointer;
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--text-primary);
+  background: rgb(255 255 255 / 0.08);
+  font: 600 12px/1 var(--font-text);
+}
+.cat-retry:hover { background: rgb(255 255 255 / 0.14); }
+.cat-retry:active { transform: translateY(1px); }
 .chip-btn {
   appearance: none;
   cursor: pointer;
@@ -1310,8 +1534,8 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
 @media (prefers-reduced-motion: reduce) {
   .sk, .spinner { animation: none; }
   .glass-shine { display: none; }
-  .ctx-menu, .toast { animation: none; }
-  .row-sheen { transition: none; }
+  .ctx-menu, .toast, .cat-menu { animation: none; }
+  .row-sheen, .cat-sheen { transition: none; }
 }
 
 @media (max-width: 760px) {

@@ -116,6 +116,10 @@ const FavoritesPath = "/anunturi-salvate/search/"
 // client's base URL.
 func (c *Client) FavoritesURL() string { return c.base + FavoritesPath }
 
+// RootURL returns the absolute homepage URL; the homepage embeds the
+// same prerendered state the search parser reads (category tree).
+func (c *Client) RootURL() string { return c.base + "/" }
+
 // DetailURL returns the absolute URL of a listing summary.
 func DetailURL(l models.ListingSummary) string {
 	if strings.HasPrefix(l.URL, "https://") {

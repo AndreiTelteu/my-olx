@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"sync"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -141,6 +143,15 @@ func (ts *TabService) SetScroll(tabID string, scroll float64) {
 
 func (ts *TabService) RequestImage(tabID, url string, w, h int, cover bool) (string, error) {
 	return ts.images.RequestImage(tabID, url, w, h, cover)
+}
+
+// Categories returns the OLX category tree for the always-visible
+// category picker, fetching (and caching) the homepage once per TTL
+// window. Synchronous: called at most a few times per session.
+func (ts *TabService) Categories() ([]models.CategoryInfo, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	return ts.search.Categories(ctx)
 }
 
 // Account bindings
