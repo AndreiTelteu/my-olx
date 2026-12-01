@@ -734,7 +734,9 @@ func (p *pageTab) deliverListing(gen int, desc pageDesc, d ListingDelivery) {
 	p.hub.emitDetail(dt) // the history service snapshots favorited ads
 	p.status = ""
 	var b strings.Builder
-	fmt.Fprintf(&b, "Anunț %s", dt.ID)
+	// OLX ad IDs start with "ID" (e.g. "IDl6YPl"); strip the prefix for the
+	// label so it does not read "Anunț IDl6YPl" with the word glued to the ID.
+	fmt.Fprintf(&b, "Anunț %s", strings.TrimPrefix(dt.ID, "ID"))
 	if d.FromCache {
 		fmt.Fprintf(&b, " · din cache, preluat la %s", fetchedLabel(d.FetchedAt))
 		p.statusKind = statusCache

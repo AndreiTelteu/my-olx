@@ -60,11 +60,27 @@ func ParseSearch(body []byte, pageURL string) (models.SearchResult, error) {
 		res.TotalPages = tp
 	}
 
+	// The DOM carries a real thumbnail src only for the cards in the
+	// first viewport; below the fold the server ships OLX's local
+	// no_thumbnail placeholder and the real photo URLs live only in the
+	// embedded state. Fill the missing thumbnails from the state; it
+	// never overrides a real DOM-observed image.
+	st := extractPrerenderedState(root)
+	if thumbs := stateThumbnails(st); len(thumbs) > 0 {
+		for i := range res.Listings {
+			if res.Listings[i].ImageURL != "" {
+				continue
+			}
+			if u := thumbs[res.Listings[i].NumericID]; u != "" {
+				res.Listings[i].ImageURL = u
+			}
+		}
+	}
+
 	// Secondary source: fill in totals only when the DOM showed real
 	// cards but no count message (a listing page without its counter).
 	// When the DOM shows no cards at all, the state's advertised totals
 	// are ignored too: an empty result stays empty.
-	st := extractPrerenderedState(root)
 	if st != nil && res.TotalEstimate == 0 && len(res.Listings) > 0 {
 		l, _ := stateListing(st)
 		res.TotalPages, res.TotalEstimate = stateTotals(l)
@@ -259,11 +275,18 @@ func parseCard(card *html.Node, pageURL string) (models.ListingSummary, bool) {
 		ls.Location, ls.PublishedAt = parseLocationDate(textOf(loc))
 	}
 	if img := findTagWithin(card, "img"); img != nil {
-		if src := attrOf(img, "src"); src != "" {
+		if src := attrOf(img, "src"); src != "" && !isPlaceholderImage(src) {
 			ls.ImageURL = absolutizeMedia(src, pageURL)
 		}
 	}
 	return ls, true
+}
+
+// isPlaceholderImage detects OLX's no-thumbnail placeholder: below the
+// fold the server ships cards with a local svg instead of the real
+// photo; the real URL is only in the embedded state.
+func isPlaceholderImage(src string) bool {
+	return strings.Contains(src, "no_thumbnail")
 }
 
 // parseCountMessage extracts "Am găsit peste 1.000 rezultate pentru

@@ -418,8 +418,13 @@ textarea.input {
   overflow-y: auto;
   scrollbar-gutter: stable;
   container-type: inline-size;
-  padding-bottom: 16px;
 }
+/* Detail content keeps its own breathing room at the bottom of the
+   scroll; results mode hands the bottom edge to the sticky pager dock
+   (a sticky element cannot cross its containing block's edge, so any
+   scroller padding-bottom would leave the dock's fade floating above
+   the bottom edge). */
+.scroll-container .detail { padding-bottom: 16px; }
 .scroll-container::-webkit-scrollbar { width: 10px; }
 .scroll-container::-webkit-scrollbar-track { background: transparent; }
 .scroll-container::-webkit-scrollbar-thumb {
@@ -631,8 +636,25 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
 .result-row:focus-visible::after,
 .result-row:has(+ .result-row:hover)::after,
 .result-row:has(+ .result-row:focus-visible)::after { opacity: 0; }
-/* Hover: a faint glass sheen lifts the row, no blur needed on the sheet. */
-.result-row:hover {
+.result-row.has-action:hover::after { opacity: 1; }
+.result-row:active:not(.has-action) { background: rgb(255 255 255 / 0.035); }
+.result-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Interactive row (e.g. favorites): opens the listing even with a trailing
+   action, so it keeps the pointer cursor and the shared hover sheen. */
+.result-row.is-link { cursor: pointer; }
+.result-row.is-link:active { background: rgb(255 255 255 / 0.035); }
+
+/* The hover glass is ONE shared element (components/RowSheen.tsx), fixed
+   in the page: on hover it fades in fast and slides to the hovered row
+   (~130ms); the rows themselves paint no hover background of their own. */
+.row-sheen {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  border-radius: var(--radius-card);
+  pointer-events: none;
+  opacity: 0;
   background:
     linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.025));
   box-shadow:
@@ -640,11 +662,20 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
     inset 1px 1px 0 rgb(var(--glass-cool) / 0.06),
     inset -1px -1px 0 rgb(var(--glass-warm) / 0.05),
     0 0 0 1px rgb(255 255 255 / 0.05);
+  transition: opacity 0.1s ease;
 }
-.result-row.has-action:hover { background: none; box-shadow: none; }
-.result-row.has-action:hover::after { opacity: 1; }
-.result-row:active:not(.has-action) { background: rgb(255 255 255 / 0.035); }
-.result-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.row-sheen.is-on { opacity: 1; }
+/* Slide between rows; .no-anim is toggled by RowSheen for jump placement
+   (first appearance, scroll-following, resize). */
+.row-sheen:not(.no-anim).is-on {
+  transition:
+    opacity 0.1s ease,
+    left var(--sheen-move, 130ms) cubic-bezier(0.3, 0.7, 0.4, 1),
+    top var(--sheen-move, 130ms) cubic-bezier(0.3, 0.7, 0.4, 1),
+    width var(--sheen-move, 130ms) cubic-bezier(0.3, 0.7, 0.4, 1),
+    height var(--sheen-move, 130ms) cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.row-sheen.no-anim { transition: opacity 0.1s ease; }
 
 .result-thumb {
   width: 120px;
@@ -1280,6 +1311,7 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
   .sk, .spinner { animation: none; }
   .glass-shine { display: none; }
   .ctx-menu, .toast { animation: none; }
+  .row-sheen { transition: none; }
 }
 
 @media (max-width: 760px) {

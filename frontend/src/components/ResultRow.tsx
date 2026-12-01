@@ -17,6 +17,9 @@ interface ResultRowProps {
   priceHistory?: PricePoint[] | null;
   /** Trailing control (favorites: remove). */
   action?: () => JSX.Element;
+  /** Marks the row itself as a link (pointer cursor + search-list hover
+   * sheen) even when it carries a trailing action control. */
+  interactive?: boolean;
 }
 
 /** One result: thumb, two-line title with quiet meta, right-aligned price. */
@@ -27,7 +30,11 @@ export default function ResultRow(props: ResultRowProps) {
   return (
     <div
       class="result-row"
-      classList={{ "has-action": props.action !== undefined, "has-history": hasHistory() }}
+      classList={{
+        "has-action": props.action !== undefined,
+        "has-history": hasHistory(),
+        "is-link": props.interactive,
+      }}
       {...props.rowProps}
     >
       <div class="result-thumb">

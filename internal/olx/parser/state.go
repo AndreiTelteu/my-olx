@@ -153,6 +153,56 @@ func walkStateAds(st map[string]any, fn func(ad map[string]any)) {
 	}
 }
 
+// stateThumbnails maps ad id -> its first photo URL, rewritten to the
+// small card size the server-rendered markup uses. The DOM cards carry
+// a real image src only for the ads visible in the first viewport;
+// everything below the fold ships OLX's no_thumbnail placeholder and
+// the real photos live only in the embedded state.
+func stateThumbnails(st map[string]any) map[int64]string {
+	out := make(map[int64]string)
+	walkStateAds(st, func(ad map[string]any) {
+		id := jsonInt(ad["id"])
+		if id == 0 {
+			return
+		}
+		u := firstStatePhoto(ad)
+		if u == "" {
+			return
+		}
+		out[id] = thumbSizeURL(u)
+	})
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}
+
+// firstStatePhoto returns the first photo of a state ad, whether OLX
+// encodes photos as plain URL strings or as objects with a link field.
+func firstStatePhoto(ad map[string]any) string {
+	photos, ok := ad["photos"].([]any)
+	if !ok || len(photos) == 0 {
+		return ""
+	}
+	switch p := photos[0].(type) {
+	case string:
+		return p
+	case map[string]any:
+		return jsonStr(p["link"])
+	}
+	return ""
+}
+
+// thumbSizeURL swaps the CDN size suffix for the card thumbnail size
+// the server-rendered cards use.
+func thumbSizeURL(u string) string {
+	i := strings.Index(u, ";s=")
+	if i < 0 {
+		return u
+	}
+	return u[:i+3] + "216x152"
+}
+
 // parseCategories extracts the category tree from the state.
 func parseCategories(st map[string]any) []models.CategoryInfo {
 	cats, ok := st["categories"].(map[string]any)

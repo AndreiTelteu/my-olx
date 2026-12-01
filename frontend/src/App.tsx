@@ -5,6 +5,7 @@ import Icon, { type IconName } from "./components/icons";
 import Shine from "./components/Shine";
 import StateView from "./components/StateView";
 import ResultRow from "./components/ResultRow";
+import RowSheen from "./components/RowSheen";
 import PriceChart from "./components/PriceChart";
 import SafeImg from "./components/SafeImg";
 import ContextMenu from "./components/ContextMenu";
@@ -1055,6 +1056,30 @@ export default function App() {
                               <ResultRow
                                 listing={row.listing}
                                 priceHistory={row.priceHistory ?? null}
+                                interactive
+                                rowProps={{
+                                  tabindex: 0,
+                                  role: "link",
+                                  onClick: () => openListingNewTab(row.listing, true),
+                                  onKeyDown: (e) => {
+                                    if (e.target !== e.currentTarget) return;
+                                    if (e.key === "Enter") {
+                                      e.preventDefault();
+                                      openListingNewTab(row.listing, true);
+                                    }
+                                  },
+                                  onMouseDown: (e) => {
+                                    if (e.button === 1) e.preventDefault();
+                                  },
+                                  onAuxClick: (e) => {
+                                    if (e.button === 1) {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      openListingNewTab(row.listing, false);
+                                    }
+                                  },
+                                  onContextMenu: (e) => showCardMenu(e, row.listing),
+                                }}
                                 badge={
                                   <span class="badge badge-source" data-source={row.source}>
                                     {row.source === "local" ? "salvat local" : "cont OLX"}
@@ -1066,7 +1091,10 @@ export default function App() {
                                     class="icon-btn fav-remove"
                                     aria-label="Elimină din favorite"
                                     title="Elimină din favorite"
-                                    onClick={() => removeFavorite(row)}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      removeFavorite(row);
+                                    }}
                                   >
                                     <Icon name="heart" filled />
                                   </button>
@@ -1482,6 +1510,9 @@ export default function App() {
           />
         )}
       </Show>
+
+      {/* The single shared hover-glass element for result/favorites lists. */}
+      <RowSheen />
 
       <Toasts />
     </>
