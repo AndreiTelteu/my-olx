@@ -1,6 +1,7 @@
 import { For, createSignal, onMount } from "solid-js";
 import Icon, { type IconName } from "./icons";
 import Shine from "./Shine";
+import { toCss } from "../zoom";
 
 export interface MenuItem {
   label: string;
@@ -18,10 +19,12 @@ export default function ContextMenu(props: { x: number; y: number; items: MenuIt
 
   onMount(() => {
     if (!ref) return;
+    // The menu rect is visual; the position and the viewport size are
+    // CSS px, so the rect is converted (a no-op at 100% zoom).
     const r = ref.getBoundingClientRect();
     setPos({
-      x: Math.max(8, Math.min(props.x, window.innerWidth - r.width - 8)),
-      y: Math.max(8, Math.min(props.y, window.innerHeight - r.height - 8)),
+      x: Math.max(8, Math.min(props.x, window.innerWidth - toCss(r.width) - 8)),
+      y: Math.max(8, Math.min(props.y, window.innerHeight - toCss(r.height) - 8)),
     });
     ref.querySelector<HTMLButtonElement>("button")?.focus();
   });

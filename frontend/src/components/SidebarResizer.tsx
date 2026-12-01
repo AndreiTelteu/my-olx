@@ -1,4 +1,5 @@
 import { createSignal } from "solid-js";
+import { toCss } from "../zoom";
 
 /** Same bounds as appcore.MinSidebarWidth / MaxSidebarWidth. */
 export const SIDEBAR_MIN = 160;
@@ -72,12 +73,13 @@ export default function SidebarResizer(props: Props) {
         if (e.button !== 0) return;
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
-        startX = e.clientX;
+        // Pointer coordinates are visual pixels; widths are CSS px.
+        startX = toCss(e.clientX);
         startWidth = props.width;
         setDragging(true);
       }}
       onPointerMove={(e) => {
-        if (dragging()) apply(startWidth + e.clientX - startX);
+        if (dragging()) apply(startWidth + toCss(e.clientX) - startX);
       }}
       onPointerUp={end}
       onLostPointerCapture={end}

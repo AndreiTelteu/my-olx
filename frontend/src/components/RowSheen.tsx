@@ -1,4 +1,5 @@
 import { onCleanup, onMount } from "solid-js";
+import { toCss } from "../zoom";
 
 /**
  * RowSheen — the one shared hover "glass" element for every result list
@@ -31,17 +32,23 @@ const place = (animate: boolean) => {
     return;
   }
   if (!animate) el.classList.add("no-anim");
-  el.style.left = `${r.left}px`;
-  el.style.top = `${r.top}px`;
-  el.style.width = `${r.width}px`;
-  el.style.height = `${r.height}px`;
+  // The row rect is in visual pixels; the fixed sheen is positioned in
+  // CSS px, so it is converted (a no-op at 100% zoom).
+  const left = toCss(r.left);
+  const top = toCss(r.top);
+  const width = toCss(r.width);
+  const height = toCss(r.height);
+  el.style.left = `${left}px`;
+  el.style.top = `${top}px`;
+  el.style.width = `${width}px`;
+  el.style.height = `${height}px`;
   // Clip to the list's viewport when the row is (partly) scrolled out,
   // the same way the tab pill is clipped to the tab list.
   const list = target.closest(".scroll-container") as HTMLElement | null;
   if (list) {
     const lr = list.getBoundingClientRect();
-    const cutTop = Math.max(0, lr.top - r.top);
-    const cutBottom = Math.max(0, r.bottom - lr.bottom);
+    const cutTop = Math.max(0, toCss(lr.top) - top);
+    const cutBottom = Math.max(0, top + height - toCss(lr.bottom));
     el.style.clipPath =
       cutTop > 0.5 || cutBottom > 0.5
         ? `inset(${cutTop}px 0 ${cutBottom}px 0)`

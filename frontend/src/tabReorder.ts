@@ -1,4 +1,5 @@
 import { batch, createEffect, createSignal, on, onCleanup } from "solid-js";
+import { toCss } from "./zoom";
 
 /** Must match the duration of --tab-slide in styles.css. */
 const SETTLE_MS = 420;
@@ -72,8 +73,9 @@ export function createTabReorder(options: Options) {
     const list = options.list();
     if (!d || !list || d.phase !== "dragging") return;
     const r = list.getBoundingClientRect();
-    const above = r.top + SCROLL_EDGE_PX - d.pointerY;
-    const below = d.pointerY - (r.bottom - SCROLL_EDGE_PX);
+    // The list rect is visual; pointerY and the scroll edge are CSS px.
+    const above = toCss(r.top) + SCROLL_EDGE_PX - d.pointerY;
+    const below = d.pointerY - (toCss(r.bottom) - SCROLL_EDGE_PX);
     const pull = above > 0 ? -above : Math.max(below, 0);
     if (pull !== 0) {
       list.scrollTop += clamp(pull / SCROLL_EDGE_PX, -1, 1) * SCROLL_SPEED_PX;
@@ -120,12 +122,15 @@ export function createTabReorder(options: Options) {
   function onPointerMove(e: PointerEvent) {
     const d = drag();
     if (!d) return;
+    // Pointer coordinates are visual pixels; drag travel is kept in CSS
+    // px so it matches the slot step (offsetTop) and shift transforms.
+    const y = toCss(e.clientY);
     if (d.phase === "pressed") {
-      if (Math.abs(e.clientY - d.startY) < THRESHOLD_PX) return;
-      setDrag({ ...d, pointerY: e.clientY, phase: "dragging" });
+      if (Math.abs(y - d.startY) < THRESHOLD_PX) return;
+      setDrag({ ...d, pointerY: y, phase: "dragging" });
       frame = requestAnimationFrame(autoScroll);
     } else {
-      setDrag({ ...d, pointerY: e.clientY });
+      setDrag({ ...d, pointerY: y });
     }
     update();
   }
@@ -172,9 +177,9 @@ export function createTabReorder(options: Options) {
       from,
       to: from,
       step: second.offsetTop - first.offsetTop,
-      startY: e.clientY,
+      startY: toCss(e.clientY),
       startScroll: list.scrollTop,
-      pointerY: e.clientY,
+      pointerY: toCss(e.clientY),
       offset: 0,
       phase: "pressed",
     });
