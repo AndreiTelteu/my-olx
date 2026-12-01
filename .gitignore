@@ -32,3 +32,4 @@ frontend/bindings/
 # Embedded dist placeholder must stay tracked; build output is not
 cmd/olx-native/frontend/dist/*
 !cmd/olx-native/frontend/dist/.gitkeep
+.impeccable/
