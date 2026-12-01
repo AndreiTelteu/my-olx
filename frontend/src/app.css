@@ -19,6 +19,15 @@ input, textarea { caret-color: var(--text-accent); }
 .mono { font-family: "Cascadia Code", Consolas, monospace; }
 .icon { flex: none; display: block; }
 
+/* Viewport size in CSS px, set by App on zoom changes and window
+   resizes. CSS zoom scales every rendered pixel, so 100vh/100dvh (which
+   resolve against the unzoomed viewport) overflows the window at zoom
+   above 100% and leaves an empty band below the app at zoom below it.
+   --vp-h / --vp-w are the viewport divided by the zoom: the size the
+   app must occupy in CSS px to fill the window exactly. */
+:root { --vp-h: 100dvh; --vp-w: 100vw; }
+.app { height: var(--vp-h); }
+
 /* --------------------------------------------------------------------------- */
 /* Glass utility. Same recipe as the rail's active tab and the old liquid menu: */
 /* white top sheen, 1px rim around 0.16-0.4 white, cyan / pink chromatic        */
@@ -1197,6 +1206,22 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
   place-items: center;
 }
 .gallery-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+/* Mouse swipe on the main photo: the inner wrapper follows the pointer
+   (no transition while held), then either snaps back or eases to rest
+   after the neighbor photo slides in. The leaving photo is a second
+   layer that slides out to the far side while the incoming one eases
+   to rest; identical duration and easing keep them locked together. */
+.gallery-drag,
+.gallery-leave {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.gallery-drag.is-dragging,
+.gallery-leave.is-dragging { transition: none; }
+.gallery-main { cursor: grab; touch-action: pan-y; }
+.gallery-main.is-grabbing { cursor: grabbing; user-select: none; }
 .gallery-placeholder {
   display: flex;
   flex-direction: column;
@@ -1242,7 +1267,7 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-height: calc(100dvh - var(--titlebar-height) - 220px);
+  max-height: calc(var(--vp-h) - var(--titlebar-height) - 220px);
   min-height: 120px;
   overflow-y: auto;
   margin: -4px -8px -4px -4px;
@@ -1339,6 +1364,347 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
 }
 .seller-name { font-size: 14px; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
 .seller-since { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+.seller-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+
+/* The seller's verified rating: [star] 4,8 above “7 reviewuri”, as the
+   third column of the seller row (avatar | name | rating), aligned to
+   the right edge. The whole column is one button when there are
+   reviews: it opens the reviews popup. Loading / failure are honest
+   muted lines, never fake stars. */
+.seller-rating-slot {
+  margin-left: auto;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+}
+.seller-rating {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  font: 500 12.5px/1 var(--font-text);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.12s ease;
+}
+.seller-rating:hover { color: var(--text-primary); }
+.seller-rating:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px rgb(110 155 255 / 0.8); border-radius: 4px; }
+.seller-rating-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.seller-rating-score b { font-weight: 600; }
+.star-on { color: #f0b429; }
+.star-off { color: var(--text-secondary); opacity: 0.45; }
+.stars { display: inline-flex; gap: 2px; align-items: center; }
+.seller-rating-count { font-variant-numeric: tabular-nums; }
+.seller-rating:hover .seller-rating-count,
+.seller-rating:hover .seller-rating-score { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / 0.35); }
+.seller-rating-loading,
+.seller-rating-err {
+  cursor: default;
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+/* Reviews popup: the only modal of the detail surface, same glass as
+   the menus; the scrim swallows clicks outside the dialog. */
+.popup-scrim {
+  position: fixed;
+  inset: 0;
+  /* portal-ed to <body>, above the menus (1000), below the toasts */
+  z-index: 1050;
+  /* Flex, not grid: the dialog's percentage height (min(80%, …)) must
+     resolve against the scrim's definite viewport height. In a grid the
+     auto-sized row grows with the list content, the percentage resolves
+     against that row and the centered dialog drifts off the middle. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(3 5 7 / 0.82);
+  animation: overlay-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reviews-popup {
+  --g-a: 0.18;
+  --g-b: 0.07;
+  /* About 80% of the window, centered; a solid-ish base under the
+     glass keeps the text readable over any content behind it. */
+  width: min(1120px, 84%);
+  height: min(80%, 780px);
+  background: rgb(15 21 27 / 0.93);
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
+}
+.reviews-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.reviews-head h2 {
+  margin: 0;
+  font: 600 15px/1.3 var(--font-display);
+  color: var(--text-primary);
+}
+.reviews-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.reviews-close {
+  flex: none;
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.reviews-close:hover { color: var(--text-primary); background: rgb(255 255 255 / 0.14); }
+.reviews-close:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px rgb(110 155 255 / 0.8); }
+.reviews-list {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  padding: 6px 18px;
+}
+.review-row { padding: 14px 0; }
+.review-row + .review-row { border-top: 1px solid var(--hairline); }
+.review-row[data-deleted="true"] { opacity: 0.55; }
+.review-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.review-buyer { font-weight: 600; font-size: 13px; color: var(--text-primary); }
+.review-date { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.review-badge {
+  font-size: 10.5px;
+  padding: 2px 7px;
+  color: var(--text-secondary);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+}
+.review-badge-del { color: #ff9aa5; border-color: rgb(255 154 165 / 0.4); }
+.review-ad {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.review-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.review-tag {
+  font-size: 11.5px;
+  padding: 3px 9px;
+  color: var(--text-secondary);
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+}
+.review-tag[data-positive="true"] { color: #7ee29a; border-color: rgb(63 185 80 / 0.35); }
+.review-comment {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.review-edited { color: var(--text-secondary); font-size: 12px; }
+.reviews-empty,
+.reviews-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.reviews-error .icon { color: #ff9aa5; }
+.reviews-end {
+  margin: 10px 0 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.reviews-foot {
+  display: flex;
+  justify-content: center;
+  padding: 10px 18px 14px;
+  border-top: 1px solid var(--hairline-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup-scrim { animation: none; }
+}
+
+/* Lightbox: click on a photo in the detail gallery opens the full-screen
+   viewer. Portal-ed to <body>, above the popup scrim (1050), below the
+   toasts. Only the empty backdrop closes; the photo, the arrows and the
+   counter are navigation. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  background: rgb(2 4 7 / 0.9);
+  animation: overlay-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Full-surface stage: swipes and taps land anywhere; the floating
+   controls below are later siblings, so they win the hit test. A tap
+   (press without movement) on the stage closes the viewer. While the
+   wheel zoom is active the drag pans the photo instead of swiping. */
+.lightbox-stage { position: absolute; inset: 0; }
+.lightbox-stage.is-zoomed { cursor: grab; }
+.lightbox-stage.is-panning { cursor: grabbing; }
+.lightbox-drag {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.lightbox-drag.is-dragging { transition: none; }
+.lightbox-leave .lightbox-img { animation: none; }
+.lightbox-img {
+  max-width: min(92%, 1400px);
+  max-height: 86%;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+  user-select: none;
+  animation: lightbox-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes lightbox-in {
+  from { opacity: 0; transform: scale(0.965); }
+  to { opacity: 1; transform: scale(1); }
+}
+.lightbox-btn {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 50%;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.12s ease;
+}
+.lightbox-btn:hover { background: rgb(255 255 255 / 0.16); }
+.lightbox-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px rgb(110 155 255 / 0.8); }
+.lightbox-close { top: 16px; right: 16px; }
+.lightbox-prev { left: 18px; top: 50%; transform: translateY(-50%); }
+.lightbox-next { right: 18px; top: 50%; transform: translateY(-50%); }
+.lightbox-count {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox, .lightbox-img { animation: none; }
+  .gallery-drag, .gallery-leave, .lightbox-drag { transition: none; }
+}
+
+/* Ad change history: the link in the provenance line and the popup
+   (same glass dialog shape as the reviews popup, narrower). */
+.chg-link {
+  margin-left: 10px;
+  padding: 0;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--text-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: rgb(110 155 255 / 0.45);
+}
+.chg-link:hover { text-decoration-color: currentColor; }
+.chg-link:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px rgb(110 155 255 / 0.8); border-radius: 3px; }
+
+.history-popup { width: min(860px, 84%); height: min(76%, 720px); }
+.chg-group { padding: 14px 0 16px; }
+.chg-group + .chg-group { border-top: 1px solid var(--hairline); }
+.chg-when {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.chg-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 8px;
+}
+.chg-field {
+  flex: none;
+  font-size: 10.5px;
+  padding: 2px 8px;
+  color: var(--text-secondary);
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+}
+.chg-text {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.diff-del {
+  color: #ff9aa5;
+  background: rgb(255 99 112 / 0.16);
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.diff-add {
+  color: #7ee29a;
+  background: rgb(63 185 80 / 0.15);
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.chg-price-old {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-decoration: line-through;
+}
+.chg-price-new { font-weight: 600; font-variant-numeric: tabular-nums; }
+.chg-trend { align-self: center; }
+.chg-trend-up { color: #ff9aa5; }
+.chg-trend-down { color: #7ee29a; transform: rotate(90deg); }
 
 .detail-about h2 {
   margin: 8px 0 12px;
@@ -1509,7 +1875,7 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  max-width: min(420px, calc(100vw - 32px));
+  max-width: min(420px, calc(var(--vp-w) - 32px));
   padding: 10px 14px;
   font-size: 13px;
   line-height: 1.4;

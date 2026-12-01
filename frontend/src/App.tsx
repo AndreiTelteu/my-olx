@@ -1,4 +1,5 @@
 import { For, Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
+import { Portal } from "solid-js/web";
 import { Events } from "@wailsio/runtime";
 import Titlebar from "./components/Titlebar";
 import Icon, { type IconName } from "./components/icons";
@@ -6,18 +7,24 @@ import Shine from "./components/Shine";
 import StateView from "./components/StateView";
 import ResultRow from "./components/ResultRow";
 import RowSheen from "./components/RowSheen";
+import CachedImg from "./components/CachedImg";
 import PriceChart from "./components/PriceChart";
 import SafeImg from "./components/SafeImg";
 import ContextMenu from "./components/ContextMenu";
 import CategorySelect from "./components/CategorySelect";
+import SellerSection from "./components/SellerReviews";
+import ChangeHistoryPopup from "./components/ChangeHistory";
+import Lightbox from "./components/Lightbox";
 import Toasts, { toast } from "./components/Toasts";
 import TabShape, { type TabShapeSize } from "./components/TabShape";
+import { createPhotoSwipe } from "./components/photoSwipe";
 import { createTabReorder } from "./tabReorder";
 import SidebarResizer, { SIDEBAR_DEFAULT, SIDEBAR_MIN, sidebarLimit } from "./components/SidebarResizer";
 import * as TabService from "../bindings/olxnative/cmd/olx-native/tabservice";
+import { setCssZoom, toCss } from "./zoom";
 import { tabs, setTabs, activeTabId, setActiveTabId, pages, setPages, upsertPage } from "./state";
 import { DeliveryErrorKind } from "../bindings/olxnative/internal/appcore/models";
-import type { TabSnapshot, PageState, FavoriteRow, PricePoint } from "../bindings/olxnative/internal/appcore/models";
+import type { TabSnapshot, PageState, FavoriteRow, PricePoint, ChangeGroup } from "../bindings/olxnative/internal/appcore/models";
 import type { ListingSummary } from "../bindings/olxnative/internal/olx/models/models";
 import type { ListingDetail } from "../bindings/olxnative/internal/olx/models/models";
 
@@ -51,6 +58,40 @@ const LiquidFilter = () => (
 );
 
 export default function App() {
+  // App-wide zoom (Ctrl + / Ctrl -, Ctrl 0 to reset), applied as CSS zoom
+  // on the document root so every page scales the same, whatever is open.
+  // The factor lives in localStorage so it survives a restart. Visual
+  // coordinates under zoom are scaled; zoom.ts's toCss() converts them
+  // everywhere the frontend mixes them with CSS lengths (tab pill, drag
+  // reorder, sidebar resizer, menus, swipes).
+  const ZOOM_MIN = 0.5;
+  const ZOOM_MAX = 2;
+  const ZOOM_STEP = 0.1;
+  const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+  const readZoom = () => {
+    const v = parseFloat(localStorage.getItem("olx.zoom") ?? "");
+    return Number.isFinite(v) ? clampZoom(v) : 1;
+  };
+  const [zoom, setZoom] = createSignal(readZoom());
+  const bumpZoom = (dir: number) => setZoom((z) => clampZoom(z + dir * ZOOM_STEP));
+  // The viewport in CSS px: CSS zoom scales every rendered pixel, so
+  // 100vh/100dvh (which resolve against the unzoomed viewport) overflow
+  // the window above 100% and leave an empty band below the app under
+  // it. The app is sized to the viewport divided by the zoom instead.
+  const applyViewportVars = () => {
+    const z = zoom();
+    const root = document.documentElement.style;
+    root.setProperty("--vp-h", `${Math.round(window.innerHeight / z)}px`);
+    root.setProperty("--vp-w", `${Math.round(window.innerWidth / z)}px`);
+  };
+  createEffect(() => {
+    const z = zoom();
+    document.documentElement.style.zoom = z === 1 ? "" : String(z);
+    setCssZoom(z);
+    applyViewportVars();
+    localStorage.setItem("olx.zoom", String(z));
+  });
+
   // Shared liquid-glass tab shape, measured from the active tab inside the sidebar.
   let tabBarRef: HTMLDivElement | undefined;
   let tabPillRef: HTMLDivElement | undefined;
@@ -75,8 +116,15 @@ export default function App() {
   const placePill = (id: string) => {
     const btn = tabButtonRefs.get(id);
     if (!btn || !tabPillRef || !tabBarRef) return;
-    const br = tabBarRef.getBoundingClientRect();
-    const now = btn.getBoundingClientRect();
+    // Rects are in visual pixels; under CSS zoom everything here is
+    // converted to CSS px, matching the transform (m42) and shift values
+    // and the CSS custom properties the pill is positioned with.
+    const rectIn = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return new DOMRect(toCss(r.x), toCss(r.y), toCss(r.width), toCss(r.height));
+    };
+    const br = rectIn(tabBarRef);
+    const now = rectIn(btn);
     const sliding = new DOMMatrixReadOnly(getComputedStyle(btn).transform).m42;
     const tr = new DOMRect(now.x, now.y - sliding + reorder.shiftOf(id), now.width, now.height);
     tabPillRef.style.setProperty("--pill-x", `${tr.left - br.left}px`);
@@ -88,7 +136,7 @@ export default function App() {
     // The shape lives outside the scrolling list, so clip it to the list's
     // visible area when its tab is (partly) scrolled out of view. No clip
     // otherwise: a clipped ancestor narrows what backdrop-filter can see.
-    const lr = tabListRef?.contains(btn) ? tabListRef.getBoundingClientRect() : undefined;
+    const lr = tabListRef?.contains(btn) ? rectIn(tabListRef) : undefined;
     const cutTop = lr ? lr.top - (tr.top - radius) : 0;
     const cutBottom = lr ? tr.bottom + radius - lr.bottom : 0;
     tabPillRef.style.clipPath =
@@ -229,6 +277,22 @@ export default function App() {
   // keyboard shortcuts
   onMount(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Zoom shortcuts; "=" is the unshifted plus on most layouts.
+      if (e.ctrlKey && (e.key === "+" || e.key === "=")) {
+        e.preventDefault();
+        bumpZoom(1);
+        return;
+      }
+      if (e.ctrlKey && (e.key === "-" || e.key === "_")) {
+        e.preventDefault();
+        bumpZoom(-1);
+        return;
+      }
+      if (e.ctrlKey && e.key === "0") {
+        e.preventDefault();
+        setZoom(1);
+        return;
+      }
       if (e.ctrlKey && !e.shiftKey && (e.key === "t" || e.key === "T")) {
         e.preventDefault();
         openSearchTab();
@@ -281,17 +345,19 @@ export default function App() {
     });
   });
 
+  // Context menus are positioned in CSS px; the pointer coordinates are
+  // visual pixels, so they are converted for any zoom other than 100%.
   const showCardMenu = (e: MouseEvent, listing: ListingSummary) => {
     e.preventDefault();
     e.stopPropagation();
     setTabMenu(null);
-    setCardMenu({ x: e.clientX, y: e.clientY, listing });
+    setCardMenu({ x: toCss(e.clientX), y: toCss(e.clientY), listing });
   };
 
   const showTabMenu = (e: MouseEvent, tabId: string) => {
     e.preventDefault();
     setCardMenu(null);
-    setTabMenu({ x: e.clientX, y: e.clientY, tabId });
+    setTabMenu({ x: toCss(e.clientX), y: toCss(e.clientY), tabId });
   };
 
   const copyLink = async (url: string) => {
@@ -459,14 +525,19 @@ export default function App() {
   createEffect(on(() => activePage()?.detail?.ID, () => setGalleryIdx(0)));
 
   // detail favorite state + recorded price history for the side chart
+  // + the recorded field changes behind the change-history popup
   const [detailFav, setDetailFav] = createSignal<boolean | null>(null);
   const [detailHistory, setDetailHistory] = createSignal<PricePoint[] | null>(null);
+  const [detailChanges, setDetailChanges] = createSignal<ChangeGroup[] | null>(null);
+  const [historyOpen, setHistoryOpen] = createSignal(false);
   // Bumps when a favorite is confirmed on: plays the rail's shine sweep once.
   const [favSweep, setFavSweep] = createSignal(0);
 
   const loadDetailFavorite = async (id: string) => {
     setDetailFav(null);
     setDetailHistory(null);
+    setDetailChanges(null);
+    setHistoryOpen(false);
     if (!id) return;
     try {
       const [f] = await TabService.FavoriteState(id);
@@ -476,6 +547,11 @@ export default function App() {
     }
     try {
       setDetailHistory((await TabService.PriceHistory(id)) ?? null);
+    } catch (e) {
+      console.error(e);
+    }
+    try {
+      setDetailChanges((await TabService.ChangeHistory(id)).groups ?? []);
     } catch (e) {
       console.error(e);
     }
@@ -633,6 +709,7 @@ export default function App() {
     if (tabBarRef) ro.observe(tabBarRef);
     const onResize = () => {
       setWindowWidth(window.innerWidth);
+      applyViewportVars();
       placePill(activeTabId());
     };
     window.addEventListener("resize", onResize);
@@ -809,6 +886,33 @@ export default function App() {
     const hasHistory = () => history().length >= 2;
     const images = () => d().Images ?? [];
     const params = () => d().Parameters ?? [];
+
+    // Mouse swipe on the main photo (shared with the lightbox): drag
+    // follows the pointer, release past the threshold slides to the
+    // neighbor photo (cyclic) while the old one slides out at the same
+    // time, anything under the threshold snaps back, and a press without
+    // real movement is a click that opens the lightbox.
+    const [lightboxOpen, setLightboxOpen] = createSignal(false);
+    createEffect(on(() => d().ID, () => setLightboxOpen(false)));
+    let mainRef: HTMLDivElement | undefined;
+    const swipe = createPhotoSwipe({
+      count: () => images().length,
+      src: (i) => images()[i] ?? "",
+      index: () => galleryIdx(),
+      width: () => mainRef?.clientWidth ?? 800,
+      onTap: () => setLightboxOpen(true),
+      onStep: (dir) => {
+        const n = images().length;
+        setGalleryIdx((i) => (i + dir + n) % n);
+      },
+    });
+    const mainStyle = () => {
+      if (swipe.dragging())
+        return swipe.dx() === 0 ? undefined : `translateX(${swipe.dx()}px)`;
+      const from = swipe.enterFrom();
+      return from === null ? undefined : `translateX(${from}px)`;
+    };
+
     const noImage = (
       <>
         <Icon name="image" size={24} />
@@ -826,8 +930,30 @@ export default function App() {
               </div>
             }
           >
-            <div class="gallery-main">
-              <SafeImg src={images()[galleryIdx()] ?? images()[0]} fallback={noImage} />
+            <div
+              ref={(el) => (mainRef = el)}
+              class="gallery-main"
+              classList={{ "is-grabbing": swipe.dragging() }}
+              {...swipe.handlers}
+            >
+              <div
+                class="gallery-drag"
+                classList={{ "is-dragging": swipe.noTransition() }}
+                style={{ transform: mainStyle() }}
+              >
+                <SafeImg src={images()[galleryIdx()] ?? images()[0]} fallback={noImage} />
+              </div>
+              <Show when={swipe.leave()} keyed>
+                {(l) => (
+                  <div
+                    class="gallery-leave"
+                    classList={{ "is-dragging": swipe.noTransition() }}
+                    style={{ transform: `translateX(${swipe.leaveX()}px)` }}
+                  >
+                    <SafeImg src={l.src} fallback={noImage} />
+                  </div>
+                )}
+              </Show>
             </div>
             <Show when={images().length > 1}>
               <div class="gallery-strip">
@@ -896,19 +1022,7 @@ export default function App() {
               </div>
             </Show>
             <Show when={d().SellerName}>
-              <div class="detail-sec">
-                <div class="detail-seller">
-                  <div class="seller-avatar" aria-hidden="true">
-                    {d().SellerName.trim().charAt(0).toUpperCase()}
-                  </div>
-                  <div>
-                    <div class="seller-name">{d().SellerName}</div>
-                    <Show when={d().SellerSince}>
-                      <div class="seller-since">{d().SellerSince}</div>
-                    </Show>
-                  </div>
-                </div>
-              </div>
+              <SellerSection detail={d()} />
             </Show>
           </div>
         </aside>
@@ -918,6 +1032,27 @@ export default function App() {
             <h2>Descriere</h2>
             <p class="detail-desc">{d().Description}</p>
           </section>
+        </Show>
+
+        {/* Portal la body: panoul .glass al detaliului poartă
+            backdrop-filter, iar fixed inset-0 montat în interiorul lui ar
+            fi prins în chenarul panoului (vezi SellerSection). */}
+        <Show when={lightboxOpen() && images().length > 0}>
+          <Lightbox
+            images={images()}
+            index={galleryIdx()}
+            onIndex={setGalleryIdx}
+            onClose={() => setLightboxOpen(false)}
+          />
+        </Show>
+        <Show when={historyOpen() && (detailChanges()?.length ?? 0) > 0}>
+          <Portal>
+            <ChangeHistoryPopup
+              label={String(d().ID || "").replace(/^ID/, "")}
+              groups={detailChanges() ?? []}
+              onClose={() => setHistoryOpen(false)}
+            />
+          </Portal>
         </Show>
       </div>
     );
@@ -1045,6 +1180,22 @@ export default function App() {
                                 listing={row.listing}
                                 priceHistory={row.priceHistory ?? null}
                                 interactive
+                                thumb={
+                                  // Favorites rows load through the Go image
+                                  // store's disk cache: after the first view the
+                                  // pictures are local, no CDN refetch on reopen.
+                                  <CachedImg
+                                    tabId={activeTabId()}
+                                    url={row.listing.ImageURL}
+                                    w={240}
+                                    h={180}
+                                    fallback={
+                                      <div class="result-thumb-placeholder">
+                                        <Icon name="image" size={20} />
+                                      </div>
+                                    }
+                                  />
+                                }
                                 rowProps={{
                                   tabindex: 0,
                                   role: "link",
@@ -1354,7 +1505,22 @@ export default function App() {
                             </Show>
                           </span>
                           <Show when={p().meta}>
-                            <span class="summary-meta">{p().meta}</span>
+                            <span class="summary-meta">
+                              {p().meta}
+                              {/* The change-history link exists only when
+                                  the local history actually recorded this
+                                  ad — never a dead link. */}
+                              <Show when={p().mode === "detail" && p().detail && (detailChanges()?.length ?? 0) > 0}>
+                                <button
+                                  type="button"
+                                  class="chg-link"
+                                  title="Vezi istoricul modificărilor anunțului"
+                                  onClick={() => setHistoryOpen(true)}
+                                >
+                                  istoric modificări
+                                </button>
+                              </Show>
+                            </span>
                           </Show>
                         </div>
                       </Show>
