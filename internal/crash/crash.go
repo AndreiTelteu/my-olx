@@ -8,10 +8,11 @@
 //
 // Policy (no band-aids, no swallowing):
 //
-//   - Guard is deferred on the main goroutine (all gogpu UI work and
-//     the frame loop run there). On a panic it writes the crash file
-//     and then re-panics, so the Go runtime still prints the panic and
-//     exits with the panic exit code (2). Nothing continues.
+//   - Guard is deferred on the main goroutine (startup, the Wails
+//     application run and the final save happen there). On a panic it
+//     writes the crash file and then re-panics, so the Go runtime
+//     still prints the panic and exits with the panic exit code (2).
+//     Nothing continues.
 //   - Go wraps worker-goroutine bodies: a panic there writes the crash
 //     file and exits the process with code 2 — the same outcome an
 //     unrecovered goroutine panic already has, minus the report.

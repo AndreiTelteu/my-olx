@@ -1,18 +1,14 @@
 // Package appcore holds the application's orchestration logic free of
-// any UI framework — the behavior of the legacy gogpu shell
-// (internal/app + the state machines of internal/ui), adapted to a
-// headless, goroutine-safe core that a Wails service layer (or any
-// other frontend host) can drive.
+// any UI framework — a headless, goroutine-safe core that the Wails
+// service layer in cmd/my-olx drives (ADR-012).
 //
-// Why the name "appcore": it is the core of the application extracted
-// out of internal/app while the legacy gogpu binary still exists. The
-// parallel name makes the M5 dedup step mechanical: internal/app's
-// service bodies and internal/ui's state machines die with the legacy
-// binary, appcore becomes the single home of this logic. Alternatives
-// were rejected: "engine" and "orchestrator" say nothing about which
-// application, "core" alone collides with too many conventions.
+// Why the name "appcore": it is the core of the application, kept
+// independent of the host so tests (and any future frontend host) can
+// drive it without Wails. Alternatives were rejected: "engine" and
+// "orchestrator" say nothing about which application, "core" alone
+// collides with too many conventions.
 //
-// What lives here (ADR-012 phase M2, adapted from the M1 handoff):
+// What lives here:
 //
 //   - the tab model and its operations: open/close/select, singleton
 //     non-closeable Favorites/Account tabs always last, the browser
@@ -27,6 +23,11 @@
 //     (slot.go, search.go);
 //   - page memory across restarts (ADR-009) and the honest URL
 //     reversal for URL-only history entries (pagememory.go, search.go);
+//   - the favorites services: account favorites, app-local favorites
+//     (localfavorites.go), the per-ad snapshot store behind the price
+//     chart (listinghistory.go) and the change-history reduction
+//     (listingchanges.go) — refetched periodically while the app is
+//     open, politely and only for favorited ads (account.go).
 //   - the persistence mapping between the tab mirror and the
 //     workspace schema, and the restore mapping back (persist.go).
 //
@@ -37,10 +38,10 @@
 // operations through its goroutine-safe methods; the host (Wails
 // services, tests) decides how they travel.
 //
-// Concurrency model: there is no UI thread anymore (ADR-012 §5). The
-// hub serializes all state mutation with one mutex; fetches run on
+// Concurrency model: there is no UI thread (ADR-012 §5). The hub
+// serializes all state mutation with one mutex; fetches run on
 // worker goroutines (crash-guarded by the host) and deliver through
 // the hub's delivery entry points, which re-check the per-tab
 // generation under the lock — a superseded or closed tab's result can
-// never be applied, exactly like the legacy UI-thread guard.
+// never be applied.
 package appcore

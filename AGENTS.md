@@ -12,8 +12,8 @@ Read this file before your first change; the manager relies on it.
 - Target: Windows first. All OS-specific code lives behind build tags,
   currently only in `internal/winbounds`. Never call Win32/OS APIs from
   application packages.
-- `CGO_ENABLED=0` always. The gogpu ecosystem is pure Go; do not enable
-  CGO, do not add CGO-dependent dependencies.
+- `CGO_ENABLED=0` always. The Wails v3 Windows stack is pure Go; do
+  not enable CGO, do not add CGO-dependent dependencies.
 - The UI framework is **Wails v3.1.0** with a **SolidJS** frontend (see
   ADR-012). The Go side exposes services/bindings; the frontend is built
   with Vite and embedded via `go:embed`. Before touching Wails APIs, read
@@ -52,8 +52,8 @@ Read this file before your first change; the manager relies on it.
 
 ## UI lifecycle (ADR-012)
 
-- The gogpu widget lifecycle rules are retired. State changes go through
-  the Go service methods and are published to the frontend as Wails events.
+- State changes go through the Go service methods and are published to
+  the frontend as Wails events.
 - Panics must leave a crash report (`internal/crash`, written to the app
   data dir before exiting with the panic exit code), including frontend
   exceptions routed via `TraceNote`; never recover-and-continue.
@@ -98,7 +98,7 @@ Read this file before your first change; the manager relies on it.
 Record a specific question instead of guessing when:
 
 - a product decision is ambiguous (scope, naming, UX behavior);
-- an external API (gogpu, OLX) lacks the capability the plan assumes —
+- an external API (Wails, OLX) lacks the capability the plan assumes —
   report what was verified and what the options are;
 - a dependency upgrade changes behavior in ways tests cannot cover;
 - you would have to weaken an invariant above to proceed.

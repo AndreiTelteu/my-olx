@@ -2,11 +2,12 @@
 
 ## Ce este
 
-My OLX este o aplicație desktop nativă pentru Windows: un strat de
-navigare peste olx.ro, randat nativ (WebGPU) cu toolkit-ul gogpu/ui —
-nu un webview și nu un wrapper. Utilizatorul caută, răsfoiește și
-deschide anunțuri OLX reale, în tab-uri native, cu filtre, favorite
-reale și sesiune protejată persistentă.
+My OLX este o aplicație desktop pentru Windows: un strat de navigare
+peste olx.ro, construit cu Wails v3 (Go + WebView2) și un frontend
+SolidJS. Utilizatorul caută, răsfoiește și deschide anunțuri OLX
+reale, în tab-uri interne, cu filtre, favorite reale (de cont și
+locale), urmărirea prețului cu istoric de modificări și sesiune
+protejată persistentă.
 
 ## Publicul și scena reală
 
@@ -29,16 +30,18 @@ un detaliu de implementare.
 **Operate.** Utilizatorul caută și compară — scanabilitate, densitate
 informativă, consistență și viteza acțiunilor repetate (căutare →
 filtrare → deschidere anunț) îl întrec pe expresivitate. Brandul trăiește
-în precizia detaliilor: tab-uri native, marker-e discrete „Promovat”,
-meta-date onest etichetate.
+în precizia detaliilor: tab-uri interne, marker-e discrete „Promovat”,
+meta-date onest etichetate, graficul de preț discreet în lista de
+favorite.
 
 ## Principii de produs (din AGENTS.md, valabile și pentru design)
 
 1. **Onestitate vizuală**: dacă o funcție nu e implementată, UI-ul
    spune asta; nicio stare falsă (fără favorite false, fără login fals).
-2. **Persistență totală**: tab-uri, istoric, scroll, geometria ferestrei
-   supraviețuiesc restartului — designul nu trebuie să frângă niciodată
-   fluxul „revin exact unde am rămas”.
+2. **Persistență totală**: tab-uri, istoric, scroll, geometria
+   ferestrei și istoricul de preț al anunțurilor urmărite
+   supraviețuiesc restartului — designul nu trebuie să frângă
+   niciodată fluxul „revin exact unde am rămas”.
 3. **Fără abuz**: aplicația se oprește onest la protecții anti-bot;
    designul nu prezintă niciodată blocarea ca eșec propriu.
 

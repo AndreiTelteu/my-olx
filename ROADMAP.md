@@ -214,3 +214,46 @@ riscuri.
       numele corectat); pornire cu software renderer
 - [ ] semnarea exe-ului (Authenticode) — opțională, necesită certificat;
       escaladată managerului pentru decizia de distribuție
+
+## Etapa 7 — Migrarea Wails v3 + funcțiile de urmărire (implementată)
+
+Migrarea completă la stiva **Wails v3 + SolidJS** (ADR-012), cu
+fazele M1–M5 din ADR-012; binarul legacy gogpu a fost retras, iar
+`internal/ui`, `internal/app` și `internal/winbounds` au fost șterse.
+Nucleul de orchestrare trăiește în `internal/appcore` (fără UI
+framework, serializat pe mutex-ul Hub-ului); serviciile Wails din
+`cmd/my-olx` îl conduc și publică starea prin evenimente
+(`tabs:changed`, `page:changed`). Scurtăturile (inclusiv Ctrl+Tab,
+limitarea din era gogpu) sunt acum gestionate în frontend; zoom
+Ctrl+/Ctrl-/Ctrl+0 este nou.
+
+Funcții noi de urmărire a anunțurilor:
+
+- **favorite locale, fără cont** (`localfavorites.go`, document
+  `favorites.json`, marcate onest „local");
+- **grafic de preț** în lista de favorite: anunțurile favorite sunt
+  re-verificate periodic în fundal (prima ~20 s, apoi la 30 min,
+  politicos, pe rând) și fiecare schimbare devine snapshot în
+  `listing-history.json` (doar schimbările se înregistrează; cap per
+  anunț; istoricul supraviețuiește scoaterii din favorite);
+- **istoricul modificărilor** anunțului (preț/titlu/descriere) în
+  popup pe pagina de detaliu (`listingchanges.go`);
+- **autentificare prin fereastra de browser** (ADR-011): Edge/Chrome
+  cu profil propriu izolat, conexiune DevTools locală, doar token-ul
+  de reînnoire persistat (DPAPI), token-ul de acces doar în memorie,
+  reînnoire grant standard `refresh_token`, „Ieși din cont" șterge
+  sesiunea și profilul.
+
+**Poartă de acceptare (doar porțile verificate):**
+- [x] `go.mod` fără module gogpu; un singur binar (`cmd/my-olx`);
+      `internal/ui`, `internal/app`, `internal/winbounds` șterse
+- [x] teste offline pentru nucleul migrat (`appcore`: hub/slot/persist,
+      listinghistory, listingchanges, localfavorites) și pentru sesiunea
+      de browser (signin, bearer, import)
+- [x] invariantele ADR-004 păstrate: workspace.json v2 + backup-uri
+      corupt/viitor, fără scriere tăcută
+- [x] documentația rescrisă pentru stiva nouă și numele „My OLX":
+      README, ARCHITECTURE, PRODUCT, AGENTS, ROADMAP (această etapă)
+- [ ] confirmarea manuală a geometriei ferestrei pe mașina reală
+      (maximizat + mutare între monitoare) și a fluxului de login în
+      browser rămân verificări manuale pentru manager

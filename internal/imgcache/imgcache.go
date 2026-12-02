@@ -10,18 +10,17 @@
 //     internal/olx/client and internal/session).
 //   - every request carries a context with a timeout; the worker pool
 //     is bounded, the pending queue is bounded, nothing retries.
-//   - deliveries happen on the UI thread through the deliver pump the
-//     app wires in (the gogpu frame loop), so widgets never touch
+//   - deliveries happen on the goroutine-safe pump the host wires in
+//     (Wails event emission), so frontend components never touch
 //     worker state.
 //   - hosts/schemes were already validated by the Fetcher; the store
 //     additionally refuses non-https URLs before consulting any cache,
 //     so no foreign data can enter through cached paths either.
 //
-// Scaling: gogpu/ui v0.1.55's canvas can only draw images 1:1
-// (widget.Canvas.DrawImage takes a point, not a rect; verified in
-// widget/canvas.go and internal/render/canvas.go), so the worker
-// produces images already sized for their display boxes with
-// golang.org/x/image/draw (already in go.mod — no new dependency).
+// Scaling: the worker produces images already sized for their display
+// boxes with golang.org/x/image/draw (already in go.mod — no new
+// dependency), so the browser only decodes and draws small bitmaps
+// and the disk cache stays lean.
 package imgcache
 
 import (
@@ -546,7 +545,7 @@ func (s *Store) DiskBytes() int64 {
 	return total
 }
 
-// --- scaling (the gogpu canvas draws 1:1; pre-scale here) ---
+// --- scaling (pre-scale to the display box before caching) ---
 
 // scaleFit produces a w×h image from src. cover=true fills the box and
 // crops the overflow centered (card thumbnails); cover=false scales to

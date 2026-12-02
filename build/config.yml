@@ -26,7 +26,6 @@ dev_mode:
       - assets
       - scripts
       - tools
-      - remake-wails
     file:
       - .DS_Store
       - .gitignore
