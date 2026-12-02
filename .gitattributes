@@ -1,0 +1,9 @@
+# Normalize line endings: the repo stores LF; Windows-only shell scripts
+# (PowerShell/cmd) stay CRLF. This keeps CI checkouts byte-stable so
+# `gofmt -l` sees exactly what the working tree has — gofmt flags files
+# with CRLF as not formatted, which broke the CI format check.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
