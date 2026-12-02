@@ -79,8 +79,11 @@ try {
     if ($outDir -and -not (Test-Path $outDir)) {
         New-Item -ItemType Directory -Force -Path $outDir | Out-Null
     }
+    # The version var lives in package main, so the -X symbol is
+    # "main.Version" — the linker silently ignores the importpath form
+    # (myolx/cmd/my-olx.Version) for a package main variable.
     go build -trimpath `
-        -ldflags "-X myolx/cmd/my-olx.Version=$Version -s -w" `
+        -ldflags "-X main.Version=$Version -s -w" `
         -o $Output ./cmd/my-olx
     if ($LASTEXITCODE -ne 0) { throw "go build failed" }
 

@@ -1,0 +1,125 @@
+name: Release
+
+# Builds the portable Windows exe on every new tag and publishes it to
+# the GitHub Release for that tag. The stamped version is the UTC date
+# (YYYYMMDD, e.g. 20261202), fed to `my-olx -version`, the startup log
+# and the honest User-Agent.
+#
+# The pipeline mirrors Taskfile.yml `build` (bindings -> vite ->
+# copy dist -> go build) and adds the release steps:
+#
+#   git tag v1.2.3 && git push origin v1.2.3
+#
+# The exe is portable: no installer, no Go, no admin rights.
+
+on:
+  push:
+    tags:
+      - "**"
+
+permissions:
+  contents: write
+
+env:
+  CGO_ENABLED: "0"
+  GOTOOLCHAIN: local
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          # go.mod requires go 1.26.0 (the real dependency minimum).
+          go-version: "1.26"
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install wails3 CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+
+      - name: Generate Wails bindings (production)
+        shell: pwsh
+        run: wails3 generate bindings -f '-tags production' -clean=true -ts -i ./cmd/my-olx
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend (production)
+        working-directory: frontend
+        run: npm run build
+
+      - name: Copy frontend dist into the embedded path
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path cmd/my-olx/frontend/dist | Out-Null
+          Get-ChildItem -Force cmd/my-olx/frontend/dist |
+            Where-Object Name -ne '.gitkeep' |
+            Remove-Item -Recurse -Force
+          Copy-Item -Recurse -Force frontend/dist/* cmd/my-olx/frontend/dist/
+
+      - name: Vet and test (offline)
+        shell: pwsh
+        run: |
+          go vet ./...
+          if ($LASTEXITCODE -ne 0) { throw "go vet failed" }
+          go test -count=1 ./...
+          if ($LASTEXITCODE -ne 0) { throw "go test failed" }
+
+      - name: Compute version (UTC date, YYYYMMDD)
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Get-Date).ToUniversalTime().ToString("yyyyMMdd")
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Version: $v"
+
+      - name: Build portable exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path bin | Out-Null
+          go build -tags production -trimpath -buildvcs=false `
+            -ldflags "-s -w -H windowsgui -X main.Version=${{ steps.ver.outputs.version }}" `
+            -o bin/my-olx.exe ./cmd/my-olx
+          if ($LASTEXITCODE -ne 0) { throw "go build failed" }
+
+      - name: Smoke (version stamp must be applied)
+        shell: pwsh
+        run: |
+          $expected = "${{ steps.ver.outputs.version }}"
+          Start-Process -FilePath bin/my-olx.exe -ArgumentList "-version" `
+            -NoNewWindow -Wait -RedirectStandardOutput version.txt
+          $line = (Get-Content version.txt | Select-Object -First 1)
+          Write-Host $line
+          if ($line -notmatch [regex]::Escape($expected)) {
+            throw "version stamp missing: expected '$expected' in '$line'"
+          }
+
+      - name: Prepare release file
+        shell: pwsh
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          Copy-Item bin/my-olx.exe "my-olx-$v.exe"
+          Get-ChildItem my-olx-$v.exe
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-olx-${{ steps.ver.outputs.version }}
+          path: my-olx-${{ steps.ver.outputs.version }}.exe
+          if-no-files-found: error
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: my-olx-${{ steps.ver.outputs.version }}.exe
+          generate_release_notes: true
+          fail_on_unmatched_files: true
