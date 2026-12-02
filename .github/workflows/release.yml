@@ -1,9 +1,9 @@
 name: Release
 
 # Builds the portable Windows exe on every new tag and publishes it to
-# the GitHub Release for that tag. The stamped version is the UTC date
-# (YYYYMMDD, e.g. 20261202), fed to `my-olx -version`, the startup log
-# and the honest User-Agent.
+# the GitHub Release for that tag. The stamped version is the tag name
+# itself (e.g. v1.2.3), fed to `my-olx -version`, the startup log and
+# the honest User-Agent.
 #
 # The pipeline mirrors Taskfile.yml `build` (bindings -> vite ->
 # copy dist -> go build) and adds the release steps:
@@ -11,6 +11,8 @@ name: Release
 #   git tag v1.2.3 && git push origin v1.2.3
 #
 # The exe is portable: no installer, no Go, no admin rights.
+#
+# The release file is named after the tag: my-olx-<tag>.exe.
 
 on:
   push:
@@ -74,11 +76,11 @@ jobs:
           go test -count=1 ./...
           if ($LASTEXITCODE -ne 0) { throw "go test failed" }
 
-      - name: Compute version (UTC date, YYYYMMDD)
+      - name: Read version (the pushed tag name)
         id: ver
         shell: pwsh
         run: |
-          $v = (Get-Date).ToUniversalTime().ToString("yyyyMMdd")
+          $v = "${{ github.ref_name }}"
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           Write-Host "Version: $v"
 

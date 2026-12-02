@@ -14,15 +14,15 @@ jobs:
     strategy:
       matrix:
         os: [windows-latest, ubuntu-latest]
-        go: ["1.25", "1.26"]
+        go: ["1.26"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-go@v5
         with:
-          # go.mod requires go 1.25.0 (the real dependency minimum);
-          # CI proves both the minimum and the current toolchain build.
+          # go.mod requires go 1.26.0 (raised when the module moved to
+          # Wails v3.1.0); keep this leg aligned with the go module version.
           go-version: ${{ matrix.go }}
           cache: true
 
