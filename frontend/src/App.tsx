@@ -12,6 +12,7 @@ import PriceChart from "./components/PriceChart";
 import SafeImg from "./components/SafeImg";
 import ContextMenu from "./components/ContextMenu";
 import CategorySelect from "./components/CategorySelect";
+import SortSelect from "./components/SortSelect";
 import SellerSection from "./components/SellerReviews";
 import ChangeHistoryPopup from "./components/ChangeHistory";
 import Lightbox from "./components/Lightbox";
@@ -616,6 +617,11 @@ export default function App() {
   const onCategoryChange = (value: string) => {
     const id = activeTabId();
     if (id) void TabService.SetCategory(id, value);
+  };
+
+  const onSortChange = (value: string) => {
+    const id = activeTabId();
+    if (id) void TabService.SetSort(id, value);
   };
 
 
@@ -1476,6 +1482,10 @@ export default function App() {
                           value={p().categoryId ?? ""}
                           categories={p().filters?.Categories ?? undefined}
                           onChange={onCategoryChange}
+                        />
+                        <SortSelect
+                          value={p().sort ?? ""}
+                          onChange={onSortChange}
                         />
                         <button type="button" class="chip chip-btn glass glass-quiet" onClick={applyFilter}>
                           Aplică

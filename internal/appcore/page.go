@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"myolx/internal/olx/client"
 	"myolx/internal/olx/models"
 )
 
@@ -448,6 +449,45 @@ func (p *pageTab) setCategory(categoryID string) {
 
 // applyPriceFilter applies the typed price range as a new search
 // (page 1, history entry), preserving text/category.
+// setSort applies one olx.ro "Sortează după" choice ("relevance:desc",
+// "created_at:desc", "filter_float_price:asc/desc") as a new search
+// (page 1, history entry), preserving text, category and price filters.
+// The sort option value is stored in client.SortFilterKey-derived
+// Filters["order"] and the URL builder validates it against the live
+// site's sort values; "relevance:desc" (Oferte pentru tine) is stored
+// as NO key — it is the URL the site serves without the param, so
+// history, cache and persistence stay backward compatible.
+func (p *pageTab) setSort(sort string) {
+	if p.loading {
+		return
+	}
+	base := p.currentDesc().query
+	if base.Text == "" && base.CategoryID == "" {
+		text := p.queryText
+		b, err := models.NewSearchQuery(text, "", 1)
+		if err != nil {
+			p.status = "Scrie mai întâi ce cauți sau alege o categorie."
+			p.statusKind = statusNeutral
+			p.err = nil
+			p.notifyChanged()
+			return
+		}
+		base = b
+	}
+	q := base
+	q.Page = 1
+	q.Filters = make(map[string][]string, len(base.Filters)+1)
+	for k, v := range base.Filters {
+		q.Filters[k] = v
+	}
+	if sort == "" || sort == "relevance:desc" {
+		delete(q.Filters, client.SortFilterKey)
+	} else {
+		q.Filters[client.SortFilterKey] = []string{sort}
+	}
+	p.runSearch(q)
+}
+
 func (p *pageTab) applyPriceFilter(from, to string) {
 	if p.loading {
 		return
@@ -899,6 +939,7 @@ func (p *pageTab) pageState() PageState {
 		PriceFrom:      priceFromOf(p.currentDesc().query),
 		PriceTo:        priceToOf(p.currentDesc().query),
 		FilterNote:     filterNoteOf(p.filters),
+		Sort:           sortOf(p.currentDesc().query),
 	}
 }
 

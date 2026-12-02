@@ -19,17 +19,19 @@ import (
 //     /piese-auto/componente-auto/ (verified live)
 //   - category + text: /<slug-chain>/q-<text>/ (verified live)
 //   - page number: ?page=N (1 means absent; verified on both shapes)
-//   - price range: ?search[filter_float_price:from|to]=X — still the
-//     only non-paging filter keys verified to actually apply through
-//     server-rendered URLs (restrictive values shrink the result
-//     set; verified live). Other keys, even with values copied from
-//     the page's own filter options, answer HTTP 404 (or are silently
-//     ignored on category pages): search[state], search[brand],
-//     search[compartimentare], search[constructie], search[floor],
-//     search[photos] (ignored). search[order] is honored server-side
-//     but the served markup then lacks the organic result list
-//     (verified: ascending sort rendered 0 organic cards), so it
-//     cannot be used honestly and is not offered.
+// - price range: ?search[filter_float_price:from|to]=X — restrictive
+// values shrink the result set; verified live. Other filter keys,
+// even with values copied from the page's own filter options, answer
+// HTTP 404 (or are silently ignored on category pages): search[state],
+// search[brand], search[compartimentare], search[constructie],
+// search[floor], search[photos] (ignored).
+// - sort: ?search[order]=<value> — re-verified live on 2026-12-02: the
+// ascending-order URL now renders the organic result list, its prices
+// non-decreasing (the stage-4b finding that the ordered page lacked
+// organic cards no longer holds; the stage-4b research doc keeps the
+// old observation). Only the values of the site's own "Sortează după"
+// control are accepted; anything else would gamble on undocumented
+// site behavior.
 //
 // Anything else cannot be applied through public HTML URLs today.
 // This is reported honestly instead of guessed.
@@ -67,6 +69,9 @@ func (c *Client) SearchURL(q models.SearchQuery) (string, error) {
 			return "", fmt.Errorf("search: filter key %q is not known to work in public olx.ro URLs", key)
 		}
 		for _, v := range list {
+			if key == SortFilterKey && !knownSortValues[v] {
+				return "", fmt.Errorf("search: sort %q is not one the live olx.ro sort options", v)
+			}
 			vals.Add("search["+key+"]", v)
 		}
 	}
@@ -80,12 +85,17 @@ func (c *Client) SearchURL(q models.SearchQuery) (string, error) {
 	return full, nil
 }
 
+// SortFilterKey is the public olx.ro filter key of the results sort
+// ("search[order]"), re-verified live on 2026-12-02.
+const SortFilterKey = "order"
+
 // knownFilterKey lists the filter keys verified against the live site
-// to actually apply through public server-rendered URLs (stage-2 and
-// the 2026-11-29 stage-4b re-verification).
+// to actually apply through public server-rendered URLs (stage-2, the
+// 2026-11-29 stage-4b re-verification and the 2026-12-02 sort
+// re-verification).
 func knownFilterKey(key string) bool {
 	switch key {
-	case "filter_float_price:from", "filter_float_price:to":
+	case "filter_float_price:from", "filter_float_price:to", SortFilterKey:
 		return true
 	}
 	return false
@@ -95,6 +105,16 @@ func knownFilterKey(key string) bool {
 // segments verified live ("a/b/c"). Every segment is slugified and
 // must stay non-empty; empty segments or unusable chains are rejected
 // so the URL builder never guesses or silently repairs a category URL.
+// knownSortValues are the sort values of the live "Sortează după"
+// control (re-read from its DOM on 2026-12-02). Any other value means
+// the site changed and the URL builder refuses to guess.
+var knownSortValues = map[string]bool{
+	"relevance:desc":          true,
+	"created_at:desc":         true,
+	"filter_float_price:asc":  true,
+	"filter_float_price:desc": true,
+}
+
 func categoryPath(categoryID string) string {
 	var segs []string
 	for _, s := range strings.Split(strings.TrimSpace(categoryID), "/") {

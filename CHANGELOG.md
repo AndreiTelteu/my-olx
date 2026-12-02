@@ -8,6 +8,17 @@ iar versionarea [Semantic Versioning](https://semver.org/lang/ro/).
 
 ## [Unreleased]
 
+### Adăugat
+
+- Sortare pentru rezultate, cu design de dropdown identic cu pickerul
+  de categorii: **Oferte pentru tine** (implicit, fără parametru),
+  **Noi**, **Ieftine** și **Scumpe**. Valoarea merge ca `search[order]`
+  în URL-ul public de pe olx.ro, re-verificat live la 2026-12-02
+  (verificarea din etapa 4b — paginile sortate fără carduri organice —
+  nu se mai aplică). Sortarea se păstrează la aplicarea filtrului de
+  preț și supraviețuiește restart-ului și istoricului tab-ului
+  (traversează `Filters`, fără migrație de schemă).
+
 - Build de release automat: la orice tag nou se construiește exe-ul
   portabil și se publică la GitHub Release, versionat cu numele tagului.
 

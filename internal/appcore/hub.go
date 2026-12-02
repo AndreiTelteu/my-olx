@@ -496,6 +496,17 @@ func (h *Hub) ApplyFilter(tabID string, from, to string) {
 	})
 }
 
+// SetSort switches the tab to one olx.ro "Sortează după" choice
+// ("relevance:desc", "created_at:desc", "filter_float_price:asc",
+// "filter_float_price:desc" — verified live on 2026-12-02).
+func (h *Hub) SetSort(tabID string, sort string) {
+	h.apply(func() {
+		if v := h.pageLocked(tabID); v != nil {
+			v.setSort(sort)
+		}
+	})
+}
+
 // SetScroll stores the tab's live scroll offset. It updates the
 // persistence mirror only: the frontend owns its own scroll position,
 // so no echo event is emitted (SetScroll can arrive at a high rate).

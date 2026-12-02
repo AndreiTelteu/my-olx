@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -316,6 +317,30 @@ func TestSearchURL(t *testing.T) {
 	q3.Filters["brand"] = []string{"Canyon"}
 	if _, err := c.SearchURL(q3); err == nil {
 		t.Error("SearchURL accepted an unverified filter key")
+	}
+}
+
+func TestSearchURLOrder(t *testing.T) {
+	c := client.New(client.Options{})
+
+	// each of the site's own "Sortează după" values builds a URL
+	for _, v := range []string{"created_at:desc", "filter_float_price:asc", "filter_float_price:desc"} {
+		q, _ := modelsNewSearchQuery("bicicleta", "", 1)
+		q.Filters["order"] = []string{v}
+		got, err := c.SearchURL(q)
+		if err != nil {
+			t.Fatalf("SearchURL order %q: %v", v, err)
+		}
+		if !strings.Contains(got, "search%5Border%5D="+url.QueryEscape(v)) {
+			t.Errorf("sort param %q missing in %q", v, got)
+		}
+	}
+
+	// an unknown sort value means the site changed: refuse, do not guess
+	q3, _ := modelsNewSearchQuery("bicicleta", "", 1)
+	q3.Filters["order"] = []string{"belongs_to_deadline:desc"}
+	if _, err := c.SearchURL(q3); err == nil {
+		t.Error("SearchURL accepted an unknown sort value")
 	}
 }
 

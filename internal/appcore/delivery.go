@@ -298,4 +298,8 @@ type PageState struct {
 	PriceFrom  string `json:"priceFrom,omitempty"`
 	PriceTo    string `json:"priceTo,omitempty"`
 	FilterNote string `json:"filterNote,omitempty"`
+	// Sort is the applied olx.ro sort value ("relevance:desc",
+	// "created_at:desc", "filter_float_price:asc/desc"); empty means
+	// the site default (oferte pentru tine).
+	Sort string `json:"sort,omitempty"`
 }

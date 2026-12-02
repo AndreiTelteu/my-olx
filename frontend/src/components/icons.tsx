@@ -112,6 +112,11 @@ const paths = {
       <path d="M9.9 4.6h5.5v5.5" />
     </>
   ),
+  sort: () => (
+    <>
+      <path d="M4.8 6h10.4M7 10h6.4M9.4 14h1.6" />
+    </>
+  ),
 } satisfies Record<string, () => JSX.Element>;
 
 export type IconName = keyof typeof paths;

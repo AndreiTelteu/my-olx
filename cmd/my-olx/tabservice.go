@@ -139,6 +139,7 @@ func (ts *TabService) SetCategory(tabID string, categoryID string) {
 	ts.hub.SetCategory(tabID, categoryID)
 }
 func (ts *TabService) ApplyFilter(tabID string, from, to string) { ts.hub.ApplyFilter(tabID, from, to) }
+func (ts *TabService) SetSort(tabID string, sort string)         { ts.hub.SetSort(tabID, sort) }
 func (ts *TabService) SetScroll(tabID string, scroll float64) {
 	ts.hub.SetScroll(tabID, float32(scroll))
 }

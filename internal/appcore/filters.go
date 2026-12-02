@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"myolx/internal/olx/client"
 	"myolx/internal/olx/models"
 )
 
@@ -12,6 +13,11 @@ const (
 	priceKeyFrom = "filter_float_price:from"
 	priceKeyTo   = "filter_float_price:to"
 )
+
+// sortKey is the public olx.ro sort key ("search[order]", re-verified
+// live on 2026-12-02); its values are validated by the URL builder
+// (client.SortFilterKey).
+const sortKey = client.SortFilterKey
 
 func isPriceKey(key string) bool {
 	return key == priceKeyFrom || key == priceKeyTo
@@ -42,6 +48,11 @@ func buildFilterQuery(base models.SearchQuery, from, to string) models.SearchQue
 	q := base
 	q.Page = 1
 	q.Filters = map[string][]string{}
+	// The sort travels through the same query; a price re-apply keeps
+	// the sort the tab is already on.
+	if o := sortOf(base); o != "" {
+		q.Filters[sortKey] = []string{o}
+	}
 	if from = normalizePrice(from); from != "" {
 		q.Filters[priceKeyFrom] = []string{from}
 	}
@@ -79,6 +90,16 @@ func normalizePrice(s string) string {
 		}
 	}
 	return s
+}
+
+// sortOf returns the applied sort value (one of the live "Sortează
+// după" values, see client.knownSortValues) or "" for none (the site
+// default: oferte pentru tine).
+func sortOf(q models.SearchQuery) string {
+	if v, ok := q.Filters[sortKey]; ok && len(v) > 0 {
+		return v[0]
+	}
+	return ""
 }
 
 func queryPriceValues(q models.SearchQuery) (from, to string) {

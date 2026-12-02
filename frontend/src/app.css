@@ -774,6 +774,26 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
 }
 .cat-retry:hover { background: rgb(255 255 255 / 0.14); }
 .cat-retry:active { transform: translateY(1px); }
+
+/* SortSelect (components/SortSelect.tsx) reuses the CategorySelect
+   dropdown classes; the menu is narrower because it lists a fixed
+   4-option "Sortează după" control, with a head row in place of the
+   category search field. */
+.sort-select .cat-menu { width: 232px; }
+.sort-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: calc(var(--radius-control) - 2px);
+  color: var(--text-primary);
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  font: 500 13.5px/1 var(--font-text);
+}
+.sort-menu-head .icon { color: var(--text-secondary); }
 .chip-btn {
   appearance: none;
   cursor: pointer;
