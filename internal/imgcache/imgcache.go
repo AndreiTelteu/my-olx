@@ -5,17 +5,17 @@
 //
 // Design rules (AGENTS.md):
 //
-//   - no HTTP here: fetching is delegated to the Fetcher seam,
-//     implemented by internal/olx/client (HTTP lives only in
-//     internal/olx/client and internal/session).
-//   - every request carries a context with a timeout; the worker pool
-//     is bounded, the pending queue is bounded, nothing retries.
-//   - deliveries happen on the goroutine-safe pump the host wires in
-//     (Wails event emission), so frontend components never touch
-//     worker state.
-//   - hosts/schemes were already validated by the Fetcher; the store
-//     additionally refuses non-https URLs before consulting any cache,
-//     so no foreign data can enter through cached paths either.
+// - no HTTP here: fetching is delegated to the Fetcher seam,
+// implemented by internal/olx/client (HTTP lives only in
+// internal/olx/client and internal/session).
+// - every request carries a context with a timeout; the worker pool
+// is bounded, the pending queue is bounded, nothing retries.
+// - deliveries happen on the goroutine-safe pump the host wires in
+// (Wails event emission), so frontend components never touch
+// worker state.
+// - hosts/schemes were already validated by the Fetcher; the store
+// additionally refuses non-https URLs before consulting any cache,
+// so no foreign data can enter through cached paths either.
 //
 // Scaling: the worker produces images already sized for their display
 // boxes with golang.org/x/image/draw (already in go.mod — no new
@@ -136,6 +136,7 @@ type resolved struct {
 	maxFileAge       time.Duration
 	requestTimeout   time.Duration
 	now              func() time.Time
+	readFile         func(string) ([]byte, error)
 	spawn            func(name string, fn func())
 }
 
@@ -182,6 +183,9 @@ func New(f Fetcher, deliver func(func()), opts Options) *Store {
 	}
 	if r.now == nil {
 		r.now = time.Now
+	}
+	if r.readFile == nil {
+		r.readFile = os.ReadFile
 	}
 	if r.spawn == nil {
 		r.spawn = func(name string, fn func()) { go fn() }
@@ -419,15 +423,28 @@ func (s *Store) diskRead(url string) ([]byte, bool) {
 	if p == "" {
 		return nil, false
 	}
-	b, err := os.ReadFile(p)
-	if err != nil {
-		return nil, false
+	// A freshly written file can transiently refuse a read on Windows
+	// (antivirus/indexer holding it for a few ms right after the
+	// rename); a disk hit that costs one small retry is still a hit —
+	// a persistent problem (file truly gone) exits immediately.
+	for attempt := 0; ; attempt++ {
+		b, err := s.opts.readFile(p)
+		if err == nil {
+			// touch for LRU (best effort; mtime is the cleanup clock)
+			now := s.opts.now()
+			_ = os.Chtimes(p, now, now)
+			return b, true
+		}
+		if os.IsNotExist(err) || attempt >= diskReadRetries {
+			return nil, false
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
-	// touch for LRU (best effort; mtime is the cleanup clock)
-	now := s.opts.now()
-	_ = os.Chtimes(p, now, now)
-	return b, true
 }
+
+// diskReadRetries bounds the transient-read retry: the first attempt
+// plus retries, ~ms apart; only errors that are not "missing file".
+const diskReadRetries = 4
 
 func (s *Store) diskWrite(url string, raw []byte) {
 	p := s.diskPath(url)

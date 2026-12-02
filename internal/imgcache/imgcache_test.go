@@ -332,3 +332,73 @@ func TestCleanupRacesWritesSafely(t *testing.T) {
 func urlKey(n, j int) string {
 	return "https://frankfurt.apollo.olxcdn.com/img-" + strconv.Itoa(n) + "-" + strconv.Itoa(j) + ".jpg"
 }
+
+func TestStoreDiskTransientReadFailure(t *testing.T) {
+	f := &fakeFetcher{}
+	r := &runner{}
+	dir := t.TempDir()
+	s := New(f, r.RunOnUI, Options{Dir: dir})
+
+	s.Request("https://cdn.example/a.png", 32, 32, true, func(Delivery) {})
+	waitFor(t, func() bool { return s.DiskBytes() > 0 }, "disk cache populated")
+
+	// a fresh store whose first disk reads transiently fail (Windows
+	// antivirus/indexer behavior on a freshly renamed file) still
+	// serves the delivery from disk — without any fetch
+	f2 := &fakeFetcher{}
+	s2 := New(f2, r.RunOnUI, Options{Dir: dir})
+	var mu sync.Mutex
+	remaining := 3
+	errTransient := errors.New("transient lock")
+	s2.opts.readFile = func(name string) ([]byte, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		if remaining > 0 {
+			remaining--
+			return nil, errTransient
+		}
+		return os.ReadFile(name)
+	}
+	var got Delivery
+	s2.Request("https://cdn.example/a.png", 32, 32, true, func(d Delivery) { got = d })
+	waitFor(t, func() bool { r.drain(); return got.Img != nil }, "delivery after transient disk failures")
+	if got.Err != nil || got.Img == nil {
+		t.Fatalf("delivery = %+v", got)
+	}
+	f2.mu.Lock()
+	n := len(f2.calls)
+	f2.mu.Unlock()
+	if n != 0 {
+		t.Fatalf("transient disk failures must not fetch: %d calls", n)
+	}
+	if !got.FromCache {
+		t.Error("disk hit after retries should report FromCache")
+	}
+}
+
+func TestStoreDiskPermanentReadFailure(t *testing.T) {
+	// a file that is permanently unreadable (decode missing would be a
+	// fetch, but unreadable-and-existing is re-read limited) — the
+	// delivery must not hang; corrupt content falls back to fetch.
+	f := &fakeFetcher{}
+	r := &runner{}
+	dir := t.TempDir()
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	key := client.ImageDiskKey("https://cdn.example/b.png")
+	p := filepath.Join(dir, key+".img")
+	if err := os.WriteFile(p, []byte{0x00, 0x01, 0x02}, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := New(f, r.RunOnUI, Options{Dir: dir})
+	var got Delivery
+	s.Request("https://cdn.example/b.png", 32, 32, true, func(d Delivery) { got = d })
+	waitFor(t, func() bool { r.drain(); return got.Img != nil || got.Err != nil }, "delivery must complete")
+	f.mu.Lock()
+	n := len(f.calls)
+	f.mu.Unlock()
+	if n != 1 || got.Img == nil {
+		t.Fatalf("corrupt disk bytes must be dropped and re-fetched: calls=%d delivery=%+v", n, got)
+	}
+}
