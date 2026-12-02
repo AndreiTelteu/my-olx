@@ -135,6 +135,13 @@ type pageTab struct {
 	pageHasNext bool
 	pageCurrent int
 
+	// keepResultsView is set by gotoPage: pagination loads a search
+	// through the same results surface, so the page keeps its
+	// "results" mode while the next page fetches (the frontend keeps
+	// the pager mounted, the glass chip keeps its animated glide).
+	// Any other navigation (first search, listing) clears it.
+	keepResultsView bool
+
 	// scroll is the two-way offset of the results/detail list; fed by
 	// the frontend (SetScroll) and persisted with the workspace.
 	scroll float32
@@ -420,6 +427,9 @@ func (p *pageTab) gotoPage(n int) {
 		return // nothing to paginate yet
 	}
 	q := base
+	// A page change stays on the results surface (the frontend keeps
+	// the pager and its animated chip instead of remounting it).
+	p.keepResultsView = p.mode == modeResults
 	q.Page = clampPage(n)
 	p.runSearch(q)
 }
@@ -601,7 +611,13 @@ func (p *pageTab) load(desc pageDesc) {
 	p.refreshErr = nil
 	p.loading = true
 	p.delivered = false
-	p.mode = modeLoading
+	// Pagination between result pages keeps the results mode, so
+	// the frontend pager stays mounted and the glass chip keeps
+	// gliding; every other navigation shows loading.
+	if !(p.keepResultsView && desc.kind == pageSearch && p.mode == modeResults) {
+		p.mode = modeLoading
+	}
+	p.keepResultsView = false
 	p.status = "Se încarcă de pe olx.ro…"
 	p.statusKind = statusLoading
 	p.err = nil

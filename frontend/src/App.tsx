@@ -5,6 +5,7 @@ import Titlebar from "./components/Titlebar";
 import Icon, { type IconName } from "./components/icons";
 import Shine from "./components/Shine";
 import StateView from "./components/StateView";
+import PagerView from "./components/Pager";
 import ResultRow from "./components/ResultRow";
 import RowSheen from "./components/RowSheen";
 import CachedImg from "./components/CachedImg";
@@ -857,31 +858,12 @@ export default function App() {
   const Pager = (props: { p: PageState }) => (
     <Show when={(props.p.results ?? []).length > 0 || props.p.pageCurrent > 1}>
       <div class="pager-dock">
-      <nav class="pager glass glass-quiet" aria-label="Paginare">
-        <button
-          type="button"
-          class="icon-btn"
-          aria-label="Pagina anterioară"
-          title="Pagina anterioară"
-          onClick={() => gotoPage(props.p.pageCurrent - 1)}
-          disabled={props.p.pageCurrent <= 1}
-        >
-          <Icon name="chevronLeft" />
-        </button>
-        <span class="pager-label" aria-live="polite">
-          Pagina <b>{props.p.pageCurrent}</b> din {props.p.pageTotal || "?"}
-        </span>
-        <button
-          type="button"
-          class="icon-btn"
-          aria-label="Pagina următoare"
-          title="Pagina următoare"
-          onClick={() => gotoPage(props.p.pageCurrent + 1)}
-          disabled={!props.p.pageHasNext}
-        >
-          <Icon name="chevronRight" />
-        </button>
-      </nav>
+        <PagerView
+          pageCurrent={props.p.pageCurrent}
+          pageTotal={props.p.pageTotal}
+          pageHasNext={props.p.pageHasNext}
+          goto={gotoPage}
+        />
       </div>
     </Show>
   );
@@ -1603,6 +1585,12 @@ export default function App() {
                             </For>
                           </div>
                         </Show>
+                      </Show>
+
+                      {/* The pager stays mounted while the results reload, so the
+                          glass chip keeps its place and its animated glide
+                          instead of vanishing mid-flight on every page change. */}
+                      <Show when={p().mode === "results"}>
                         <Pager p={p()} />
                       </Show>
 

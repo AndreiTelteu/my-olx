@@ -6,9 +6,19 @@ Toate schimbările notabile ale proiectului **My OLX** sunt documentate
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro-RO/1.1.0/)
 iar versionarea [Semantic Versioning](https://semver.org/lang/ro/).
 
-## [Unreleased]
+## [0.7.0] — 2026-12-02
 
 ### Adăugat
+
+- Bară de paginare cu numere: când olx.ro publică numărul total de
+  pagini, bara afișează numerele (fereastră cu „…" peste 9 pagini) iar
+  un chip de liquid glass glisează animat peste pagina activă la click
+  (hover pe numere dă highlight discret). Când totalul nu e cunoscut,
+  bara păstrează eticheta onestă „Pagina X din ?”. Chip-ul rămâne
+  montat pe durata încărcării paginii noi: noul `keepResultsView` din
+  core păstrează `mode = results` pentru navigarea pagină→pagină, deci
+  animația nu dispare nici la schimbarea paginilor; deasupra listei se
+  vede skeleton-ul normal.
 
 - Sortare pentru rezultate, cu design de dropdown identic cu pickerul
   de categorii: **Oferte pentru tine** (implicit, fără parametru),
@@ -67,5 +77,6 @@ pe stiva Wails v3 + SolidJS.
   prin fereastra de browser.
 - Mutarea anunțurilor între listele de favorite nu e disponibilă.
 
-[Unreleased]: https://github.com/AndreiTelteu/my-olx/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/AndreiTelteu/my-olx/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/AndreiTelteu/my-olx/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/AndreiTelteu/my-olx/releases/tag/v0.6.0

@@ -1117,6 +1117,80 @@ textarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-rad
 .pager-label b { font-weight: 600; color: var(--text-primary); }
 .pager .icon-btn { width: 32px; height: 32px; color: var(--text-primary); }
 
+/* The page numbers, with one shared liquid-glass chip (the "chenar") *
+ * that slides animated over the active page on click. Numbers get a  *
+ * soft highlight on hover; the active one reads through the glass.    */
+.pager-pages {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px;
+}
+.pager-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 70% at 45% -30%, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03) 55%, transparent 80%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 1px 1px 0 rgb(var(--glass-cool) / 0.1),
+    inset -1px -1px 0 rgb(var(--glass-warm) / 0.08);
+  /* No backdrop-filter here: the .glass parent already forms a backdrop
+     root, so the pill would sample only the parent's own white gradient
+     and turn into a bright slab. Without it, the values above read as
+     the faint glass highlight they are intended to be. */
+  pointer-events: none;
+  /* The stretchy transform is the liquid part: border and fill both    */
+  /* glide with a slight overshoot, so the chip reads like a blob of    */
+  /* glass pulled onto the new page rather than a rectangle teleporting. */
+  transition:
+    transform 0.42s cubic-bezier(0.3, 1.35, 0.35, 1),
+    width 0.42s cubic-bezier(0.3, 1.35, 0.35, 1),
+    height 0.42s cubic-bezier(0.3, 1.35, 0.35, 1),
+    opacity 0.2s ease;
+  will-change: transform, width;
+}
+.pager-page {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  /* Explicit reset: there is no global button reset in this CSS, so
+     without these WebView2 paints its default grey-white button face
+     and border under every page number. */
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+.pager-page:hover { background: rgb(255 255 255 / 0.09); color: var(--text-primary); }
+.pager-page.is-active { color: var(--text-primary); font-weight: 600; }
+.pager-gap {
+  min-width: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  user-select: none;
+}
+.pager-total {
+  padding: 0 8px 0 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 /* --------------------------------------------------------------------------- */
 /* Designed states (empty, refused, failed)                                     */
 /* --------------------------------------------------------------------------- */
