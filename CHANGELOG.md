@@ -10,24 +10,14 @@ iar versionarea [Semantic Versioning](https://semver.org/lang/ro/).
 
 ### Adăugat
 
-- Bară de paginare cu numere: când olx.ro publică numărul total de
-  pagini, bara afișează numerele (fereastră cu „…" peste 9 pagini) iar
-  un chip de liquid glass glisează animat peste pagina activă la click
-  (hover pe numere dă highlight discret). Când totalul nu e cunoscut,
-  bara păstrează eticheta onestă „Pagina X din ?”. Chip-ul rămâne
-  montat pe durata încărcării paginii noi: noul `keepResultsView` din
-  core păstrează `mode = results` pentru navigarea pagină→pagină, deci
-  animația nu dispare nici la schimbarea paginilor; deasupra listei se
-  vede skeleton-ul normal.
+- Bară de paginare cu numere: sari direct la pagina dorită cu un
+  click, iar chip-ul de liquid glass glisează peste pagina activă.
+  Dacă olx.ro nu publică numărul total de pagini, rămâne eticheta
+  „Pagina X din ?”.
 
-- Sortare pentru rezultate, cu design de dropdown identic cu pickerul
-  de categorii: **Oferte pentru tine** (implicit, fără parametru),
-  **Noi**, **Ieftine** și **Scumpe**. Valoarea merge ca `search[order]`
-  în URL-ul public de pe olx.ro, re-verificat live la 2026-12-02
-  (verificarea din etapa 4b — paginile sortate fără carduri organice —
-  nu se mai aplică). Sortarea se păstrează la aplicarea filtrului de
-  preț și supraviețuiește restart-ului și istoricului tab-ului
-  (traversează `Filters`, fără migrație de schemă).
+- Sortare pentru rezultate: Oferte pentru tine (implicit), Noi,
+  Ieftine și Scumpe. Sortarea se păstrează după filtrul de preț, la
+  restart și în istoricul tab-ului.
 
 - Build de release automat: la orice tag nou se construiește exe-ul
   portabil și se publică la GitHub Release, versionat cu numele tagului.

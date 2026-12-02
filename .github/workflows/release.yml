@@ -112,6 +112,31 @@ jobs:
           Copy-Item bin/my-olx.exe "my-olx-$v.exe"
           Get-ChildItem my-olx-$v.exe
 
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        shell: pwsh
+        run: |
+          # Find the section for this tag, e.g. "## [0.7.0]", and take
+          # everything up to the next "## [" heading.
+          $v = "${{ steps.ver.outputs.version }}".TrimStart('v')
+          $text = Get-Content CHANGELOG.md -Raw
+          $pattern = "(?s)(?m)^## \[$([regex]::Escape($v))\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)"
+          $m = [regex]::Match($text, $pattern)
+          if ($m.Success -and $m.Groups[1].Value.Trim()) {
+            $body = $m.Groups[1].Value.Trim()
+            Write-Host "Found changelog section for $v"
+          } else {
+            # No section: fall back to the auto-generated notes.
+            $body = ""
+            Write-Host "No changelog section for $v; using auto-generated notes"
+          }
+          # Escape for the workflow output syntax.
+          ConvertTo-Json $body -Compress | Out-Null
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "notes<<EOF"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value $body
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "EOF"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "found=$([bool]$m.Success)"
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -123,5 +148,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: my-olx-${{ steps.ver.outputs.version }}.exe
-          generate_release_notes: true
+          body: ${{ steps.notes.outputs.notes }}
+          generate_release_notes: ${{ steps.notes.outputs.found != 'true' }}
           fail_on_unmatched_files: true
