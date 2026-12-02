@@ -1,4 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CGO_ENABLED: "0"
+  GOTOOLCHAIN: local
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        go: ["1.26"]
+        include:
+          # Wails v3 needs CGO or the experimental `purego` build tag on
+          # Linux/macOS; the project mandates CGO_ENABLED=0 (AGENTS.md),
+          # so the non-Windows leg vet/test/build with -tags purego.
+          # On Windows the Wails stack is pure Go (WebView2) — no tag.
+          - os: ubuntu-latest
+            gotags: purego
+          - os: windows-latest
+            gotags: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          # go.mod requires go 1.26.0 (raised when the module moved to
+          # Wails v3.1.0); keep this leg aligned with the go module version.
+          go-version: ${{ matrix.go }}
+          cache: true
+
+      - name: Format check (gofmt)
+        shell: bash
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "::error::Files not gofmt-formatted:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ${{ matrix.gotags }} ./...
+
+      - name: Test
+        run: go test -tags=${{ matrix.gotags }} -count=1 ./...
+
+      - name: Build
+        run: go build -tags=${{ matrix.gotags }} ./...
+
       - name: Build binary (Windows)
         if: matrix.os == 'windows-latest'
         run: go build -tags production -o bin/my-olx.exe ./cmd/my-olx
-
